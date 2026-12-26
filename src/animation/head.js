@@ -8,21 +8,21 @@ function combatFace(face) {
 function drawHead(p, face) {
   const rising = Math.max(0, B.assemble || 0) / 1.65
   const phase = B.hop
-  const flight = clamp((phase - .16) / .74, 0, 1)
+  const flight = clamp((phase - .2) / .8, 0, 1)
   const hop = 4 * flight * (1 - flight)
   const move = !B.dead && B.tongue
   const look = move ? (move.x < p.x ? -1 : 1) : p.look
   const tilt = .035 * Math.sin(B.time * 5) + .13 * hop * look + (B.dead ? 1 - B.dead / 1.25 : 0)
-  const squash = B.landing / .085
+  const squash = B.landing / .18
   const pose = combatFace(face)
-  const frame = pose || (squash > .44 ? 2 : phase > .85 || squash ? 1 : 0)
+  const frame = pose || (squash > .23 ? 2 : phase > .9 || squash ? 1 : 0)
   const size = 76
-  const height = frame === 2 ? 54 : size
+  const height = frame === 2 ? 72 : size
   const floor = p.y + 23 - hop * 27 - 48 * Math.sin(Math.PI * rising)
   const bite = move?.type === 'bite' ? Math.sin(Math.PI * clamp(move.t / .3,0,1)) : 0
   const lunge = bite ? vec(p, angle(p, move), 16 * bite) : p
   const x = lunge.x, y = floor - height / 2 + lunge.y - p.y
-  soft({ x: p.x, y: p.y + 23 }, 28 - 11 * hop)
+  soft({ x: p.x, y: p.y + 23 }, 30 - 12 * hop)
   c.save()
   c.translate(x, y)
   c.rotate(tilt)
@@ -35,7 +35,7 @@ function drawHead(p, face) {
     c.drawImage(im,sx,sy,w,h*cut,-width/2,-size/2+lift,width,size*cut)
     c.drawImage(im,sx,sy+h*cut,w,h*(1-cut),-width/2-spread,size*(cut-.5)+lift-.5,
       width+spread*2,size*(1-cut)-lift+.5)
-  } else stamp(c, 'heads', frame, 0, 0, frame === 2 ? 84 : size, height)
+  } else stamp(c, 'heads', frame, 0, 0, frame === 2 ? 105 : size, height)
   c.restore()
   drawHeadStrike(x, y + (pose ? 15*squash : 0), size, tilt)
 }

@@ -22,7 +22,7 @@ require('./engine.cjs')(() => {
   // Idle bouncing continues after release.
   for(let i=0;i<10;i++) stepBoard(dt, -1, 0)
   assert(B.hop > 0)
-  for(let i=0;i<15;i++) stepBoard(dt, 0, 0)
+  for(let i=0;i<45;i++) stepBoard(dt, 0, 0)
   assert.equal(B.stains.length, 1)
   assert(B.hop > 0)
   assert(B.stains[0].x >= p.x)
@@ -67,7 +67,7 @@ require('./engine.cjs')(() => {
 require('./engine.cjs')(() => {
   init()
   B.en = []
-  for (let i = 0; i < 34; i++) hopHead(1/60)
+  for (let i = 0; i < 55; i++) hopHead(1/60)
   assert.equal(B.stains.length, 1)
   assert(B.landing > 0)
   function dummy(dx,dy=0) {
@@ -101,4 +101,26 @@ require('./engine.cjs')(() => {
   assert.equal(behind.hp,100)
   assert(left.x > B.p.x+110)
   console.log('Idle bounce, piercing beam, bite recovery and armed cone lash OK')
+})
+
+require('./engine.cjs')(() => {
+  init()
+  const dt = 1 / 60
+  assert.equal(locomotionMode(R.body), 'bounce')
+  for (let i = 0; i < 55; i++) hopHead(dt)
+  assert(B.landing > 0)
+  R.body = [0, -1, -1, -1]
+  assert.equal(locomotionMode(R.body), 'bounce')
+  const old = B.hop
+  hopHead(dt)
+  assert(B.hop > old)
+  assert.equal(B.stains.length, 1)
+  R.body = [-1, 1, -1, -1]
+  assert.equal(locomotionMode(R.body), 'crawl')
+  hopHead(dt)
+  assert.equal(B.hop, 0)
+  assert.equal(B.landing, 0)
+  R.body = [-1, 1, -1, 3]
+  assert.equal(locomotionMode(R.body), 'walk')
+  console.log('Bounce, arm crawl and leg walk modes OK')
 })

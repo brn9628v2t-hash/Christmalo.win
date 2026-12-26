@@ -211,7 +211,9 @@ function drawBattle() {
   if (p.inv > 0 && Math.sin(clock * 46) < 0) c.globalAlpha = 0.38
   if (headOnly()) drawHead(p, face)
   else {
-    soft({ x: p.x, y: p.y + 23 }, 27)
+    const mode = locomotionMode(R.body)
+    const flight = Math.max(0, Math.min(1, (B.hop - .2) / .8))
+    soft({ x: p.x, y: p.y + 23 }, mode === 'bounce' ? 30 - 12 * 4 * flight * (1 - flight) : 27)
     puppet(
       c,
       R.body,

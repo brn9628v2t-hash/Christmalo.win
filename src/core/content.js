@@ -95,6 +95,11 @@ const count = (i) => num(R.items, i),
 function headOnly() {
   return R.body.every((id) => id === -1)
 }
+function locomotionMode(body) {
+  if (body[3] >= 0) return 'walk'
+  if (body[1] >= 0 || body[2] >= 0) return 'crawl'
+  return 'bounce'
+}
 function log(key, id) {
   if (!M[key].includes(id)) M[key].push(id)
 }

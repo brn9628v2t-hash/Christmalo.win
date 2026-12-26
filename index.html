@@ -5866,6 +5866,11 @@ const count = (i) => num(R.items, i),
 function headOnly() {
   return R.body.every((id) => id === -1)
 }
+function locomotionMode(body) {
+  if (body[3] >= 0) return 'walk'
+  if (body[1] >= 0 || body[2] >= 0) return 'crawl'
+  return 'bounce'
+}
 function log(key, id) {
   if (!M[key].includes(id)) M[key].push(id)
 }
@@ -6254,12 +6259,17 @@ function puppet(
 ) {
   const [chest, , , legs] = body,
     bare = chest < 0,
-    step = Math.sin(t * 11) * walk
-  let bounce = legs < 0 ? Math.abs(Math.sin(t * 8)) * (2 + walk * 6) : Math.abs(step) * 2
+    mode = locomotionMode(body),
+    step = Math.sin(t * (mode === 'crawl' ? 7 : 11)) * walk,
+    active = attacks === B?.attack,
+    phase = active ? B.hop : (t / .9) % 1,
+    flight = Math.max(0, Math.min(1, (phase - .2) / .8)),
+    hop = 4 * flight * (1 - flight),
+    bounce = mode === 'bounce' ? 19 * hop : mode === 'walk' ? Math.abs(step) * 2 : 0
   c.save()
   c.translate(x, y)
   c.scale(scale, scale)
-  c.translate(0, -bounce)
+  c.translate(0, -bounce + (mode === 'crawl' ? 1.4 * Math.abs(step) : 0))
   if (legs >= 0)
     for (let side of [-1, 1]) {
       c.save()
@@ -6268,34 +6278,42 @@ function puppet(
       c.restore()
     }
   c.translate(0, legs < 0 ? -4 : -22)
-  c.rotate(0.04 * Math.sin(t * 3) + step * 0.06 + (face === 3 ? 0.18 : 0))
+  c.rotate(0.04 * Math.sin(t * 3) + step * (mode === 'crawl' ? .12 : .06))
   if (!bare) stamp(c, 'part', chest, 0, -11 + breakup * 17, 32, 32, breakup * 2, true)
-  for (let k of [1, 2]) {
-    let side = k === 1 ? -1 : 1,
-      id = body[k]
-    if (id < 0) continue
-    let p = attacks[k] || 0,
-      swing = p > 0.8 ? -(1 - p) * 1.35 : Math.sin(p * 3.92) * 1.24
-    let aim = attacks['a' + k] ?? (side > 0 ? 0 : Math.PI)
-    let target = Math.atan2(-Math.cos(aim), Math.sin(aim))
-    c.save()
-    c.translate(side * ((bare ? 12 : 13) + breakup * 65), (bare ? -8 : -22) + breakup * 6)
-    limb(
-      c,
-      id,
-      side,
-      side * (0.16 + 0.07 * Math.sin(t * 3) + breakup * 4) + step * 0.21 + target * swing,
-      side * (0.1 + step * 0.19 + swing * 0.34),
-      side * (0.12 * Math.sin(t * 3) - swing * 0.3),
-    )
-    c.restore()
+  function drawArms() {
+    for (let k of [1, 2]) {
+      const side = k === 1 ? -1 : 1,
+        id = body[k]
+      if (id < 0) continue
+      const p = attacks[k] || 0,
+        swing = p > 0.8 ? -(1 - p) * 1.35 : Math.sin(p * 3.92) * 1.24,
+        aim = attacks['a' + k] ?? (side > 0 ? 0 : Math.PI),
+        target = Math.atan2(-Math.cos(aim), Math.sin(aim)),
+        shoulderX = mode === 'crawl' ? (bare ? 16 : 15) : bare ? 12 : 13,
+        shoulderY = mode === 'crawl' ? (bare ? -26 : -24) : bare ? -8 : -22
+      c.save()
+      c.translate(side * (shoulderX + breakup * 65), shoulderY + breakup * 6)
+      limb(
+        c,
+        id,
+        side,
+        side * (0.16 + 0.07 * Math.sin(t * 3) + breakup * 4) +
+          (mode === 'crawl' ? look * (.35 - .48 * step * side) : step * .21) + target * swing,
+        side * (0.1 + step * (mode === 'crawl' ? .35 : .19) + swing * 0.34),
+        side * (0.12 * Math.sin(t * 3) - swing * 0.3),
+      )
+      c.restore()
+    }
   }
+  if (mode !== 'crawl') drawArms()
+  c.save()
   c.translate(0, (bare ? -17 : -37) - Math.sin(t * 3) * 1.25 - breakup * 36)
   c.scale(look, 1)
   const tilt = .045 * Math.sin(t * 3.5) - step * .09 + breakup * 3
-  const active = attacks === B?.attack
   stamp(c, 'heads', active ? combatFace(face) : face, 0, 0, 42, 42, tilt)
   const transform = active && B.tongue ? c.getTransform() : null
+  c.restore()
+  if (mode === 'crawl') drawArms()
   c.restore()
   if (transform) {
     const local = c.getTransform().inverse().multiply(transform)
@@ -6313,21 +6331,21 @@ function combatFace(face) {
 function drawHead(p, face) {
   const rising = Math.max(0, B.assemble || 0) / 1.65
   const phase = B.hop
-  const flight = clamp((phase - .16) / .74, 0, 1)
+  const flight = clamp((phase - .2) / .8, 0, 1)
   const hop = 4 * flight * (1 - flight)
   const move = !B.dead && B.tongue
   const look = move ? (move.x < p.x ? -1 : 1) : p.look
   const tilt = .035 * Math.sin(B.time * 5) + .13 * hop * look + (B.dead ? 1 - B.dead / 1.25 : 0)
-  const squash = B.landing / .085
+  const squash = B.landing / .18
   const pose = combatFace(face)
-  const frame = pose || (squash > .44 ? 2 : phase > .85 || squash ? 1 : 0)
+  const frame = pose || (squash > .23 ? 2 : phase > .9 || squash ? 1 : 0)
   const size = 76
-  const height = frame === 2 ? 54 : size
+  const height = frame === 2 ? 72 : size
   const floor = p.y + 23 - hop * 27 - 48 * Math.sin(Math.PI * rising)
   const bite = move?.type === 'bite' ? Math.sin(Math.PI * clamp(move.t / .3,0,1)) : 0
   const lunge = bite ? vec(p, angle(p, move), 16 * bite) : p
   const x = lunge.x, y = floor - height / 2 + lunge.y - p.y
-  soft({ x: p.x, y: p.y + 23 }, 28 - 11 * hop)
+  soft({ x: p.x, y: p.y + 23 }, 30 - 12 * hop)
   c.save()
   c.translate(x, y)
   c.rotate(tilt)
@@ -6340,7 +6358,7 @@ function drawHead(p, face) {
     c.drawImage(im,sx,sy,w,h*cut,-width/2,-size/2+lift,width,size*cut)
     c.drawImage(im,sx,sy+h*cut,w,h*(1-cut),-width/2-spread,size*(cut-.5)+lift-.5,
       width+spread*2,size*(1-cut)-lift+.5)
-  } else stamp(c, 'heads', frame, 0, 0, frame === 2 ? 84 : size, height)
+  } else stamp(c, 'heads', frame, 0, 0, frame === 2 ? 105 : size, height)
   c.restore()
   drawHeadStrike(x, y + (pose ? 15*squash : 0), size, tilt)
 }
@@ -7947,17 +7965,19 @@ function move(h, x, y) {
 function hopHead(h) {
   B.landing = Math.max(0, B.landing - h)
   while (B.stains.length && B.time - B.stains[0].at > 12) B.stains.shift()
-  if (!headOnly()) {
+  if (locomotionMode(R.body) !== 'bounce') {
     B.hop = 0
+    B.landing = 0
     return
   }
   if (B.dead) return
-  B.hop += h / 0.55
+  B.hop += h / .9
   if (B.hop < 1) return
   B.hop -= 1
-  B.landing = 0.085
+  B.landing = .18
+  if (!headOnly()) return
   const previous = B.stains.at(-1)
-  if (!previous || dist(previous, B.p) > 8 || B.time - previous.at > .45) {
+  if (!previous || dist(previous, B.p) > 8 || B.time - previous.at > .8) {
     B.stains.push({ x: B.p.x, y: B.p.y, at: B.time, rot: .24 * Math.sin(13 * B.time) })
     if (B.stains.length > 24) B.stains.shift()
   }
@@ -8344,7 +8364,9 @@ function drawBattle() {
   if (p.inv > 0 && Math.sin(clock * 46) < 0) c.globalAlpha = 0.38
   if (headOnly()) drawHead(p, face)
   else {
-    soft({ x: p.x, y: p.y + 23 }, 27)
+    const mode = locomotionMode(R.body)
+    const flight = Math.max(0, Math.min(1, (B.hop - .2) / .8))
+    soft({ x: p.x, y: p.y + 23 }, mode === 'bounce' ? 30 - 12 * 4 * flight * (1 - flight) : 27)
     puppet(
       c,
       R.body,

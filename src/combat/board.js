@@ -349,17 +349,19 @@ function move(h, x, y) {
 function hopHead(h) {
   B.landing = Math.max(0, B.landing - h)
   while (B.stains.length && B.time - B.stains[0].at > 12) B.stains.shift()
-  if (!headOnly()) {
+  if (locomotionMode(R.body) !== 'bounce') {
     B.hop = 0
+    B.landing = 0
     return
   }
   if (B.dead) return
-  B.hop += h / 0.55
+  B.hop += h / .9
   if (B.hop < 1) return
   B.hop -= 1
-  B.landing = 0.085
+  B.landing = .18
+  if (!headOnly()) return
   const previous = B.stains.at(-1)
-  if (!previous || dist(previous, B.p) > 8 || B.time - previous.at > .45) {
+  if (!previous || dist(previous, B.p) > 8 || B.time - previous.at > .8) {
     B.stains.push({ x: B.p.x, y: B.p.y, at: B.time, rot: .24 * Math.sin(13 * B.time) })
     if (B.stains.length > 24) B.stains.shift()
   }

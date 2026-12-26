@@ -87,12 +87,17 @@ function puppet(
 ) {
   const [chest, , , legs] = body,
     bare = chest < 0,
-    step = Math.sin(t * 11) * walk
-  let bounce = legs < 0 ? Math.abs(Math.sin(t * 8)) * (2 + walk * 6) : Math.abs(step) * 2
+    mode = locomotionMode(body),
+    step = Math.sin(t * (mode === 'crawl' ? 7 : 11)) * walk,
+    active = attacks === B?.attack,
+    phase = active ? B.hop : (t / .9) % 1,
+    flight = Math.max(0, Math.min(1, (phase - .2) / .8)),
+    hop = 4 * flight * (1 - flight),
+    bounce = mode === 'bounce' ? 19 * hop : mode === 'walk' ? Math.abs(step) * 2 : 0
   c.save()
   c.translate(x, y)
   c.scale(scale, scale)
-  c.translate(0, -bounce)
+  c.translate(0, -bounce + (mode === 'crawl' ? 1.4 * Math.abs(step) : 0))
   if (legs >= 0)
     for (let side of [-1, 1]) {
       c.save()
@@ -101,34 +106,42 @@ function puppet(
       c.restore()
     }
   c.translate(0, legs < 0 ? -4 : -22)
-  c.rotate(0.04 * Math.sin(t * 3) + step * 0.06 + (face === 3 ? 0.18 : 0))
+  c.rotate(0.04 * Math.sin(t * 3) + step * (mode === 'crawl' ? .12 : .06))
   if (!bare) stamp(c, 'part', chest, 0, -11 + breakup * 17, 32, 32, breakup * 2, true)
-  for (let k of [1, 2]) {
-    let side = k === 1 ? -1 : 1,
-      id = body[k]
-    if (id < 0) continue
-    let p = attacks[k] || 0,
-      swing = p > 0.8 ? -(1 - p) * 1.35 : Math.sin(p * 3.92) * 1.24
-    let aim = attacks['a' + k] ?? (side > 0 ? 0 : Math.PI)
-    let target = Math.atan2(-Math.cos(aim), Math.sin(aim))
-    c.save()
-    c.translate(side * ((bare ? 12 : 13) + breakup * 65), (bare ? -8 : -22) + breakup * 6)
-    limb(
-      c,
-      id,
-      side,
-      side * (0.16 + 0.07 * Math.sin(t * 3) + breakup * 4) + step * 0.21 + target * swing,
-      side * (0.1 + step * 0.19 + swing * 0.34),
-      side * (0.12 * Math.sin(t * 3) - swing * 0.3),
-    )
-    c.restore()
+  function drawArms() {
+    for (let k of [1, 2]) {
+      const side = k === 1 ? -1 : 1,
+        id = body[k]
+      if (id < 0) continue
+      const p = attacks[k] || 0,
+        swing = p > 0.8 ? -(1 - p) * 1.35 : Math.sin(p * 3.92) * 1.24,
+        aim = attacks['a' + k] ?? (side > 0 ? 0 : Math.PI),
+        target = Math.atan2(-Math.cos(aim), Math.sin(aim)),
+        shoulderX = mode === 'crawl' ? (bare ? 16 : 15) : bare ? 12 : 13,
+        shoulderY = mode === 'crawl' ? (bare ? -26 : -24) : bare ? -8 : -22
+      c.save()
+      c.translate(side * (shoulderX + breakup * 65), shoulderY + breakup * 6)
+      limb(
+        c,
+        id,
+        side,
+        side * (0.16 + 0.07 * Math.sin(t * 3) + breakup * 4) +
+          (mode === 'crawl' ? look * (.35 - .48 * step * side) : step * .21) + target * swing,
+        side * (0.1 + step * (mode === 'crawl' ? .35 : .19) + swing * 0.34),
+        side * (0.12 * Math.sin(t * 3) - swing * 0.3),
+      )
+      c.restore()
+    }
   }
+  if (mode !== 'crawl') drawArms()
+  c.save()
   c.translate(0, (bare ? -17 : -37) - Math.sin(t * 3) * 1.25 - breakup * 36)
   c.scale(look, 1)
   const tilt = .045 * Math.sin(t * 3.5) - step * .09 + breakup * 3
-  const active = attacks === B?.attack
   stamp(c, 'heads', active ? combatFace(face) : face, 0, 0, 42, 42, tilt)
   const transform = active && B.tongue ? c.getTransform() : null
+  c.restore()
+  if (mode === 'crawl') drawArms()
   c.restore()
   if (transform) {
     const local = c.getTransform().inverse().multiply(transform)
