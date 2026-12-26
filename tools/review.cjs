@@ -1,0 +1,122 @@
+const fs = require('fs'),
+  pw = require('playwright')
+const read = (f) => fs.readFileSync(f, 'utf8'),
+  art = 'art_source/',
+  dest = art + 'review_sheets/'
+let atlas = {},
+  files = {}
+for (let f of fs.readdirSync(art + 'metadata'))
+  if (f !== 'rig.json') {
+    let n = f.split('.')[0]
+    atlas[n] = JSON.parse(read(art + 'metadata/' + f))
+    let path = ['pending/', '../assets/characters/', '../assets/items/', '../assets/ui/']
+      .map((dir) => art + dir + n + '.webp')
+      .find((x) => fs.existsSync(x))
+    files[n] = 'data:image/webp;base64,' + fs.readFileSync(path).toString('base64')
+  }
+let rig = Array.from({ length: 48 }, (_, id) => {
+  let k = id % 4,
+    f = id >> 2,
+    src = atlas['parts' + ((id / 12) | 0)].metadata[id % 12].box
+  let shoulder = [0.47, 0.75, 0.28, 0.62, 0.27, 0.74, 0.62, 0.65, 0.4, 0.76, 0.84, 0.8][f],
+    px = k === 1 ? shoulder : 1 - shoulder
+  let w = Math.round(Math.max(10, Math.min(26, (src.width / src.height) * 35)))
+  let leg = k === 3
+  return {
+    id,
+    family: f,
+    slot: k,
+    path: 'art_source/pending/parts' + ((id / 12) | 0) + '.webp',
+    cell: id % 12,
+    source: src,
+    canvas: [512, 512],
+    render: leg ? [15, 30] : k ? [w, 34] : [32, 32],
+    pivot: leg ? [0.5, 0.1] : k ? [px, 0.09] : [0.5, 0.5],
+    axis: leg ? [0.5, 0.5] : [0.5, k === 1 ? 0.43 : 0.57],
+    cut: leg ? [0.47, 0.81, 1] : [0.4, 0.66, 1],
+    neck: [0, -23],
+    shoulders: [
+      [-13, -22],
+      [13, -22],
+    ],
+    elbow: [0.5, 0.4],
+    wrist: [0.5, 0.66],
+    pelvis: [
+      [-7, -4],
+      [7, -4],
+    ],
+    knee: [0.5, 0.47],
+    foot: [0.5, 0.81],
+    muzzle: [0.5, 0.88],
+    layer: [1, 2, 3, 0][k],
+  }
+})
+fs.writeFileSync(art + 'metadata/rig.json', JSON.stringify(rig, null, 1))
+let script =
+  'const atlas=' +
+  JSON.stringify(atlas) +
+  ',rig=' +
+  JSON.stringify(rig) +
+  ',rules=' +
+  read('src/data/rules.json') +
+  ',files=' +
+  JSON.stringify(files) +
+  ',images={};\n' +
+  read('src/core/content.js') +
+  '\n' +
+  read('src/animation/puppet.js')
+let layout = `
+const c=document.querySelector('canvas').getContext('2d')
+const pages=[
+ ['신체 원화  ·  48',4,48,360,212],['동일 계열 조립',4,12,360,340],['교차 조립',4,12,360,340],['부분 조립',4,4,360,340],['전투 크기  ·  화면 높이 540',6,24,240,146],['몬스터와 보스',6,47,240,210],['아이템 원화',10,100,175,162]]
+function combo(i){
+ let base=i%12*4
+ return i>=24?[[ -1,25,14,7],[-1,17,34,-1],[-1,-1,-1,43],[-1,-1,-1,-1]][i-24]:[base,(base+(i>=12?5:1))%48,(base+(i>=12?18:2))%48,(base+(i>=12?31:3))%48]
+}
+function show(p,t){
+ let [title,cols,n,w,h]=pages[p]
+ let cv=c.canvas;cv.width=cols*w;cv.height=Math.ceil(n/cols)*h+106
+ c.fillStyle='#1f2422';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#e9dabe';c.font='bold 32px serif';c.textAlign='center';c.fillText('Christmas in Pieces   /   '+title,cv.width/2,49)
+ c.font='17px serif';c.fillText('판화 시안     ◆     '+(p===0?'생성 시트 1448 × 1086 기준   ·   칸당 약 362px   ·   작업용 512px 확대본 별도':'머리와 사지의 연결, 외곽선, 축소 가독성을 확인해 주세요'),cv.width/2,83)
+ for(let i=0;i<n;i++){
+ let x=(i%cols+.5)*w,y=106+(i/cols|0)*h,label=''
+ c.fillStyle=(i+(i/cols|0))%2?'#d5c4a6':'#e7dabe';c.fillRect(x-w/2,y,w,h)
+ if(p===0||p>=5){
+ let kind=p===0?'part':p===5?'foes':'item'
+ stamp(c,kind,i,x,y+h*.408,w-20,h*.72)
+ label=String(i).padStart(2,'0')+'  '+(p===0?parts[i].name:p===5?foeNames[i]:items[i].name)
+ }else{
+ let j=i+[0,0,12,24,0][p],b=combo(j)
+ let pulse=t%2
+ puppet(c,b,x,y+h*.80,p===4?1:2.82,t,1,[0,Math.max(0,1-pulse*2),Math.max(0,1-Math.abs(pulse-1)*2)],pulse<.35?2:0)
+ label=(j<12?clans[j]:j>=24?['몸통 없음','팔만','다리만','머리만'][j-24]:'조합 '+(j-11))+'   '+b.map(x=>x<0?'–':x).join(' / ')
+ }
+ c.font='bold '+(p===6||p===4?15:20)+'px serif';c.fillStyle='#291e19';c.fillText(label,x,y+h-16,w-8)
+ }
+}
+let page=1
+pages.forEach(([label],i)=>{let el=document.createElement('button');el.textContent=label;el.onclick=()=>page=i;document.querySelector('nav').append(el)})
+Promise.all(Object.entries(files).map(([n,src])=>{let a=images[n]=new Image;a.src=src;return a.decode()})).then(()=>{window.ready=true;setInterval(()=>show(page,performance.now()/1000),50)})
+`
+let html =
+  '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Christmas in Pieces · 원화 검수</title><style>body{background:#151410;color:wheat;margin:auto;max-width:1440px;text-align:center}nav{position:sticky;top:0;background:#151410}button{font:16px serif;padding:12px;background:#362724;color:wheat;border:1px solid #876}canvas{width:100%}</style><nav></nav><canvas></canvas><script>' +
+  script +
+  '\n' +
+  layout +
+  '</script>'
+fs.writeFileSync(dest + 'review.html', html)
+;(async () => {
+  let browser = await pw.chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] })
+  let tab = await browser.newPage()
+  tab.on('pageerror', console.error)
+  await tab.setContent(html)
+  await tab.waitForFunction(() => window.ready)
+  for (let [i, n] of ['parts', 'families', 'mixed', 'partial', 'scale', 'monsters', 'items'].entries()) {
+    let data = await tab.evaluate((i) => {
+      show(i, 1.65)
+      return c.canvas.toDataURL()
+    }, i)
+    fs.writeFileSync(dest + n + '.png', Buffer.from(data.split(',')[1], 'base64'))
+  }
+  await browser.close()
+})()

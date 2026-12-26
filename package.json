@@ -1,0 +1,20 @@
+{
+  "name": "christmas-in-pieces",
+  "version": "2.0.0-review.1",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tests/run.mjs",
+    "balance": "node tests/balance.cjs && node tests/campaign.cjs",
+    "review": "node tools/review.cjs",
+    "browser": "node tests/browser.cjs && node tests/browser.cjs --webkit"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "sharp": "0.35.5",
+    "pngjs": "7.0.0"
+  }
+}

@@ -1,0 +1,206 @@
+const pw = require('playwright'),
+  fs = require('fs'),
+  assert = require('assert/strict')
+;(async () => {
+  const w = process.argv.includes('--webkit'),
+    base = process.env.BASE || 'http://127.0.0.1:3000/'
+  const executablePath = w
+    ? process.env.PLAYWRIGHT_BROWSERS_PATH
+      ? process.env.PLAYWRIGHT_BROWSERS_PATH + '/webkit-2336/pw_run.sh'
+      : undefined
+    : '/usr/bin/chromium'
+  const browser = await (w ? pw.webkit : pw.chromium).launch({
+    executablePath,
+    args: w ? [] : ['--no-sandbox'],
+  })
+  const page = await browser.newPage({
+    viewport: { width: 844, height: 390 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  let errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('response', (r) => {
+    if (r.status() >= 400) errors.push(r.url().slice(0, 130))
+  })
+  page.setDefaultTimeout(15000)
+  const Ev = (f) => page.evaluate(f),
+    tap = (s) => page.tap('[data-do="' + s + '"]')
+  const shot = async (name) => {
+    if (!w) {
+      await page.waitForTimeout(260)
+      await page.screenshot({ path: 'docs/screens/' + name + '.png' })
+    }
+  }
+  fs.mkdirSync('docs/screens', { recursive: true })
+  await page.goto(base)
+  await page.waitForFunction(() => images.cover.complete && document.querySelector('#logo').complete)
+  await shot('title')
+  await tap('new')
+  for (let i = 0; i < 10; i++) await page.touchscreen.tap(380, 150)
+  await page.waitForFunction(() => mode === 'play' && B.assemble <= 0 && !!source)
+  let start = await Ev(() => B.p.x)
+  if (!w) {
+    let cd = await page.context().newCDPSession(page)
+    for (let [type, x] of [
+      ['touchStart', 140],
+      ['touchMove', 194],
+      ['touchEnd', 0],
+    ]) {
+      await cd.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y: 210 }] : [] })
+      await page.waitForTimeout(240)
+    }
+    assert((await Ev(() => B.p.x)) > start)
+    assert.equal(await Ev(() => pointer), null)
+  } else {
+    await Ev(() => {
+      cv.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          pointerType: 'touch',
+          clientX: 120,
+          clientY: 180,
+          bubbles: true,
+        }),
+      )
+      cv.dispatchEvent(
+        new PointerEvent('pointermove', { pointerId: 1, clientX: 193, clientY: 180, bubbles: true }),
+      )
+    })
+    await page.waitForTimeout(300)
+    assert((await Ev(() => B.p.x)) > start)
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForFunction(() => mode === 'pause')
+  await page.setViewportSize({ width: 844, height: 390 })
+  await tap('play')
+  await Ev(() => window.dispatchEvent(new Event('blur')))
+  assert.equal(await Ev(() => mode), 'pause')
+  await tap('home')
+  await page.reload()
+  await tap('continue')
+  assert.equal(await Ev(() => R.hp), 100)
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await Ev(async () => {
+    await Promise.all(
+      Object.keys(media)
+        .filter((n) => !media[n].endsWith('mp3'))
+        .map((n) => img(n).decode()),
+    )
+  })
+  for (let i = 0; i < 6; i++) {
+    await page.evaluate((s) => {
+      R.body = [24, 25, 6, 15]
+      R.hp = 100
+      stage(s)
+      B.assemble = 0
+      B.en.forEach((e) => (e.wind = 0))
+      B.p.walk = 1
+    }, i)
+    await shot('stage' + (i + 1))
+  }
+  await Ev(() => {
+    R.path = [0, 0]
+    enter(0)
+  })
+  await shot('tailor')
+  await tap('leave')
+  await Ev(() => {
+    R.coins = 500
+    enter(0)
+  })
+  await shot('shop')
+  await Ev(() => {
+    Object.assign(B.p, { x: R.drops[0].x, y: 278 })
+  })
+  await tap('buy')
+  let coins = await Ev(() => R.coins)
+  assert(coins < 500)
+  await page.reload()
+  await tap('continue')
+  assert.deepEqual(await Ev(() => [R.coins, R.drops.length]), [coins, 4])
+  await Ev(() => {
+    R.path = [0, 0, 0, 0, 0, 0, 0]
+    enter(0)
+    B.en[0].wind = 0
+  })
+  await shot('boss')
+  await Ev(() => {
+    R.hp = 1
+    take(999, B.en[0])
+  })
+  await page.waitForFunction(() => mode === 'story')
+  for (let i = 0; i < 5; i++) await page.touchscreen.tap(460, 160)
+  assert.equal(await Ev(() => M.deaths), 1)
+  let crossed = await Ev(() => {
+    let rooms = 0
+    while (mode !== 'story' && rooms < 49) {
+      rooms++
+      if (mode === 'puzzle' || mode === 'tailor' || mode === 'rest' || mode === 'event') finishRoom()
+      while (!R.clear) {
+        B.en.forEach((e) => {
+          e.wind = 0
+          e.hp = 0
+        })
+        B.assemble = 0
+        stepBoard(0.016, 0, 0)
+        if (B.gap > 0) {
+          B.gap = 0
+          wave()
+        }
+      }
+      if (R.drops.some((d) => d.choice)) {
+        let d = R.drops.find((x) => x.choice)
+        Object.assign(B.p, { x: d.x, y: d.y })
+        B.near = d
+        buy()
+      }
+      let g = gates()[0]
+      B.time += 1
+      Object.assign(B.p, { x: g.x, y: g.y, walk: 1 })
+      travel()
+      if (mode === 'memory') nextStage()
+    }
+    return [rooms, mode, film.kind]
+  })
+  assert.deepEqual(crossed, [48, 'story', 'ending'])
+  await shot('ending')
+  for (let i = 0; i < 6; i++) await page.touchscreen.tap(465, 180)
+  assert.equal(await Ev(() => mode), 'credits')
+  await tap('home')
+  await tap('book')
+  await shot('book')
+  let clips = await Ev(async () => {
+    let n = 0
+    for (let k of Object.keys(media))
+      if (media[k].endsWith('.mp3')) {
+        let b = await buffer(k)
+        if (b?.duration > 1) n++
+      }
+    return n
+  })
+  console.log(
+    w ? 'WebKit' : 'Chromium',
+    '48 rooms, touch, rotation, purchase, reload, death, ending OK, decoded',
+    clips,
+    'audio files',
+    errors,
+  )
+  assert.equal(clips, 16)
+  assert.deepEqual(errors, [])
+  if (!process.env.BASE) {
+    const html = fs.readFileSync('out/Christmas_in_Pieces.html', 'utf8')
+    await page.goto('about:blank')
+    await page.setContent(html)
+    await page.waitForFunction(() => images.cover.naturalWidth > 0)
+    await tap('new')
+    for (let i = 0; i < 10; i++) await page.touchscreen.tap(360, 150)
+    await page.waitForFunction(() => mode === 'play' && images.parts2.naturalWidth > 0 && source)
+    assert.deepEqual(errors, [])
+    console.log('inline build OK')
+  }
+  await browser.close()
+})().catch((e) => {
+  console.error(e.stack)
+  process.exit(1)
+})

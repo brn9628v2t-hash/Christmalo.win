@@ -1,0 +1,67 @@
+const fs = require('fs'),
+  rules = require('../src/data/rules.json'),
+  media = require('../out/files.json'),
+  rig = require('../art_source/metadata/rig.json')
+let { parts, foeNames, events } = new Function(
+  'rules',
+  fs.readFileSync('src/core/content.js', 'utf8') + ';return {parts,foeNames,events}',
+)(rules)
+let text =
+  '# 에셋 목록\n\n게임 빌드 경로를 기록했다. 원본 시트는 art_source/originals, 신체 검수본은 art_source/pending 폴더에 있다. 같은 이름의 PNG와 생성 지시, 아틀라스 메타데이터를 함께 관리한다. 셀 번호는 0부터 행 우선으로 읽는다. 신체 48종은 승인 대기 중이다.\n\n| ID | 파일 및 셀 | 용도 | 상태 |\n|---|---|---|---|\n'
+function add(id, name, kind, cell = '', state = '생성 · 빌드 연결') {
+  if (!media[name]) throw Error(name)
+  text +=
+    '| ' +
+    id +
+    ' | ' +
+    media[name] +
+    (cell !== '' ? ' #' + cell : '') +
+    ' | ' +
+    kind +
+    ' | ' +
+    state +
+    ' |\n'
+}
+Object.keys(media).forEach((n) =>
+  add(
+    n,
+    n,
+    media[n].endsWith('mp3') ? 'BGM 또는 효과음 뱅크' : '배경 또는 스프라이트 시트',
+    '',
+    n.startsWith('parts') ? '시안 · 검수 빌드' : '생성 · 빌드 연결',
+  ),
+)
+parts.forEach(({ name }, i) =>
+  add('P' + i, 'parts' + ((i / 12) | 0), name, i % 12, '검수 대기 · 시안 표시'),
+)
+rules.items.forEach(({ name }, i) => add('I' + i, 'items' + ((i / 25) | 0), name, i % 25))
+foeNames.forEach((n, i) => add('E' + i, i < 36 ? 'foes' : 'boss', n, i < 36 ? i : i - 36))
+events.forEach(([n], i) => add('V' + i, 'events' + ((i / 15) | 0), n, i % 15))
+for (let [sheet, list] of Object.entries({
+  heads: '기본 이동 공격 피격 분노 사망 혀 부활 출토',
+  ui: '체력 단추 몸통 왼팔 오른팔 다리 부착물 전투 정예 봉합실 상점 휴식 보물 퍼즐 사건 미확인 보스 둔화 빙결 화상 중독 속박 공포 밀치기 유인 설정 정지 도감 잠금 방향 음향 나침반 열린문 닫힌문 장식 별',
+  objects:
+    '묘비 호박 과자집 톱니 얼음 나무 관 고목 사탕가게 장난감 썰매 제단 양초 장작 재봉틀 표지판 보물함 베개 문 바늘',
+  fx: '선물 눈덩이 총알 단검 뿔 사탕폭탄 뼈 발톱 쇠사슬 영혼 낫 거미줄 선물폭발 얼음파편 빙결 섬광 충격파 사탕폭발 독안개 웅덩이 까마귀 미끼 불꽃 공포 회복 타격 예고 적탄 열충격 독성폭발 산산조각 파열 역병의공포 냉독 화형 악몽의충격',
+  prologue: '작업장 노동 잠 방문 습격 폭우',
+  graveyard: '투척 사체 출토 묘지 그림자 회수',
+  finale: '복귀 고정된미소 복종 벽장식 왕좌 노동재개',
+  puzzles: '묘비 호박 과자 기계 얼음 마법진',
+  special: '봉합실 상점 휴식 보물',
+})) {
+  list
+    .split(' ')
+    .forEach((n, i) =>
+      add(
+        sheet + '-' + i,
+        sheet,
+        n,
+        i,
+        (sheet === 'objects' && i >= 12) || (sheet === 'ui' && [2, 3, 4, 5, 6, 29, 34, 35].includes(i))
+          ? '시트 수록 · 일부 예비'
+          : '생성 · 연결',
+      ),
+    )
+}
+if (media.runes) for (let j = 0; j < 30; j++) add('rune' + j, 'runes', '퍼즐 조작물', j)
+fs.writeFileSync('docs/ASSET_MANIFEST.md', text)

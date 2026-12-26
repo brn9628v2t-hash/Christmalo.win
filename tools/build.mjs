@@ -1,0 +1,60 @@
+import fs from 'node:fs'
+const read = (f) => fs.readFileSync(f, 'utf8')
+const scripts = [
+  'core/content',
+  'save/state',
+  'animation/puppet',
+  'audio/sound',
+  'systems/rooms',
+  'systems/puzzle',
+  'combat/impact',
+  'combat/weapons',
+  'combat/board',
+  'rendering/draw',
+  'ui/menu',
+  'core/boot',
+]
+const source = scripts.map((s) => read('src/' + s + '.js')).join('\n')
+const data = {},
+  map = {},
+  embed = {}
+for (let name of fs.readdirSync('art_source/metadata'))
+  if (name !== 'rig.json') data[name.split('.')[0]] = JSON.parse(read('art_source/metadata/' + name))
+for (let dir of ['assets', 'art_source/pending']) {
+  if (!fs.existsSync(dir)) continue
+  for (let path of fs.readdirSync(dir, { recursive: true })) {
+    let [n, ext] = path.split('/').pop().split('.')
+    if (!['webp', 'mp3'].includes(ext)) continue
+    let file = dir + '/' + path
+    map[n] = file
+    embed[n] =
+      'data:' +
+      (ext === 'mp3' ? 'audio/mpeg' : 'image/webp') +
+      ';base64,' +
+      fs.readFileSync(file).toString('base64')
+  }
+}
+let init =
+  'const rules=' +
+  read('src/data/rules.json') +
+  ',rig=' +
+  read('art_source/metadata/rig.json') +
+  ',atlas=' +
+  JSON.stringify(data) +
+  ';'
+let template =
+  '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#120f0b"><link rel=icon href=data:,><title>Christmas in Pieces</title><style>' +
+  read('src/ui/style.css') +
+  '</style></head><body><main id="stage"><canvas id="view"></canvas><div id="ui"></div><div id="toast" role="status"></div></main><div id="rotate">기기를 가로로 돌려 주세요</div>'
+fs.mkdirSync('out', { recursive: true })
+for (let inline of [true, false]) {
+  let js =
+    '"use strict";\n' + init + '\nconst media=' + JSON.stringify(inline ? embed : map) + ';\n' + source
+  new Function(js)
+  fs.writeFileSync(
+    inline ? 'out/Christmas_in_Pieces.html' : 'index.html',
+    template + '<script>' + js + '</script></body></html>',
+  )
+}
+fs.writeFileSync('out/files.json', JSON.stringify(map, null, 2))
+console.log(Object.keys(map).length, 'media files')

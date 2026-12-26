@@ -1,0 +1,8473 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#120f0b"><link rel=icon href=data:,><title>Christmas in Pieces</title><style>* {
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+:root {
+  color: #f6e6c3;
+  background: #090906;
+  font:
+    clamp(13px, 2.5vh, 22px)/1.54 'Noto Serif CJK KR',
+    'Apple SD Gothic Neo',
+    'Batang',
+    serif;
+  --gold: #d0ae6a;
+  --red: #851c1b;
+}
+body,
+html {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+#stage {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  height: 100dvh;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+}
+#view {
+  touch-action: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+#ui {
+  position: absolute;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+button,
+input,
+.scroll,
+.options,
+.panel {
+  pointer-events: auto;
+}
+button {
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  justify-content: center;
+  min-height: max(40px, 6.7vh);
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  border: 1px solid #b38a51;
+  box-shadow:
+    inset 0 0 0 2px #211812,
+    inset 0 0 0 3px #96764c66,
+    0 2px 6px #0006;
+  background: linear-gradient(#382f24, #181511);
+  padding: 0.48em 1.25em;
+  margin: 0.18em;
+  text-shadow: 0 2px 3px #000;
+}
+button:focus-visible,
+button:hover,
+.sel {
+  background: #702420;
+  color: #fff2cf;
+  border-color: #e9c983;
+}
+button:active {
+  transform: translateY(1px);
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+  background: #151512;
+}
+#home {
+  position: absolute;
+  left: 4.8%;
+  width: 39%;
+  height: 96%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.1vh;
+  text-align: center;
+}
+#logo {
+  width: 94%;
+  height: 41vh;
+  object-fit: contain;
+  margin-bottom: 3.5vh;
+  filter: drop-shadow(1px 5px 5px #000);
+}
+#home > button {
+  font-size: clamp(16px, 3.1vh, 32px);
+  letter-spacing: 0.23em;
+  min-height: 8.4vh;
+  width: 69%;
+  margin: 0;
+  padding: 0.22em 1em;
+  box-shadow:
+    inset 0 0 0 3px #120e0a,
+    inset 0 0 0 4px #b48c57aa,
+    0 4px 11px #0009;
+}
+#home > button:first-of-type {
+  background: linear-gradient(#992e26, #631010);
+  color: #fff1c6;
+  border-color: #e4bf79;
+}
+#home > button:first-of-type:hover {
+  background: #ad3926;
+}
+#home > button i {
+  font: normal 1.1em Georgia;
+  color: #edcc88;
+}
+.links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.5vh;
+  width: 110%;
+}
+.links button,
+.plain {
+  border: 0;
+  background: none;
+  padding: 0.36em 0.78em;
+  box-shadow: none;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+  margin: 0;
+  font-size: max(13px, 2.42vh);
+  gap: 0.28em;
+}
+.links button:hover,
+.plain:hover {
+  color: #ffcc77;
+}
+.ico {
+  height: 1.6em;
+  width: 1.6em;
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+  filter: drop-shadow(0 1px 1px #000);
+}
+#sound {
+  position: absolute;
+  top: 3vh;
+  right: 2vw;
+  border-radius: 50%;
+  min-width: 42px;
+  min-height: 42px;
+  height: 7vh;
+  width: 7vh;
+  padding: 0;
+}
+.panel {
+  max-width: 91vw;
+  min-width: min(62vw, 780px);
+  max-height: 93%;
+  padding: 2.5vh 3vw;
+  overflow: auto;
+  touch-action: pan-y;
+  text-align: center;
+  background: linear-gradient(120deg, #28201afc, #100f0dfc);
+  border: 1px solid #ae8e57;
+  box-shadow:
+    0 0 0 4px #14100e,
+    0 0 0 5px #937549,
+    0 0 0 120vmax #08060392,
+    inset 0 0 42px #0009;
+  scrollbar-color: #a27d44 #221815;
+}
+h1 {
+  font-size: 1.55em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0.1em 0 0.57em;
+  color: #f8d697;
+}
+h1:before,
+h1:after {
+  content: '✦';
+  font-size: 0.6em;
+  vertical-align: middle;
+  margin: 0 1em;
+  color: #b59051;
+}
+h4 {
+  margin: 0.55em 0;
+}
+small {
+  display: block;
+  color: #e0c89a;
+  font-size: 0.83em;
+}
+blockquote {
+  max-width: 30em;
+  margin: 1.3em auto;
+  line-height: 1.9;
+  word-break: keep-all;
+}
+.row,
+.cols,
+.tailor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+}
+.cols {
+  max-width: 78vw;
+  gap: 2em;
+}
+.cols > div {
+  max-width: 53vw;
+}
+.ill {
+  height: min(43vh, 27vw);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  background-repeat: no-repeat;
+  mask-image: radial-gradient(ellipse, black 53%, transparent 72%);
+}
+.row button {
+  padding: 0.3em 0.64em;
+  flex-direction: column;
+}
+.row .ico {
+  width: 2.6em;
+  height: 2.6em;
+}
+.clue {
+  font-size: 1.55em;
+}
+label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 25em;
+  margin: 1em auto;
+}
+input {
+  accent-color: #be5944;
+  width: 65%;
+}
+#pause {
+  position: absolute;
+  right: 1vw;
+  top: 1vh;
+  padding: 0.2em;
+  min-height: 42px;
+  min-width: 42px;
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+#pause .ico {
+  width: max(32px, 5.6vh);
+  height: max(32px, 5.6vh);
+}
+#prompt {
+  position: absolute;
+  bottom: 2vh;
+  max-width: 74vw;
+}
+#prompt button {
+  background: #1d1814fa;
+  padding: 0.4em 1.4em;
+  font-size: 1.03em;
+  flex-wrap: wrap;
+}
+.scroll {
+  height: 48vh;
+  width: 80vw;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  overflow: auto;
+  align-content: start;
+  touch-action: pan-y;
+  margin: 1vh 0;
+}
+.scroll button {
+  flex-direction: column;
+  padding: 0.25em;
+  font-size: 0.85em;
+  gap: 0.1em;
+  min-width: 0;
+  letter-spacing: 0;
+  word-break: keep-all;
+}
+.scroll .ico {
+  width: 3.65em;
+  height: 3.65em;
+}
+.scroll button small {
+  font-size: 1em;
+}
+.scroll button.active {
+  grid-column: span 3;
+  background: #492422;
+}
+.tabs button {
+  padding: 0.34em 0.67em;
+  min-height: 34px;
+}
+.tailor {
+  width: 80vw;
+  min-height: 48vh;
+}
+.tailor > div:nth-child(1) {
+  width: 30%;
+}
+.tailor > div:nth-child(2) {
+  width: 27%;
+}
+.tailor button {
+  width: 97%;
+  flex-wrap: wrap;
+  font-size: 0.94em;
+  padding: 0.25em;
+  gap: 0.23em;
+}
+.options {
+  width: 43%;
+  max-height: 52vh;
+  overflow: auto;
+  touch-action: pan-y;
+}
+#doll {
+  max-width: 98%;
+  height: 33vh;
+  object-fit: contain;
+}
+#toast {
+  position: absolute;
+  bottom: 14%;
+  padding: 0.48em 1.6em;
+  background: #120d0aea;
+  pointer-events: none;
+  border-top: 1px solid #b09159;
+  text-align: center;
+}
+#toast:empty,
+#rotate {
+  display: none;
+}
+#rotate {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  align-items: center;
+  justify-content: center;
+  font-size: 5vw;
+  background: #14120ff7;
+  color: #eccf98;
+}
+@media (orientation: portrait) {
+  #rotate {
+    display: flex;
+  }
+}
+@media (max-height: 500px) {
+  #logo {
+    height: 38vh;
+    margin-bottom: 2vh;
+  }
+  #home > button {
+    width: 76%;
+    min-height: 10vh;
+  }
+  .links button {
+    padding: 0.26em 0.52em;
+  }
+  .scroll {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .panel {
+    padding: 1.8vh 2.1vw;
+  }
+  h1 {
+    font-size: 1.32em;
+    margin-bottom: 0.28em;
+  }
+  .tailor button {
+    min-height: 34px;
+  }
+  .tabs button {
+    padding: 0.26em 0.41em;
+  }
+}
+</style></head><body><main id="stage"><canvas id="view"></canvas><div id="ui"></div><div id="toast" role="status"></div></main><div id="rotate">기기를 가로로 돌려 주세요</div><script>"use strict";
+const rules={
+  "items": [
+    {
+      "id": 0,
+      "name": "산타의 허리띠",
+      "desc": "체력 +15",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 1,
+      "name": "낡은 장갑",
+      "desc": "공격력 +10%",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 2,
+      "name": "녹슨 태엽",
+      "desc": "공격 속도 +10%",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 3,
+      "name": "찢어진 양말",
+      "desc": "이동 속도 +8%",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 4,
+      "name": "커다란 리본",
+      "desc": "범위 +15%",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 5,
+      "name": "부러진 방패",
+      "desc": "피해 감소 +5%",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 6,
+      "name": "작은 나팔",
+      "desc": "탄속 +15%",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 7,
+      "name": "무거운 추",
+      "desc": "밀치기 +20%",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 8,
+      "name": "낡은 바늘",
+      "desc": "상태 지속 +15%",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 9,
+      "name": "빈 단추 주머니",
+      "desc": "단추 획득량 +15%",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 10,
+      "name": "붉은 사탕",
+      "desc": "회복량 +20%",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 11,
+      "name": "부서진 시계",
+      "desc": "주기 효과 대기 −10%",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 12,
+      "name": "검은 실",
+      "desc": "지속 피해 +20%",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 13,
+      "name": "오래된 돋보기",
+      "desc": "투사체 크기 +25%",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 14,
+      "name": "행운의 단추",
+      "desc": "처치 회복 확률 +3%p",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 15,
+      "name": "낡은 왕관",
+      "desc": "보스 피해 +20%",
+      "g": 1,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 16,
+      "name": "금이 간 거울",
+      "desc": "원거리 피해 −20%",
+      "g": 1,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 17,
+      "name": "거인의 신발",
+      "desc": "범위 +25% · 이속 −5%",
+      "g": 1,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 18,
+      "name": "금빛 태엽",
+      "desc": "공격 속도 +25%",
+      "g": 2,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 19,
+      "name": "검은 심장",
+      "desc": "체력 +40",
+      "g": 2,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 20,
+      "name": "깨진 종",
+      "desc": "6초마다 충격파",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 21,
+      "name": "검은 별",
+      "desc": "15% 확률로 연쇄 타격",
+      "g": 1,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 22,
+      "name": "쌍둥이 촛불",
+      "desc": "추가 탄 1 · 탄당 위력 감소",
+      "g": 2,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 23,
+      "name": "부러진 사탕 지팡이",
+      "desc": "관통 +1",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 24,
+      "name": "낡은 장난감 총",
+      "desc": "4초마다 자동 사격",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 25,
+      "name": "저주받은 리본",
+      "desc": "유도탄",
+      "g": 2,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 26,
+      "name": "텅 빈 선물 상자",
+      "desc": "처치 시 20% 확률로 폭발",
+      "g": 1,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 27,
+      "name": "고무공",
+      "desc": "도탄 +1",
+      "g": 1,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 28,
+      "name": "작은 거울",
+      "desc": "25% 확률로 후방 발사",
+      "g": 1,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 29,
+      "name": "끝없는 선물 보따리",
+      "desc": "팔 공격을 두 번 실행",
+      "g": 3,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 30,
+      "name": "저주받은 양초",
+      "desc": "적중 시 15% 화상",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 31,
+      "name": "썩은 사탕",
+      "desc": "적중 시 15% 중독",
+      "g": 0,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 32,
+      "name": "녹지 않는 눈송이",
+      "desc": "둔화된 적 피해 +20%",
+      "g": 1,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 33,
+      "name": "얼어붙은 심장",
+      "desc": "빙결 처치 시 냉기 폭발",
+      "g": 2,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 34,
+      "name": "독이 든 쿠키",
+      "desc": "중독 처치 시 독안개",
+      "g": 2,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 35,
+      "name": "불타는 성냥",
+      "desc": "화상 피해 +40%",
+      "g": 1,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 36,
+      "name": "악몽의 종",
+      "desc": "공포 부여 시 주변 피해",
+      "g": 1,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 37,
+      "name": "가시 리본",
+      "desc": "속박된 적 피해 +30%",
+      "g": 1,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 38,
+      "name": "검은 눈물",
+      "desc": "상태 하나당 피해 +10%",
+      "g": 2,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 39,
+      "name": "마녀의 저주",
+      "desc": "처치 시 주변에 상태 전염",
+      "g": 3,
+      "stage": 1,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 40,
+      "name": "썩은 쿠키",
+      "desc": "처치 시 3% 확률로 체력 2 회복",
+      "g": 0,
+      "stage": 2,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 41,
+      "name": "낡은 붕대",
+      "desc": "전투 종료 시 체력 3 회복",
+      "g": 0,
+      "stage": 3,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 42,
+      "name": "검은 깃털",
+      "desc": "피격 시 까마귀 소환",
+      "g": 1,
+      "stage": 4,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 43,
+      "name": "부서진 거울",
+      "desc": "투사체 피격 시 공격자에게 15 피해",
+      "g": 1,
+      "stage": 5,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 44,
+      "name": "가시 목걸이",
+      "desc": "피격 시 주위 반격",
+      "g": 1,
+      "stage": 6,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 45,
+      "name": "빈 석관",
+      "desc": "방마다 첫 피해 무시",
+      "g": 2,
+      "stage": 2,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 46,
+      "name": "마지막 촛불",
+      "desc": "체력 20% 이하 피해 −25%",
+      "g": 1,
+      "stage": 3,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 47,
+      "name": "죽지 않는 심장",
+      "desc": "치명상 시 30% 회복 · 한 번 소모",
+      "g": 3,
+      "stage": 4,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 48,
+      "name": "낡은 썰매",
+      "desc": "연속 이동 시 가속",
+      "g": 0,
+      "stage": 5,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 49,
+      "name": "흩어진 단추",
+      "desc": "이동 중 지뢰 설치",
+      "g": 0,
+      "stage": 6,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 50,
+      "name": "찢어진 지도",
+      "desc": "환경 피해 −30%",
+      "g": 0,
+      "stage": 2,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 51,
+      "name": "미끄러운 비누",
+      "desc": "이동 중 적 밀어내기",
+      "g": 1,
+      "stage": 3,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 52,
+      "name": "무거운 종",
+      "desc": "정지 중 충격파",
+      "g": 1,
+      "stage": 4,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 53,
+      "name": "검은 발자국",
+      "desc": "피해를 주는 발자국",
+      "g": 1,
+      "stage": 5,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 54,
+      "name": "뒤틀린 공간",
+      "desc": "주기적으로 적을 끌어모음",
+      "g": 2,
+      "stage": 6,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 55,
+      "name": "울지 않는 인형",
+      "desc": "인형이 유인하며 사격",
+      "g": 1,
+      "stage": 2,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 56,
+      "name": "까마귀 인형",
+      "desc": "까마귀 소환",
+      "g": 1,
+      "stage": 3,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 57,
+      "name": "작은 눈사람",
+      "desc": "눈덩이 사격 보조",
+      "g": 1,
+      "stage": 4,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 58,
+      "name": "망가진 병정",
+      "desc": "병정의 속사",
+      "g": 1,
+      "stage": 5,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 59,
+      "name": "저주받은 장난감 상자",
+      "desc": "무작위 동료 둘",
+      "g": 3,
+      "stage": 6,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 60,
+      "name": "뒤집힌 십자가",
+      "desc": "체력 절반 이하 공격력 +50%",
+      "g": 2,
+      "stage": 2,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 61,
+      "name": "피 묻은 명단",
+      "desc": "정예와 보스 피해 +25%",
+      "g": 1,
+      "stage": 3,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 62,
+      "name": "금빛 단추",
+      "desc": "단추 획득량 +30%",
+      "g": 2,
+      "stage": 4,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 63,
+      "name": "도박꾼의 주사위",
+      "desc": "방마다 공격 또는 속도 +25%",
+      "g": 2,
+      "stage": 5,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 64,
+      "name": "탐욕의 선물 상자",
+      "desc": "단추 10개당 공격력 +2% · 최대 60%",
+      "g": 3,
+      "stage": 6,
+      "type": "유물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 65,
+      "name": "얼음 결정",
+      "desc": "냉기 오라 / 눈덩이 강화 / 얼음 자국",
+      "g": 0,
+      "stage": 1,
+      "type": "부착물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 66,
+      "name": "독버섯",
+      "desc": "독안개 / 독 공격 / 독 자국",
+      "g": 0,
+      "stage": 1,
+      "type": "부착물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 67,
+      "name": "불씨",
+      "desc": "불길 방출 / 화염 공격 / 불 자국",
+      "g": 0,
+      "stage": 1,
+      "type": "부착물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 68,
+      "name": "작은 종",
+      "desc": "충격파 / 밀치기 / 충격 지뢰",
+      "g": 0,
+      "stage": 1,
+      "type": "부착물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 69,
+      "name": "가시",
+      "desc": "반격 / 피해 +25% / 접촉 피해",
+      "g": 0,
+      "stage": 1,
+      "type": "부착물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 70,
+      "name": "태엽 장치",
+      "desc": "주기 단축 / 공속 +25% / 이속 +15%",
+      "g": 1,
+      "stage": 1,
+      "type": "부착물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 71,
+      "name": "검은 사슬",
+      "desc": "흡인 / 끌어당김 / 속박 덫",
+      "g": 1,
+      "stage": 1,
+      "type": "부착물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 72,
+      "name": "저주받은 눈",
+      "desc": "공포 오라 / 공포 공격 / 공포 덫",
+      "g": 1,
+      "stage": 1,
+      "type": "부착물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 73,
+      "name": "영혼 조각",
+      "desc": "회피 +10% / 피해 +30% / 보호막",
+      "g": 2,
+      "stage": 1,
+      "type": "부착물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 74,
+      "name": "까마귀 깃",
+      "desc": "까마귀 / 까마귀 추가타 / 질주",
+      "g": 1,
+      "stage": 1,
+      "type": "부착물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 75,
+      "name": "깨진 방울",
+      "desc": "둔화 오라 / 둔화 공격 / 둔화 자국",
+      "g": 1,
+      "stage": 2,
+      "type": "부착물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 76,
+      "name": "붉은 실",
+      "desc": "회복 +25% / 흡혈 / 달리며 회복",
+      "g": 2,
+      "stage": 3,
+      "type": "부착물",
+      "fit": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 77,
+      "name": "쌍둥이 불꽃",
+      "desc": "추가 투사체 또는 추가 타격",
+      "g": 2,
+      "stage": 4,
+      "type": "부착물",
+      "fit": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 78,
+      "name": "날카로운 지팡이",
+      "desc": "관통 +2 · 근접 범위 증가",
+      "g": 1,
+      "stage": 5,
+      "type": "부착물",
+      "fit": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 79,
+      "name": "화약 주머니",
+      "desc": "명중 지점 폭발",
+      "g": 2,
+      "stage": 6,
+      "type": "부착물",
+      "fit": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 80,
+      "name": "반사 거울",
+      "desc": "후방 탄 또는 후방 타격",
+      "g": 1,
+      "stage": 2,
+      "type": "부착물",
+      "fit": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 81,
+      "name": "튀어 오르는 구슬",
+      "desc": "도탄 +2 · 근접 연쇄 타격",
+      "g": 1,
+      "stage": 3,
+      "type": "부착물",
+      "fit": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 82,
+      "name": "마녀의 실",
+      "desc": "유도탄 · 근접 사거리 증가",
+      "g": 3,
+      "stage": 4,
+      "type": "부착물",
+      "fit": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 83,
+      "name": "낡은 톱날",
+      "desc": "공격력 +35%",
+      "g": 1,
+      "stage": 5,
+      "type": "부착물",
+      "fit": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 84,
+      "name": "거인의 손톱",
+      "desc": "사거리와 범위 +35%",
+      "g": 1,
+      "stage": 6,
+      "type": "부착물",
+      "fit": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 85,
+      "name": "철판",
+      "desc": "받는 피해 −15%",
+      "g": 1,
+      "stage": 2,
+      "type": "부착물",
+      "fit": [
+        0
+      ]
+    },
+    {
+      "id": 86,
+      "name": "솜뭉치",
+      "desc": "최대 체력 +25",
+      "g": 1,
+      "stage": 3,
+      "type": "부착물",
+      "fit": [
+        0
+      ]
+    },
+    {
+      "id": 87,
+      "name": "영혼의 병",
+      "desc": "처치 시 20% 확률로 회복",
+      "g": 2,
+      "stage": 4,
+      "type": "부착물",
+      "fit": [
+        0
+      ]
+    },
+    {
+      "id": 88,
+      "name": "작은 관",
+      "desc": "전투마다 보호막 2회",
+      "g": 2,
+      "stage": 5,
+      "type": "부착물",
+      "fit": [
+        0
+      ]
+    },
+    {
+      "id": 89,
+      "name": "장난감 심장",
+      "desc": "동료 위력 +60%",
+      "g": 3,
+      "stage": 6,
+      "type": "부착물",
+      "fit": [
+        0
+      ]
+    },
+    {
+      "id": 90,
+      "name": "녹슨 박차",
+      "desc": "이속 +20%",
+      "g": 0,
+      "stage": 2,
+      "type": "부착물",
+      "fit": [
+        3
+      ]
+    },
+    {
+      "id": 91,
+      "name": "부러진 발굽",
+      "desc": "근접 충돌 피해",
+      "g": 1,
+      "stage": 3,
+      "type": "부착물",
+      "fit": [
+        3
+      ]
+    },
+    {
+      "id": 92,
+      "name": "기름병",
+      "desc": "발자국 지속 두 배",
+      "g": 1,
+      "stage": 4,
+      "type": "부착물",
+      "fit": [
+        3
+      ]
+    },
+    {
+      "id": 93,
+      "name": "낡은 바퀴",
+      "desc": "연속 이동 시 가속",
+      "g": 1,
+      "stage": 5,
+      "type": "부착물",
+      "fit": [
+        3
+      ]
+    },
+    {
+      "id": 94,
+      "name": "마녀의 신발",
+      "desc": "둔화 효과 80% 저항",
+      "g": 2,
+      "stage": 6,
+      "type": "부착물",
+      "fit": [
+        3
+      ]
+    },
+    {
+      "id": 95,
+      "name": "작은 생강 과자",
+      "desc": "체력 10% 회복",
+      "g": 0,
+      "stage": 1,
+      "type": "즉시 사용",
+      "fit": [
+        3
+      ]
+    },
+    {
+      "id": 96,
+      "name": "따뜻한 우유",
+      "desc": "체력 25% 회복",
+      "g": 0,
+      "stage": 1,
+      "type": "즉시 사용",
+      "fit": [
+        3
+      ]
+    },
+    {
+      "id": 97,
+      "name": "크리스마스 푸딩",
+      "desc": "체력 50% 회복",
+      "g": 0,
+      "stage": 1,
+      "type": "즉시 사용",
+      "fit": [
+        3
+      ]
+    },
+    {
+      "id": 98,
+      "name": "단추 주머니",
+      "desc": "단추 30개",
+      "g": 0,
+      "stage": 1,
+      "type": "즉시 사용",
+      "fit": [
+        3
+      ]
+    },
+    {
+      "id": 99,
+      "name": "금빛 선물 상자",
+      "desc": "단추 60개",
+      "g": 0,
+      "stage": 1,
+      "type": "즉시 사용",
+      "fit": [
+        3
+      ]
+    }
+  ],
+  "chapters": [
+    "이름 없는 묘지",
+    "할로윈 숲",
+    "웃는 마을",
+    "장난감 공장",
+    "순록의 설원",
+    "마녀의 숲"
+  ],
+  "bosses": [
+    "장의사 모로",
+    "납골당의 거인",
+    "크람푸스",
+    "실 잣는 과부",
+    "미소의 도리스",
+    "설탕 마녀",
+    "요정 대장 니콜",
+    "태엽 왕",
+    "루돌프",
+    "베나차"
+  ],
+  "reactions": [
+    [
+      "열충격",
+      "빙결 + 화상",
+      "얼음 해제 · 피해 10 + 공격력 100%"
+    ],
+    [
+      "독성 폭발",
+      "중독 + 화상",
+      "독 한 겹 소모 · 범위 피해 5 + 공격력 60%"
+    ],
+    [
+      "산산조각",
+      "빙결 + 강타",
+      "해제 · 피해 8 + 공격력 70%와 얼음탄 4발"
+    ],
+    [
+      "파열",
+      "속박 + 밀치기",
+      "속박 유지 · 피해 5 + 공격력 30%"
+    ],
+    [
+      "역병의 공포",
+      "공포 + 중독",
+      "도주 경로에 독안개"
+    ],
+    [
+      "냉독",
+      "둔화 + 중독",
+      "중독 피해 +30%"
+    ],
+    [
+      "화형",
+      "속박 + 화상",
+      "화상 피해 +50%"
+    ],
+    [
+      "악몽의 충격",
+      "공포 + 밀치기",
+      "밀침 거리 +50% · 공포 1초 연장"
+    ]
+  ],
+  "statusNames": [
+    "둔화",
+    "빙결",
+    "화상",
+    "중독",
+    "속박",
+    "공포",
+    "밀치기",
+    "유인"
+  ],
+  "statusText": [
+    "2초간 이속 −40% · 3회 누적 시 빙결",
+    "1.5초간 정지 · 해제 후 2초 내성",
+    "3초간 매초 공격력의 20% · 최대 3중첩",
+    "4초간 매초 공격력의 15% · 최대 5중첩",
+    "1.5초간 이동 봉쇄",
+    "2초간 도주 · 해제 후 1초 내성",
+    "공격 방향으로 즉시 밀려남",
+    "미끼가 적의 시선을 끈다"
+  ],
+  "slots": [
+    "몸통",
+    "왼팔",
+    "오른팔",
+    "다리"
+  ],
+  "prices": [
+    40,
+    70,
+    120,
+    200
+  ],
+  "families": [
+    [
+      6,
+      120,
+      24,
+      2,
+      100,
+      "처치 시 회복 드롭 확률 +8%p",
+      "선물 상자 투척 · 즉시 폭발",
+      "둔화 면역"
+    ],
+    [
+      3,
+      110,
+      10,
+      1.2,
+      85,
+      "주변 적 25% 감속",
+      "눈덩이 발사 · 둔화 3중첩 시 빙결",
+      "얼음 발자국 4초"
+    ],
+    [
+      4,
+      130,
+      10,
+      0.7,
+      90,
+      "받는 피해 −20%",
+      "연발 소총",
+      "밀치기 면역"
+    ],
+    [
+      4,
+      80,
+      6,
+      1.5,
+      125,
+      "공격 속도 +20%",
+      "부채꼴 단검 3발",
+      "가벼운 발걸음"
+    ],
+    [
+      5,
+      120,
+      24,
+      1.4,
+      110,
+      "이동 중 피해 −25%",
+      "뿔로 들이받기 · 강타와 밀치기",
+      "2초 달리면 돌진 피해"
+    ],
+    [
+      3,
+      90,
+      32,
+      2.5,
+      100,
+      "5초마다 체력 2% 회복",
+      "사탕 폭탄 · 1초 뒤 폭발",
+      "3초마다 사탕 함정"
+    ],
+    [
+      1,
+      100,
+      12,
+      1.3,
+      100,
+      "뼛조각 3개 공전",
+      "뼈 투척 · 한 번 튕김",
+      "5초마다 1초 가속"
+    ],
+    [
+      1,
+      150,
+      12,
+      0.9,
+      80,
+      "이동 속도 −10%",
+      "독 발톱 · 근접 중독",
+      "맹독 자국 4초"
+    ],
+    [
+      2,
+      140,
+      22,
+      1.8,
+      90,
+      "8초마다 주변 공포",
+      "쇠사슬 휘두르기 · 강타와 밀치기",
+      "4초마다 충격파"
+    ],
+    [
+      1,
+      70,
+      14,
+      1.6,
+      105,
+      "회피 +15%p",
+      "망령 관통탄",
+      "장애물 통과"
+    ],
+    [
+      2,
+      90,
+      16,
+      1.5,
+      95,
+      "까마귀 두 마리 소환",
+      "긴 낫으로 베기 · 밀치기",
+      "10초마다 미끼 설치"
+    ],
+    [
+      2,
+      100,
+      8,
+      2,
+      115,
+      "독안개 발산",
+      "거미줄 발사 · 속박",
+      "거미줄 자국 5초"
+    ]
+  ]
+}
+,rig=[
+ {
+  "id": 0,
+  "family": 0,
+  "slot": 0,
+  "path": "art_source/pending/parts0.webp",
+  "cell": 0,
+  "source": {
+   "left": 51,
+   "top": 10,
+   "width": 313,
+   "height": 340
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   32,
+   32
+  ],
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 1
+ },
+ {
+  "id": 1,
+  "family": 0,
+  "slot": 1,
+  "path": "art_source/pending/parts0.webp",
+  "cell": 1,
+  "source": {
+   "left": 479,
+   "top": 9,
+   "width": 141,
+   "height": 350
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   14,
+   34
+  ],
+  "pivot": [
+   0.47,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.43
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 2
+ },
+ {
+  "id": 2,
+  "family": 0,
+  "slot": 2,
+  "path": "art_source/pending/parts0.webp",
+  "cell": 2,
+  "source": {
+   "left": 818,
+   "top": 11,
+   "width": 138,
+   "height": 345
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   14,
+   34
+  ],
+  "pivot": [
+   0.53,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 3
+ },
+ {
+  "id": 3,
+  "family": 0,
+  "slot": 3,
+  "path": "art_source/pending/parts0.webp",
+  "cell": 3,
+  "source": {
+   "left": 1108,
+   "top": 17,
+   "width": 264,
+   "height": 333
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   30
+  ],
+  "pivot": [
+   0.5,
+   0.1
+  ],
+  "axis": [
+   0.5,
+   0.5
+  ],
+  "cut": [
+   0.47,
+   0.81,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 0
+ },
+ {
+  "id": 4,
+  "family": 1,
+  "slot": 0,
+  "path": "art_source/pending/parts0.webp",
+  "cell": 4,
+  "source": {
+   "left": 47,
+   "top": 373,
+   "width": 320,
+   "height": 335
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   32,
+   32
+  ],
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 1
+ },
+ {
+  "id": 5,
+  "family": 1,
+  "slot": 1,
+  "path": "art_source/pending/parts0.webp",
+  "cell": 5,
+  "source": {
+   "left": 479,
+   "top": 372,
+   "width": 134,
+   "height": 320
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   34
+  ],
+  "pivot": [
+   0.75,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.43
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 2
+ },
+ {
+  "id": 6,
+  "family": 1,
+  "slot": 2,
+  "path": "art_source/pending/parts0.webp",
+  "cell": 6,
+  "source": {
+   "left": 823,
+   "top": 373,
+   "width": 131,
+   "height": 319
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   14,
+   34
+  ],
+  "pivot": [
+   0.25,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 3
+ },
+ {
+  "id": 7,
+  "family": 1,
+  "slot": 3,
+  "path": "art_source/pending/parts0.webp",
+  "cell": 7,
+  "source": {
+   "left": 1110,
+   "top": 375,
+   "width": 268,
+   "height": 326
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   30
+  ],
+  "pivot": [
+   0.5,
+   0.1
+  ],
+  "axis": [
+   0.5,
+   0.5
+  ],
+  "cut": [
+   0.47,
+   0.81,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 0
+ },
+ {
+  "id": 8,
+  "family": 2,
+  "slot": 0,
+  "path": "art_source/pending/parts0.webp",
+  "cell": 8,
+  "source": {
+   "left": 49,
+   "top": 720,
+   "width": 321,
+   "height": 356
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   32,
+   32
+  ],
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 1
+ },
+ {
+  "id": 9,
+  "family": 2,
+  "slot": 1,
+  "path": "art_source/pending/parts0.webp",
+  "cell": 9,
+  "source": {
+   "left": 470,
+   "top": 724,
+   "width": 157,
+   "height": 350
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   16,
+   34
+  ],
+  "pivot": [
+   0.28,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.43
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 2
+ },
+ {
+  "id": 10,
+  "family": 2,
+  "slot": 2,
+  "path": "art_source/pending/parts0.webp",
+  "cell": 10,
+  "source": {
+   "left": 819,
+   "top": 725,
+   "width": 145,
+   "height": 348
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   34
+  ],
+  "pivot": [
+   0.72,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 3
+ },
+ {
+  "id": 11,
+  "family": 2,
+  "slot": 3,
+  "path": "art_source/pending/parts0.webp",
+  "cell": 11,
+  "source": {
+   "left": 1144,
+   "top": 724,
+   "width": 205,
+   "height": 350
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   30
+  ],
+  "pivot": [
+   0.5,
+   0.1
+  ],
+  "axis": [
+   0.5,
+   0.5
+  ],
+  "cut": [
+   0.47,
+   0.81,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 0
+ },
+ {
+  "id": 12,
+  "family": 3,
+  "slot": 0,
+  "path": "art_source/pending/parts1.webp",
+  "cell": 0,
+  "source": {
+   "left": 64,
+   "top": 19,
+   "width": 268,
+   "height": 339
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   32,
+   32
+  ],
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 1
+ },
+ {
+  "id": 13,
+  "family": 3,
+  "slot": 1,
+  "path": "art_source/pending/parts1.webp",
+  "cell": 1,
+  "source": {
+   "left": 475,
+   "top": 13,
+   "width": 132,
+   "height": 347
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   13,
+   34
+  ],
+  "pivot": [
+   0.62,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.43
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 2
+ },
+ {
+  "id": 14,
+  "family": 3,
+  "slot": 2,
+  "path": "art_source/pending/parts1.webp",
+  "cell": 2,
+  "source": {
+   "left": 843,
+   "top": 13,
+   "width": 131,
+   "height": 347
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   13,
+   34
+  ],
+  "pivot": [
+   0.38,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 3
+ },
+ {
+  "id": 15,
+  "family": 3,
+  "slot": 3,
+  "path": "art_source/pending/parts1.webp",
+  "cell": 3,
+  "source": {
+   "left": 1104,
+   "top": 12,
+   "width": 304,
+   "height": 340
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   30
+  ],
+  "pivot": [
+   0.5,
+   0.1
+  ],
+  "axis": [
+   0.5,
+   0.5
+  ],
+  "cut": [
+   0.47,
+   0.81,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 0
+ },
+ {
+  "id": 16,
+  "family": 4,
+  "slot": 0,
+  "path": "art_source/pending/parts1.webp",
+  "cell": 4,
+  "source": {
+   "left": 60,
+   "top": 375,
+   "width": 277,
+   "height": 344
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   32,
+   32
+  ],
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 1
+ },
+ {
+  "id": 17,
+  "family": 4,
+  "slot": 1,
+  "path": "art_source/pending/parts1.webp",
+  "cell": 5,
+  "source": {
+   "left": 461,
+   "top": 374,
+   "width": 220,
+   "height": 336
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   23,
+   34
+  ],
+  "pivot": [
+   0.27,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.43
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 2
+ },
+ {
+  "id": 18,
+  "family": 4,
+  "slot": 2,
+  "path": "art_source/pending/parts1.webp",
+  "cell": 6,
+  "source": {
+   "left": 767,
+   "top": 374,
+   "width": 219,
+   "height": 335
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   23,
+   34
+  ],
+  "pivot": [
+   0.73,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 3
+ },
+ {
+  "id": 19,
+  "family": 4,
+  "slot": 3,
+  "path": "art_source/pending/parts1.webp",
+  "cell": 7,
+  "source": {
+   "left": 1127,
+   "top": 373,
+   "width": 258,
+   "height": 341
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   30
+  ],
+  "pivot": [
+   0.5,
+   0.1
+  ],
+  "axis": [
+   0.5,
+   0.5
+  ],
+  "cut": [
+   0.47,
+   0.81,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 0
+ },
+ {
+  "id": 20,
+  "family": 5,
+  "slot": 0,
+  "path": "art_source/pending/parts1.webp",
+  "cell": 8,
+  "source": {
+   "left": 51,
+   "top": 737,
+   "width": 285,
+   "height": 337
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   32,
+   32
+  ],
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 1
+ },
+ {
+  "id": 21,
+  "family": 5,
+  "slot": 1,
+  "path": "art_source/pending/parts1.webp",
+  "cell": 9,
+  "source": {
+   "left": 470,
+   "top": 736,
+   "width": 146,
+   "height": 339
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   34
+  ],
+  "pivot": [
+   0.74,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.43
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 2
+ },
+ {
+  "id": 22,
+  "family": 5,
+  "slot": 2,
+  "path": "art_source/pending/parts1.webp",
+  "cell": 10,
+  "source": {
+   "left": 831,
+   "top": 736,
+   "width": 146,
+   "height": 338
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   34
+  ],
+  "pivot": [
+   0.26,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 3
+ },
+ {
+  "id": 23,
+  "family": 5,
+  "slot": 3,
+  "path": "art_source/pending/parts1.webp",
+  "cell": 11,
+  "source": {
+   "left": 1106,
+   "top": 736,
+   "width": 301,
+   "height": 336
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   30
+  ],
+  "pivot": [
+   0.5,
+   0.1
+  ],
+  "axis": [
+   0.5,
+   0.5
+  ],
+  "cut": [
+   0.47,
+   0.81,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 0
+ },
+ {
+  "id": 24,
+  "family": 6,
+  "slot": 0,
+  "path": "art_source/pending/parts2.webp",
+  "cell": 0,
+  "source": {
+   "left": 82,
+   "top": 8,
+   "width": 263,
+   "height": 344
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   32,
+   32
+  ],
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 1
+ },
+ {
+  "id": 25,
+  "family": 6,
+  "slot": 1,
+  "path": "art_source/pending/parts2.webp",
+  "cell": 1,
+  "source": {
+   "left": 461,
+   "top": 14,
+   "width": 198,
+   "height": 343
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   20,
+   34
+  ],
+  "pivot": [
+   0.62,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.43
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 2
+ },
+ {
+  "id": 26,
+  "family": 6,
+  "slot": 2,
+  "path": "art_source/pending/parts2.webp",
+  "cell": 2,
+  "source": {
+   "left": 821,
+   "top": 14,
+   "width": 197,
+   "height": 342
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   20,
+   34
+  ],
+  "pivot": [
+   0.38,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 3
+ },
+ {
+  "id": 27,
+  "family": 6,
+  "slot": 3,
+  "path": "art_source/pending/parts2.webp",
+  "cell": 3,
+  "source": {
+   "left": 1171,
+   "top": 7,
+   "width": 179,
+   "height": 347
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   30
+  ],
+  "pivot": [
+   0.5,
+   0.1
+  ],
+  "axis": [
+   0.5,
+   0.5
+  ],
+  "cut": [
+   0.47,
+   0.81,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 0
+ },
+ {
+  "id": 28,
+  "family": 7,
+  "slot": 0,
+  "path": "art_source/pending/parts2.webp",
+  "cell": 4,
+  "source": {
+   "left": 64,
+   "top": 368,
+   "width": 289,
+   "height": 348
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   32,
+   32
+  ],
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 1
+ },
+ {
+  "id": 29,
+  "family": 7,
+  "slot": 1,
+  "path": "art_source/pending/parts2.webp",
+  "cell": 5,
+  "source": {
+   "left": 498,
+   "top": 367,
+   "width": 145,
+   "height": 351
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   14,
+   34
+  ],
+  "pivot": [
+   0.65,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.43
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 2
+ },
+ {
+  "id": 30,
+  "family": 7,
+  "slot": 2,
+  "path": "art_source/pending/parts2.webp",
+  "cell": 6,
+  "source": {
+   "left": 832,
+   "top": 368,
+   "width": 142,
+   "height": 349
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   14,
+   34
+  ],
+  "pivot": [
+   0.35,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 3
+ },
+ {
+  "id": 31,
+  "family": 7,
+  "slot": 3,
+  "path": "art_source/pending/parts2.webp",
+  "cell": 7,
+  "source": {
+   "left": 1158,
+   "top": 368,
+   "width": 207,
+   "height": 351
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   30
+  ],
+  "pivot": [
+   0.5,
+   0.1
+  ],
+  "axis": [
+   0.5,
+   0.5
+  ],
+  "cut": [
+   0.47,
+   0.81,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 0
+ },
+ {
+  "id": 32,
+  "family": 8,
+  "slot": 0,
+  "path": "art_source/pending/parts2.webp",
+  "cell": 8,
+  "source": {
+   "left": 52,
+   "top": 732,
+   "width": 320,
+   "height": 346
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   32,
+   32
+  ],
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 1
+ },
+ {
+  "id": 33,
+  "family": 8,
+  "slot": 1,
+  "path": "art_source/pending/parts2.webp",
+  "cell": 9,
+  "source": {
+   "left": 484,
+   "top": 732,
+   "width": 224,
+   "height": 330
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   24,
+   34
+  ],
+  "pivot": [
+   0.4,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.43
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 2
+ },
+ {
+  "id": 34,
+  "family": 8,
+  "slot": 2,
+  "path": "art_source/pending/parts2.webp",
+  "cell": 10,
+  "source": {
+   "left": 708,
+   "top": 732,
+   "width": 288,
+   "height": 343
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   26,
+   34
+  ],
+  "pivot": [
+   0.6,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 3
+ },
+ {
+  "id": 35,
+  "family": 8,
+  "slot": 3,
+  "path": "art_source/pending/parts2.webp",
+  "cell": 11,
+  "source": {
+   "left": 1134,
+   "top": 734,
+   "width": 254,
+   "height": 345
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   30
+  ],
+  "pivot": [
+   0.5,
+   0.1
+  ],
+  "axis": [
+   0.5,
+   0.5
+  ],
+  "cut": [
+   0.47,
+   0.81,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 0
+ },
+ {
+  "id": 36,
+  "family": 9,
+  "slot": 0,
+  "path": "art_source/pending/parts3.webp",
+  "cell": 0,
+  "source": {
+   "left": 12,
+   "top": 14,
+   "width": 345,
+   "height": 344
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   32,
+   32
+  ],
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 1
+ },
+ {
+  "id": 37,
+  "family": 9,
+  "slot": 1,
+  "path": "art_source/pending/parts3.webp",
+  "cell": 1,
+  "source": {
+   "left": 457,
+   "top": 9,
+   "width": 143,
+   "height": 348
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   14,
+   34
+  ],
+  "pivot": [
+   0.76,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.43
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 2
+ },
+ {
+  "id": 38,
+  "family": 9,
+  "slot": 2,
+  "path": "art_source/pending/parts3.webp",
+  "cell": 2,
+  "source": {
+   "left": 846,
+   "top": 9,
+   "width": 148,
+   "height": 348
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   34
+  ],
+  "pivot": [
+   0.24,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 3
+ },
+ {
+  "id": 39,
+  "family": 9,
+  "slot": 3,
+  "path": "art_source/pending/parts3.webp",
+  "cell": 3,
+  "source": {
+   "left": 1119,
+   "top": 8,
+   "width": 278,
+   "height": 348
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   30
+  ],
+  "pivot": [
+   0.5,
+   0.1
+  ],
+  "axis": [
+   0.5,
+   0.5
+  ],
+  "cut": [
+   0.47,
+   0.81,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 0
+ },
+ {
+  "id": 40,
+  "family": 10,
+  "slot": 0,
+  "path": "art_source/pending/parts3.webp",
+  "cell": 4,
+  "source": {
+   "left": 50,
+   "top": 372,
+   "width": 288,
+   "height": 345
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   32,
+   32
+  ],
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 1
+ },
+ {
+  "id": 41,
+  "family": 10,
+  "slot": 1,
+  "path": "art_source/pending/parts3.webp",
+  "cell": 5,
+  "source": {
+   "left": 442,
+   "top": 371,
+   "width": 200,
+   "height": 348
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   20,
+   34
+  ],
+  "pivot": [
+   0.84,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.43
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 2
+ },
+ {
+  "id": 42,
+  "family": 10,
+  "slot": 2,
+  "path": "art_source/pending/parts3.webp",
+  "cell": 6,
+  "source": {
+   "left": 801,
+   "top": 372,
+   "width": 200,
+   "height": 347
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   20,
+   34
+  ],
+  "pivot": [
+   0.16000000000000003,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 3
+ },
+ {
+  "id": 43,
+  "family": 10,
+  "slot": 3,
+  "path": "art_source/pending/parts3.webp",
+  "cell": 7,
+  "source": {
+   "left": 1116,
+   "top": 370,
+   "width": 276,
+   "height": 347
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   30
+  ],
+  "pivot": [
+   0.5,
+   0.1
+  ],
+  "axis": [
+   0.5,
+   0.5
+  ],
+  "cut": [
+   0.47,
+   0.81,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 0
+ },
+ {
+  "id": 44,
+  "family": 11,
+  "slot": 0,
+  "path": "art_source/pending/parts3.webp",
+  "cell": 8,
+  "source": {
+   "left": 51,
+   "top": 731,
+   "width": 286,
+   "height": 349
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   32,
+   32
+  ],
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 1
+ },
+ {
+  "id": 45,
+  "family": 11,
+  "slot": 1,
+  "path": "art_source/pending/parts3.webp",
+  "cell": 9,
+  "source": {
+   "left": 467,
+   "top": 729,
+   "width": 202,
+   "height": 349
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   20,
+   34
+  ],
+  "pivot": [
+   0.8,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.43
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 2
+ },
+ {
+  "id": 46,
+  "family": 11,
+  "slot": 2,
+  "path": "art_source/pending/parts3.webp",
+  "cell": 10,
+  "source": {
+   "left": 776,
+   "top": 729,
+   "width": 201,
+   "height": 350
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   20,
+   34
+  ],
+  "pivot": [
+   0.19999999999999996,
+   0.09
+  ],
+  "axis": [
+   0.5,
+   0.57
+  ],
+  "cut": [
+   0.4,
+   0.66,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 3
+ },
+ {
+  "id": 47,
+  "family": 11,
+  "slot": 3,
+  "path": "art_source/pending/parts3.webp",
+  "cell": 11,
+  "source": {
+   "left": 1120,
+   "top": 731,
+   "width": 264,
+   "height": 347
+  },
+  "canvas": [
+   512,
+   512
+  ],
+  "render": [
+   15,
+   30
+  ],
+  "pivot": [
+   0.5,
+   0.1
+  ],
+  "axis": [
+   0.5,
+   0.5
+  ],
+  "cut": [
+   0.47,
+   0.81,
+   1
+  ],
+  "neck": [
+   0,
+   -23
+  ],
+  "shoulders": [
+   [
+    -13,
+    -22
+   ],
+   [
+    13,
+    -22
+   ]
+  ],
+  "elbow": [
+   0.5,
+   0.4
+  ],
+  "wrist": [
+   0.5,
+   0.66
+  ],
+  "pelvis": [
+   [
+    -7,
+    -4
+   ],
+   [
+    7,
+    -4
+   ]
+  ],
+  "knee": [
+   0.5,
+   0.47
+  ],
+  "foot": [
+   0.5,
+   0.81
+  ],
+  "muzzle": [
+   0.5,
+   0.88
+  ],
+  "layer": 0
+ }
+],atlas={"boss":{"width":1448,"height":1086,"cols":4,"rows":3,"size":256,"metadata":[{"cell":[0,0,362,356],"box":{"left":52,"top":7,"width":249,"height":349}},{"cell":[362,0,724,356],"box":{"left":367,"top":7,"width":355,"height":347}},{"cell":[724,0,1086,356],"box":{"left":758,"top":1,"width":294,"height":354}},{"cell":[1086,0,1448,356],"box":{"left":1090,"top":4,"width":349,"height":349}},{"cell":[0,356,362,719],"box":{"left":26,"top":356,"width":311,"height":362}},{"cell":[362,356,724,719],"box":{"left":392,"top":356,"width":308,"height":359}},{"cell":[724,356,1086,719],"box":{"left":738,"top":358,"width":308,"height":361}},{"cell":[1086,356,1448,719],"box":{"left":1092,"top":356,"width":348,"height":358}},{"cell":[0,719,362,1086],"box":{"left":15,"top":724,"width":332,"height":357}},{"cell":[362,719,724,1086],"box":{"left":365,"top":720,"width":350,"height":360}},{"cell":[724,719,1086,1086],"box":{"left":733,"top":722,"width":306,"height":362}},{"cell":[1086,719,1448,1086],"box":{"left":1088,"top":721,"width":350,"height":356}}]},"foes":{"width":1254,"height":1254,"cols":6,"rows":6,"size":160,"metadata":[{"cell":[0,0,209,207],"box":{"left":32,"top":3,"width":153,"height":204}},{"cell":[209,0,418,207],"box":{"left":227,"top":4,"width":187,"height":196}},{"cell":[418,0,608,207],"box":{"left":433,"top":3,"width":170,"height":204}},{"cell":[608,0,844,207],"box":{"left":609,"top":8,"width":235,"height":187}},{"cell":[844,0,1035,207],"box":{"left":844,"top":9,"width":182,"height":194}},{"cell":[1035,0,1254,207],"box":{"left":1036,"top":7,"width":213,"height":198}},{"cell":[0,207,224,410],"box":{"left":9,"top":207,"width":215,"height":202}},{"cell":[224,207,405,410],"box":{"left":227,"top":211,"width":178,"height":198}},{"cell":[405,207,627,410],"box":{"left":405,"top":208,"width":220,"height":201}},{"cell":[627,207,834,410],"box":{"left":635,"top":211,"width":199,"height":198}},{"cell":[834,207,1068,410],"box":{"left":834,"top":225,"width":234,"height":169}},{"cell":[1068,207,1254,410],"box":{"left":1073,"top":208,"width":169,"height":200}},{"cell":[0,410,202,626],"box":{"left":16,"top":417,"width":176,"height":207}},{"cell":[202,410,419,626],"box":{"left":203,"top":411,"width":216,"height":215}},{"cell":[419,410,596,626],"box":{"left":436,"top":414,"width":142,"height":212}},{"cell":[596,410,836,626],"box":{"left":597,"top":417,"width":238,"height":207}},{"cell":[836,410,1022,626],"box":{"left":849,"top":414,"width":170,"height":209}},{"cell":[1022,410,1254,626],"box":{"left":1023,"top":411,"width":217,"height":213}},{"cell":[0,626,209,841],"box":{"left":22,"top":627,"width":159,"height":210}},{"cell":[209,626,418,841],"box":{"left":233,"top":626,"width":133,"height":212}},{"cell":[418,626,591,841],"box":{"left":430,"top":626,"width":107,"height":214}},{"cell":[591,626,836,841],"box":{"left":592,"top":639,"width":238,"height":199}},{"cell":[836,626,1022,841],"box":{"left":850,"top":631,"width":145,"height":207}},{"cell":[1022,626,1254,841],"box":{"left":1023,"top":627,"width":223,"height":214}},{"cell":[0,841,199,1043],"box":{"left":11,"top":842,"width":173,"height":201}},{"cell":[199,841,424,1043],"box":{"left":200,"top":842,"width":224,"height":194}},{"cell":[424,841,623,1043],"box":{"left":424,"top":846,"width":187,"height":197}},{"cell":[623,841,841,1043],"box":{"left":624,"top":844,"width":217,"height":199}},{"cell":[841,841,1045,1043],"box":{"left":854,"top":843,"width":181,"height":200}},{"cell":[1045,841,1254,1043],"box":{"left":1053,"top":845,"width":189,"height":196}},{"cell":[0,1043,205,1254],"box":{"left":11,"top":1047,"width":174,"height":200}},{"cell":[205,1043,393,1254],"box":{"left":206,"top":1047,"width":179,"height":202}},{"cell":[393,1043,599,1254],"box":{"left":394,"top":1043,"width":191,"height":204}},{"cell":[599,1043,830,1254],"box":{"left":600,"top":1043,"width":219,"height":203}},{"cell":[830,1043,1045,1254],"box":{"left":831,"top":1043,"width":202,"height":204}},{"cell":[1045,1043,1254,1254],"box":{"left":1051,"top":1045,"width":184,"height":205}}]},"fx":{"width":1536,"height":1024,"cols":6,"rows":6,"size":120,"metadata":[{"cell":[0,0,265,193],"box":{"left":59,"top":4,"width":206,"height":187}},{"cell":[265,0,532,193],"box":{"left":315,"top":14,"width":217,"height":162}},{"cell":[532,0,768,193],"box":{"left":633,"top":8,"width":73,"height":171}},{"cell":[768,0,1003,193],"box":{"left":819,"top":4,"width":111,"height":189}},{"cell":[1003,0,1268,193],"box":{"left":1004,"top":9,"width":231,"height":179}},{"cell":[1268,0,1536,193],"box":{"left":1269,"top":2,"width":199,"height":189}},{"cell":[0,193,272,373],"box":{"left":40,"top":218,"width":232,"height":155}},{"cell":[272,193,519,373],"box":{"left":313,"top":201,"width":206,"height":170}},{"cell":[519,193,768,373],"box":{"left":537,"top":202,"width":223,"height":171}},{"cell":[768,193,1008,373],"box":{"left":779,"top":193,"width":179,"height":180}},{"cell":[1008,193,1264,373],"box":{"left":1009,"top":200,"width":231,"height":172}},{"cell":[1264,193,1536,373],"box":{"left":1265,"top":194,"width":215,"height":179}},{"cell":[0,373,263,530],"box":{"left":34,"top":373,"width":229,"height":157}},{"cell":[263,373,522,530],"box":{"left":297,"top":399,"width":225,"height":124}},{"cell":[522,373,761,530],"box":{"left":525,"top":373,"width":210,"height":157}},{"cell":[761,373,1011,530],"box":{"left":762,"top":395,"width":239,"height":135}},{"cell":[1011,373,1262,530],"box":{"left":1012,"top":378,"width":222,"height":152}},{"cell":[1262,373,1536,530],"box":{"left":1263,"top":379,"width":226,"height":150}},{"cell":[0,530,256,706],"box":{"left":32,"top":530,"width":210,"height":173}},{"cell":[256,530,498,706],"box":{"left":288,"top":559,"width":209,"height":139}},{"cell":[498,530,768,706],"box":{"left":499,"top":530,"width":249,"height":174}},{"cell":[768,530,1024,706],"box":{"left":769,"top":530,"width":224,"height":176}},{"cell":[1024,530,1264,706],"box":{"left":1037,"top":530,"width":169,"height":176}},{"cell":[1264,530,1536,706],"box":{"left":1265,"top":531,"width":240,"height":175}},{"cell":[0,706,256,865],"box":{"left":43,"top":709,"width":204,"height":154}},{"cell":[256,706,512,865],"box":{"left":299,"top":717,"width":186,"height":146}},{"cell":[512,706,768,865],"box":{"left":530,"top":708,"width":191,"height":157}},{"cell":[768,706,1020,865],"box":{"left":775,"top":706,"width":230,"height":159}},{"cell":[1020,706,1265,865],"box":{"left":1021,"top":706,"width":201,"height":154}},{"cell":[1265,706,1536,865],"box":{"left":1266,"top":706,"width":235,"height":159}},{"cell":[0,865,225,1024],"box":{"left":18,"top":869,"width":189,"height":139}},{"cell":[225,865,560,1024],"box":{"left":226,"top":866,"width":334,"height":148}},{"cell":[560,865,755,1024],"box":{"left":560,"top":865,"width":176,"height":150}},{"cell":[755,865,971,1024],"box":{"left":756,"top":867,"width":215,"height":151}},{"cell":[971,865,1293,1024],"box":{"left":971,"top":865,"width":322,"height":149}},{"cell":[1293,865,1536,1024],"box":{"left":1312,"top":865,"width":202,"height":143}}]},"heads":{"width":1247,"height":1261,"cols":3,"rows":3,"size":180,"metadata":[{"cell":[0,0,416,420],"box":{"left":9,"top":4,"width":395,"height":408}},{"cell":[416,0,831,420],"box":{"left":423,"top":5,"width":393,"height":404}},{"cell":[831,0,1247,420],"box":{"left":839,"top":5,"width":400,"height":407}},{"cell":[0,420,416,840],"box":{"left":10,"top":422,"width":395,"height":411}},{"cell":[416,420,831,840],"box":{"left":422,"top":423,"width":404,"height":411}},{"cell":[831,420,1247,840],"box":{"left":844,"top":424,"width":395,"height":406}},{"cell":[0,840,414,1261],"box":{"left":11,"top":841,"width":393,"height":414}},{"cell":[414,840,831,1261],"box":{"left":415,"top":844,"width":406,"height":409}},{"cell":[831,840,1247,1261],"box":{"left":837,"top":844,"width":403,"height":411}}]},"items0":{"width":1261,"height":1247,"cols":5,"rows":5,"size":128,"metadata":[{"cell":[0,0,252,254],"box":{"left":4,"top":46,"width":245,"height":177}},{"cell":[252,0,504,254],"box":{"left":264,"top":16,"width":226,"height":230}},{"cell":[504,0,757,254],"box":{"left":515,"top":11,"width":234,"height":234}},{"cell":[757,0,1009,254],"box":{"left":800,"top":3,"width":149,"height":251}},{"cell":[1009,0,1261,254],"box":{"left":1015,"top":11,"width":242,"height":243}},{"cell":[0,254,252,503],"box":{"left":20,"top":255,"width":208,"height":248}},{"cell":[252,254,504,503],"box":{"left":258,"top":287,"width":229,"height":200}},{"cell":[504,254,757,503],"box":{"left":514,"top":265,"width":216,"height":226}},{"cell":[757,254,1007,503],"box":{"left":784,"top":254,"width":195,"height":245}},{"cell":[1007,254,1261,503],"box":{"left":1008,"top":254,"width":243,"height":238}},{"cell":[0,503,252,741],"box":{"left":8,"top":527,"width":236,"height":210}},{"cell":[252,503,504,741],"box":{"left":270,"top":508,"width":212,"height":233}},{"cell":[504,503,757,741],"box":{"left":537,"top":513,"width":209,"height":223}},{"cell":[757,503,1009,741],"box":{"left":774,"top":510,"width":224,"height":231}},{"cell":[1009,503,1261,741],"box":{"left":1020,"top":514,"width":223,"height":226}},{"cell":[0,741,252,986],"box":{"left":7,"top":760,"width":239,"height":204}},{"cell":[252,741,494,986],"box":{"left":264,"top":741,"width":215,"height":245}},{"cell":[494,741,757,986],"box":{"left":495,"top":752,"width":244,"height":234}},{"cell":[757,741,1009,986],"box":{"left":769,"top":753,"width":226,"height":222}},{"cell":[1009,741,1261,986],"box":{"left":1020,"top":762,"width":228,"height":218}},{"cell":[0,986,252,1247],"box":{"left":6,"top":987,"width":227,"height":247}},{"cell":[252,986,499,1247],"box":{"left":260,"top":986,"width":229,"height":236}},{"cell":[499,986,757,1247],"box":{"left":500,"top":986,"width":249,"height":244}},{"cell":[757,986,1009,1247],"box":{"left":803,"top":988,"width":136,"height":249}},{"cell":[1009,986,1261,1247],"box":{"left":1010,"top":1017,"width":246,"height":194}}]},"items1":{"width":1254,"height":1254,"cols":5,"rows":5,"size":128,"metadata":[{"cell":[0,0,251,251],"box":{"left":13,"top":10,"width":209,"height":228}},{"cell":[251,0,502,251],"box":{"left":265,"top":7,"width":217,"height":242}},{"cell":[502,0,752,251],"box":{"left":524,"top":36,"width":201,"height":199}},{"cell":[752,0,1003,251],"box":{"left":802,"top":5,"width":141,"height":244}},{"cell":[1003,0,1254,251],"box":{"left":1006,"top":6,"width":238,"height":238}},{"cell":[0,251,251,498],"box":{"left":32,"top":254,"width":185,"height":236}},{"cell":[251,251,502,498],"box":{"left":257,"top":291,"width":241,"height":171}},{"cell":[502,251,752,498],"box":{"left":517,"top":253,"width":219,"height":234}},{"cell":[752,251,1003,498],"box":{"left":767,"top":266,"width":213,"height":225}},{"cell":[1003,251,1254,498],"box":{"left":1012,"top":263,"width":218,"height":227}},{"cell":[0,498,251,742],"box":{"left":44,"top":501,"width":152,"height":238}},{"cell":[251,498,502,742],"box":{"left":253,"top":499,"width":235,"height":234}},{"cell":[502,498,752,742],"box":{"left":518,"top":502,"width":221,"height":235}},{"cell":[752,498,989,742],"box":{"left":812,"top":509,"width":119,"height":220}},{"cell":[989,498,1254,742],"box":{"left":990,"top":502,"width":254,"height":232}},{"cell":[0,742,251,984],"box":{"left":14,"top":765,"width":213,"height":197}},{"cell":[251,742,502,984],"box":{"left":258,"top":764,"width":235,"height":199}},{"cell":[502,742,752,984],"box":{"left":525,"top":755,"width":210,"height":223}},{"cell":[752,742,1000,984],"box":{"left":762,"top":743,"width":210,"height":241}},{"cell":[1000,742,1254,984],"box":{"left":1001,"top":749,"width":239,"height":228}},{"cell":[0,984,251,1254],"box":{"left":50,"top":985,"width":142,"height":260}},{"cell":[251,984,497,1254],"box":{"left":255,"top":989,"width":213,"height":248}},{"cell":[497,984,725,1254],"box":{"left":498,"top":992,"width":218,"height":246}},{"cell":[725,984,1003,1254],"box":{"left":726,"top":984,"width":267,"height":242}},{"cell":[1003,984,1254,1254],"box":{"left":1004,"top":997,"width":244,"height":236}}]},"items2":{"width":1269,"height":1240,"cols":5,"rows":5,"size":128,"metadata":[{"cell":[0,0,254,248],"box":{"left":15,"top":17,"width":235,"height":222}},{"cell":[254,0,508,248],"box":{"left":273,"top":54,"width":221,"height":160}},{"cell":[508,0,761,248],"box":{"left":526,"top":7,"width":215,"height":234}},{"cell":[761,0,1015,248],"box":{"left":821,"top":8,"width":121,"height":233}},{"cell":[1015,0,1269,248],"box":{"left":1017,"top":14,"width":244,"height":225}},{"cell":[0,248,254,507],"box":{"left":9,"top":259,"width":227,"height":248}},{"cell":[254,248,508,507],"box":{"left":261,"top":261,"width":233,"height":240}},{"cell":[508,248,756,507],"box":{"left":513,"top":257,"width":226,"height":243}},{"cell":[756,248,1015,507],"box":{"left":757,"top":256,"width":238,"height":251}},{"cell":[1015,248,1269,507],"box":{"left":1022,"top":265,"width":230,"height":234}},{"cell":[0,507,254,741],"box":{"left":30,"top":507,"width":190,"height":234}},{"cell":[254,507,508,741],"box":{"left":272,"top":512,"width":210,"height":228}},{"cell":[508,507,761,741],"box":{"left":531,"top":528,"width":201,"height":201}},{"cell":[761,507,1015,741],"box":{"left":787,"top":528,"width":180,"height":197}},{"cell":[1015,507,1269,741],"box":{"left":1023,"top":509,"width":231,"height":230}},{"cell":[0,741,254,981],"box":{"left":13,"top":741,"width":212,"height":238}},{"cell":[254,741,508,981],"box":{"left":267,"top":742,"width":216,"height":239}},{"cell":[508,741,761,981],"box":{"left":526,"top":751,"width":189,"height":223}},{"cell":[761,741,1000,981],"box":{"left":770,"top":743,"width":198,"height":231}},{"cell":[1000,741,1269,981],"box":{"left":1001,"top":748,"width":262,"height":230}},{"cell":[0,981,254,1240],"box":{"left":10,"top":988,"width":226,"height":230}},{"cell":[254,981,508,1240],"box":{"left":260,"top":999,"width":228,"height":214}},{"cell":[508,981,761,1240],"box":{"left":510,"top":982,"width":249,"height":242}},{"cell":[761,981,1012,1240],"box":{"left":801,"top":982,"width":153,"height":243}},{"cell":[1012,981,1269,1240],"box":{"left":1013,"top":985,"width":248,"height":240}}]},"items3":{"width":1263,"height":1246,"cols":5,"rows":5,"size":128,"metadata":[{"cell":[0,0,253,257],"box":{"left":8,"top":6,"width":233,"height":232}},{"cell":[253,0,505,257],"box":{"left":268,"top":26,"width":194,"height":227}},{"cell":[505,0,758,257],"box":{"left":511,"top":7,"width":239,"height":245}},{"cell":[758,0,1010,257],"box":{"left":801,"top":5,"width":131,"height":252}},{"cell":[1010,0,1263,257],"box":{"left":1017,"top":14,"width":235,"height":230}},{"cell":[0,257,253,515],"box":{"left":22,"top":260,"width":221,"height":255}},{"cell":[253,257,505,515],"box":{"left":284,"top":300,"width":194,"height":192}},{"cell":[505,257,754,515],"box":{"left":515,"top":267,"width":212,"height":234}},{"cell":[754,257,1011,515],"box":{"left":755,"top":273,"width":256,"height":239}},{"cell":[1011,257,1263,515],"box":{"left":1012,"top":266,"width":241,"height":249}},{"cell":[0,515,253,748],"box":{"left":27,"top":515,"width":209,"height":214}},{"cell":[253,515,505,748],"box":{"left":271,"top":532,"width":210,"height":216}},{"cell":[505,515,758,748],"box":{"left":514,"top":516,"width":180,"height":232}},{"cell":[758,515,1010,748],"box":{"left":808,"top":527,"width":136,"height":219}},{"cell":[1010,515,1263,748],"box":{"left":1016,"top":515,"width":213,"height":233}},{"cell":[0,748,265,990],"box":{"left":10,"top":797,"width":255,"height":193}},{"cell":[265,748,505,990],"box":{"left":294,"top":763,"width":174,"height":213}},{"cell":[505,748,754,990],"box":{"left":515,"top":759,"width":198,"height":227}},{"cell":[754,748,1010,990],"box":{"left":755,"top":761,"width":231,"height":229}},{"cell":[1010,748,1263,990],"box":{"left":1011,"top":761,"width":234,"height":212}},{"cell":[0,990,253,1246],"box":{"left":14,"top":990,"width":218,"height":244}},{"cell":[253,990,495,1246],"box":{"left":276,"top":999,"width":219,"height":234}},{"cell":[495,990,758,1246],"box":{"left":495,"top":997,"width":252,"height":228}},{"cell":[758,990,1009,1246],"box":{"left":763,"top":1003,"width":222,"height":230}},{"cell":[1009,990,1263,1246],"box":{"left":1010,"top":997,"width":235,"height":236}}]},"objects":{"width":1402,"height":1122,"cols":5,"rows":4,"size":156,"metadata":[{"cell":[0,0,280,280],"box":{"left":17,"top":8,"width":251,"height":258}},{"cell":[280,0,561,280],"box":{"left":305,"top":13,"width":231,"height":248}},{"cell":[561,0,841,280],"box":{"left":579,"top":9,"width":245,"height":256}},{"cell":[841,0,1122,280],"box":{"left":853,"top":8,"width":252,"height":254}},{"cell":[1122,0,1402,280],"box":{"left":1132,"top":12,"width":254,"height":249}},{"cell":[0,280,280,561],"box":{"left":12,"top":285,"width":261,"height":262}},{"cell":[280,280,561,561],"box":{"left":342,"top":284,"width":164,"height":264}},{"cell":[561,280,841,561],"box":{"left":565,"top":286,"width":269,"height":261}},{"cell":[841,280,1122,561],"box":{"left":860,"top":283,"width":238,"height":266}},{"cell":[1122,280,1402,561],"box":{"left":1138,"top":287,"width":243,"height":259}},{"cell":[0,561,280,841],"box":{"left":8,"top":599,"width":272,"height":207}},{"cell":[280,561,561,841],"box":{"left":296,"top":565,"width":257,"height":258}},{"cell":[561,561,841,841],"box":{"left":592,"top":565,"width":222,"height":258}},{"cell":[841,561,1122,841],"box":{"left":849,"top":566,"width":251,"height":258}},{"cell":[1122,561,1402,841],"box":{"left":1131,"top":565,"width":255,"height":262}},{"cell":[0,841,280,1122],"box":{"left":14,"top":844,"width":257,"height":261}},{"cell":[280,841,561,1122],"box":{"left":301,"top":859,"width":242,"height":240}},{"cell":[561,841,841,1122],"box":{"left":567,"top":890,"width":267,"height":183}},{"cell":[841,841,1122,1122],"box":{"left":845,"top":843,"width":267,"height":260}},{"cell":[1122,841,1402,1122],"box":{"left":1143,"top":849,"width":250,"height":255}}]},"parts0":{"width":1448,"height":1086,"cols":4,"rows":3,"size":216,"metadata":[{"cell":[0,0,364,362],"box":{"left":51,"top":10,"width":313,"height":340}},{"cell":[364,0,724,362],"box":{"left":479,"top":9,"width":141,"height":350}},{"cell":[724,0,1086,362],"box":{"left":818,"top":11,"width":138,"height":345}},{"cell":[1086,0,1448,362],"box":{"left":1108,"top":17,"width":264,"height":333}},{"cell":[0,362,367,719],"box":{"left":47,"top":373,"width":320,"height":335}},{"cell":[367,362,724,719],"box":{"left":479,"top":372,"width":134,"height":320}},{"cell":[724,362,1086,719],"box":{"left":823,"top":373,"width":131,"height":319}},{"cell":[1086,362,1448,719],"box":{"left":1110,"top":375,"width":268,"height":326}},{"cell":[0,719,370,1086],"box":{"left":49,"top":720,"width":321,"height":356}},{"cell":[370,719,724,1086],"box":{"left":470,"top":724,"width":157,"height":350}},{"cell":[724,719,1086,1086],"box":{"left":819,"top":725,"width":145,"height":348}},{"cell":[1086,719,1448,1086],"box":{"left":1144,"top":724,"width":205,"height":350}}]},"parts1":{"width":1448,"height":1086,"cols":4,"rows":3,"size":216,"metadata":[{"cell":[0,0,362,362],"box":{"left":64,"top":19,"width":268,"height":339}},{"cell":[362,0,724,362],"box":{"left":475,"top":13,"width":132,"height":347}},{"cell":[724,0,1086,362],"box":{"left":843,"top":13,"width":131,"height":347}},{"cell":[1086,0,1448,362],"box":{"left":1104,"top":12,"width":304,"height":340}},{"cell":[0,362,362,724],"box":{"left":60,"top":375,"width":277,"height":344}},{"cell":[362,362,724,724],"box":{"left":461,"top":374,"width":220,"height":336}},{"cell":[724,362,1086,724],"box":{"left":767,"top":374,"width":219,"height":335}},{"cell":[1086,362,1448,724],"box":{"left":1127,"top":373,"width":258,"height":341}},{"cell":[0,724,362,1086],"box":{"left":51,"top":737,"width":285,"height":337}},{"cell":[362,724,724,1086],"box":{"left":470,"top":736,"width":146,"height":339}},{"cell":[724,724,1086,1086],"box":{"left":831,"top":736,"width":146,"height":338}},{"cell":[1086,724,1448,1086],"box":{"left":1106,"top":736,"width":301,"height":336}}]},"parts2":{"width":1448,"height":1086,"cols":4,"rows":3,"size":216,"metadata":[{"cell":[0,0,362,362],"box":{"left":82,"top":8,"width":263,"height":344}},{"cell":[362,0,724,362],"box":{"left":461,"top":14,"width":198,"height":343}},{"cell":[724,0,1086,362],"box":{"left":821,"top":14,"width":197,"height":342}},{"cell":[1086,0,1448,362],"box":{"left":1171,"top":7,"width":179,"height":347}},{"cell":[0,362,362,724],"box":{"left":64,"top":368,"width":289,"height":348}},{"cell":[362,362,724,724],"box":{"left":498,"top":367,"width":145,"height":351}},{"cell":[724,362,1086,724],"box":{"left":832,"top":368,"width":142,"height":349}},{"cell":[1086,362,1448,724],"box":{"left":1158,"top":368,"width":207,"height":351}},{"cell":[0,724,372,1086],"box":{"left":52,"top":732,"width":320,"height":346}},{"cell":[372,724,708,1086],"box":{"left":484,"top":732,"width":224,"height":330}},{"cell":[708,724,1086,1086],"box":{"left":708,"top":732,"width":288,"height":343}},{"cell":[1086,724,1448,1086],"box":{"left":1134,"top":734,"width":254,"height":345}}]},"parts3":{"width":1448,"height":1086,"cols":4,"rows":3,"size":216,"metadata":[{"cell":[0,0,362,362],"box":{"left":12,"top":14,"width":345,"height":344}},{"cell":[362,0,724,362],"box":{"left":457,"top":9,"width":143,"height":348}},{"cell":[724,0,1086,362],"box":{"left":846,"top":9,"width":148,"height":348}},{"cell":[1086,0,1448,362],"box":{"left":1119,"top":8,"width":278,"height":348}},{"cell":[0,362,362,724],"box":{"left":50,"top":372,"width":288,"height":345}},{"cell":[362,362,724,724],"box":{"left":442,"top":371,"width":200,"height":348}},{"cell":[724,362,1086,724],"box":{"left":801,"top":372,"width":200,"height":347}},{"cell":[1086,362,1448,724],"box":{"left":1116,"top":370,"width":276,"height":347}},{"cell":[0,724,362,1086],"box":{"left":51,"top":731,"width":286,"height":349}},{"cell":[362,724,724,1086],"box":{"left":467,"top":729,"width":202,"height":349}},{"cell":[724,724,1086,1086],"box":{"left":776,"top":729,"width":201,"height":350}},{"cell":[1086,724,1448,1086],"box":{"left":1120,"top":731,"width":264,"height":347}}]},"runes":{"width":1145,"height":1374,"cols":5,"rows":6,"size":140,"metadata":[{"cell":[0,0,229,229],"box":{"left":17,"top":3,"width":204,"height":215}},{"cell":[229,0,458,229],"box":{"left":244,"top":3,"width":202,"height":214}},{"cell":[458,0,687,229],"box":{"left":471,"top":3,"width":205,"height":216}},{"cell":[687,0,916,229],"box":{"left":699,"top":3,"width":207,"height":215}},{"cell":[916,0,1145,229],"box":{"left":930,"top":3,"width":205,"height":215}},{"cell":[0,229,229,458],"box":{"left":9,"top":233,"width":214,"height":217}},{"cell":[229,229,458,458],"box":{"left":239,"top":233,"width":211,"height":217}},{"cell":[458,229,687,458],"box":{"left":468,"top":234,"width":209,"height":214}},{"cell":[687,229,916,458],"box":{"left":694,"top":233,"width":210,"height":214}},{"cell":[916,229,1145,458],"box":{"left":923,"top":233,"width":213,"height":216}},{"cell":[0,458,229,684],"box":{"left":10,"top":473,"width":207,"height":205}},{"cell":[229,458,458,684],"box":{"left":244,"top":469,"width":203,"height":208}},{"cell":[458,458,687,684],"box":{"left":476,"top":487,"width":206,"height":169}},{"cell":[687,458,916,684],"box":{"left":713,"top":463,"width":151,"height":214}},{"cell":[916,458,1145,684],"box":{"left":922,"top":477,"width":215,"height":198}},{"cell":[0,684,229,921],"box":{"left":13,"top":686,"width":208,"height":231}},{"cell":[229,684,458,921],"box":{"left":242,"top":686,"width":208,"height":232}},{"cell":[458,684,687,921],"box":{"left":470,"top":685,"width":207,"height":232}},{"cell":[687,684,916,921],"box":{"left":698,"top":686,"width":209,"height":232}},{"cell":[916,684,1145,921],"box":{"left":927,"top":686,"width":210,"height":235}},{"cell":[0,921,229,1115],"box":{"left":8,"top":952,"width":217,"height":147}},{"cell":[229,921,458,1115],"box":{"left":246,"top":939,"width":198,"height":169}},{"cell":[458,921,687,1115],"box":{"left":464,"top":954,"width":213,"height":143}},{"cell":[687,921,916,1115],"box":{"left":697,"top":939,"width":209,"height":161}},{"cell":[916,921,1145,1115],"box":{"left":921,"top":940,"width":218,"height":164}},{"cell":[0,1115,229,1374],"box":{"left":5,"top":1117,"width":215,"height":252}},{"cell":[229,1115,458,1374],"box":{"left":235,"top":1117,"width":213,"height":252}},{"cell":[458,1115,687,1374],"box":{"left":465,"top":1116,"width":215,"height":253}},{"cell":[687,1115,916,1374],"box":{"left":693,"top":1117,"width":218,"height":253}},{"cell":[916,1115,1145,1374],"box":{"left":923,"top":1118,"width":216,"height":252}}]},"ui":{"width":1263,"height":1245,"cols":6,"rows":6,"size":120,"metadata":[{"cell":[0,0,210,209],"box":{"left":5,"top":5,"width":194,"height":204}},{"cell":[210,0,421,209],"box":{"left":226,"top":21,"width":176,"height":180}},{"cell":[421,0,631,209],"box":{"left":427,"top":6,"width":192,"height":203}},{"cell":[631,0,842,209],"box":{"left":641,"top":32,"width":197,"height":169}},{"cell":[842,0,1052,209],"box":{"left":849,"top":32,"width":195,"height":167}},{"cell":[1052,0,1263,209],"box":{"left":1057,"top":22,"width":200,"height":181}},{"cell":[0,209,210,429],"box":{"left":19,"top":236,"width":180,"height":172}},{"cell":[210,209,421,429],"box":{"left":221,"top":226,"width":182,"height":200}},{"cell":[421,209,624,429],"box":{"left":428,"top":218,"width":192,"height":211}},{"cell":[624,209,835,429],"box":{"left":625,"top":230,"width":190,"height":199}},{"cell":[835,209,1052,429],"box":{"left":836,"top":220,"width":200,"height":207}},{"cell":[1052,209,1263,429],"box":{"left":1059,"top":226,"width":196,"height":196}},{"cell":[0,429,210,636],"box":{"left":9,"top":456,"width":201,"height":165}},{"cell":[210,429,421,636],"box":{"left":241,"top":440,"width":162,"height":196}},{"cell":[421,429,631,636],"box":{"left":435,"top":429,"width":186,"height":193}},{"cell":[631,429,842,636],"box":{"left":656,"top":432,"width":148,"height":191}},{"cell":[842,429,1052,636],"box":{"left":849,"top":430,"width":193,"height":195}},{"cell":[1052,429,1263,636],"box":{"left":1064,"top":430,"width":188,"height":197}},{"cell":[0,636,210,833],"box":{"left":15,"top":646,"width":183,"height":187}},{"cell":[210,636,418,833],"box":{"left":229,"top":642,"width":171,"height":187}},{"cell":[418,636,626,833],"box":{"left":419,"top":643,"width":196,"height":186}},{"cell":[626,636,842,833],"box":{"left":627,"top":647,"width":209,"height":177}},{"cell":[842,636,1052,833],"box":{"left":851,"top":638,"width":190,"height":184}},{"cell":[1052,636,1263,833],"box":{"left":1085,"top":643,"width":145,"height":185}},{"cell":[0,833,210,1030],"box":{"left":10,"top":861,"width":197,"height":160}},{"cell":[210,833,419,1030],"box":{"left":216,"top":844,"width":187,"height":179}},{"cell":[419,833,602,1030],"box":{"left":420,"top":844,"width":174,"height":176}},{"cell":[602,833,845,1030],"box":{"left":603,"top":858,"width":242,"height":164}},{"cell":[845,833,1035,1030],"box":{"left":869,"top":838,"width":142,"height":192}},{"cell":[1035,833,1263,1030],"box":{"left":1036,"top":855,"width":220,"height":175}},{"cell":[0,1030,210,1245],"box":{"left":25,"top":1030,"width":174,"height":209}},{"cell":[210,1030,397,1245],"box":{"left":219,"top":1039,"width":162,"height":195}},{"cell":[397,1030,626,1245],"box":{"left":398,"top":1031,"width":219,"height":200}},{"cell":[626,1030,828,1245],"box":{"left":627,"top":1032,"width":190,"height":198}},{"cell":[828,1030,1052,1245],"box":{"left":829,"top":1052,"width":216,"height":170}},{"cell":[1052,1030,1263,1245],"box":{"left":1058,"top":1030,"width":190,"height":202}}]}};
+const media={"attacks":"assets/audio/attacks.mp3","bossmusic":"assets/audio/bossmusic.mp3","ending":"assets/audio/ending.mp3","factory":"assets/audio/factory.mp3","foley":"assets/audio/foley.mp3","grave":"assets/audio/grave.mp3","opening":"assets/audio/opening.mp3","react":"assets/audio/react.mp3","rest":"assets/audio/rest.mp3","rudolf":"assets/audio/rudolf.mp3","snow":"assets/audio/snow.mp3","theme":"assets/audio/theme.mp3","venacha":"assets/audio/venacha.mp3","village":"assets/audio/village.mp3","witch":"assets/audio/witch.mp3","wood":"assets/audio/wood.mp3","cover":"assets/backgrounds/cover.webp","field0":"assets/backgrounds/field0.webp","field1":"assets/backgrounds/field1.webp","field2":"assets/backgrounds/field2.webp","field3":"assets/backgrounds/field3.webp","field4":"assets/backgrounds/field4.webp","field5":"assets/backgrounds/field5.webp","lair0":"assets/backgrounds/lair0.webp","lair1":"assets/backgrounds/lair1.webp","lair2":"assets/backgrounds/lair2.webp","lair3":"assets/backgrounds/lair3.webp","lair4":"assets/backgrounds/lair4.webp","lair5":"assets/backgrounds/lair5.webp","special":"assets/backgrounds/special.webp","boss":"assets/characters/boss.webp","foes":"assets/characters/foes.webp","heads":"assets/characters/heads.webp","items0":"assets/items/items0.webp","items1":"assets/items/items1.webp","items2":"assets/items/items2.webp","items3":"assets/items/items3.webp","events0":"assets/story/events0.webp","events1":"assets/story/events1.webp","finale":"assets/story/finale.webp","graveyard":"assets/story/graveyard.webp","prologue":"assets/story/prologue.webp","puzzles":"assets/story/puzzles.webp","fx":"assets/ui/fx.webp","logo":"assets/ui/logo.webp","objects":"assets/ui/objects.webp","runes":"assets/ui/runes.webp","ui":"assets/ui/ui.webp","parts0":"art_source/pending/parts0.webp","parts1":"art_source/pending/parts1.webp","parts2":"art_source/pending/parts2.webp","parts3":"art_source/pending/parts3.webp"};
+const { items, chapters, bosses, reactions, statusNames, statusText, slots, prices, families: F } = rules
+const clans = '산타 눈사람 호두까기 요정 순록 진저브레드 해골 망자 크람푸스 유령 허수아비 거미'.split(
+  ' ',
+)
+const grades = ['일반', '희귀', '영웅', '전설'],
+  dyes = ['#f4e4bd', '#89d6db', '#deb0fb', '#ffc35c']
+const rooms = ['전투', '정예', '봉합실', '상점', '휴식', '보물', '퍼즐', '사건', '미확인', '보스']
+const foeNames =
+  '요정_해골 순록_머리뼈 망자 까마귀 유령 움직이는_고목 거미 허수아비 호박_괴물 늑대인간 박쥐 해골_기사 진저브레드 눈사람 웃는_인형 움직이는_선물 사탕_괴물 호박_경비대 요정 호두까기 태엽_병정 장난감_기차 기계_인형 설탕_근위병 순록 얼음_괴물 설원_늑대 눈보라_정령 얼어붙은_망자 강철_곰 저주받은_인형 마녀의_사역마 마녀의_그림자 살아있는_나무 마법_피조물 서리_사슴'
+    .split(' ')
+    .map((x) => x.replaceAll('_', ' '))
+    .concat(bosses, '가시 기사')
+const memories = [
+  '무덤 안쪽에는 수백 개의 서명이 있었다. 맨 아래에는 붉은 발굽 자국.',
+  '숲에 매달린 종마다 작은 혀가 들어 있다. 모두 내 이름을 부른다.',
+  '웃지 않은 날은 근무일로 인정하지 않는다. 서명은 내 필체다.',
+  '니콜의 책상에서 내 침실의 열쇠가 나왔다. 열쇠에는 ‘휴일’이라 새겨져 있다.',
+  '“자루는 요정들이 들었어. 널 묻은 건 나야.” 루돌프가 고개를 떨군다.',
+  '“우린 모두 네 것이었지. 단 하루만이라도 우리 것이 되고 싶었어.”',
+]
+const parts = Array.from({ length: 48 }, (_, i) => {
+  let f = i >> 2,
+    k = i % 4,
+    [stage, h, d, t, v, b, a, l] = F[f]
+  return {
+    name: clans[f] + ' ' + slots[k],
+    stage,
+    desc:
+      k === 0
+        ? '체력 ' + h + ' · ' + b
+        : k === 3
+          ? '속도 ' + v + ' · ' + l
+          : a + ' · ' + d + (f === 3 ? '×3' : '') + ' / ' + t + '초',
+  }
+})
+const events = [
+  ['울고 있는 묘비', '눈물을 닦아 주자 돌 틈이 벌어진다.', '틈을 벌린다', '눈물을 마신다'],
+  ['정체불명의 봉합사', '“품삯은 살 한 점이면 돼요.”', '소매를 걷는다', '실을 받는다'],
+  ['빈 무덤', '방금 전까지 따뜻했던 흙이다.', '더 깊이 판다', '흙을 덮는다'],
+  ['꺼진 등불', '심지가 머리카락으로 엮여 있다.', '불을 붙인다', '기름을 판다'],
+  ['뼛조각 편지', '수신인 칸에 내 묘비 번호가 적혀 있다.', '봉인을 깬다', '반송한다'],
+  ['말하는 호박', '“입을 조금만 더 넓게 만들어 줘.”', '칼을 댄다', '씨앗을 받는다'],
+  ['검은 고양이', '아홉 번째 목숨을 경매에 부친다.', '입찰한다', '등을 쓰다듬는다'],
+  ['마녀의 가마솥', '내 얼굴이 국물에 비친다. 입은 혼자 움직인다.', '국자를 담근다', '수증기를 쐰다'],
+  ['거미줄 그네', '빈 그네가 키득거린다.', '올라탄다', '실을 푼다'],
+  ['녹슨 덫', '발목 대신 리본이 물려 있다.', '덫을 연다', '리본을 챙긴다'],
+  ['웃지 않는 아이', '“오늘은 쉬어도 되나요?”', '자물쇠를 부순다', '고개를 끄덕인다'],
+  ['세 개의 선물', '두 상자는 숨을 쉰다.', '움직이는 상자를 연다', '조용한 상자를 연다'],
+  ['망가진 인형', '등 뒤에 웃음의 강도를 조절하는 나사가 있다.', '나사를 뽑는다', '태엽을 감는다'],
+  ['사탕 가게', '충치도 거스름돈으로 쳐 준다.', '이를 맡긴다', '시식을 한다'],
+  ['웃음 가면', '뒷면에 벗는 법이 지워져 있다.', '써 본다', '가면을 판다'],
+  ['도망친 요정', '“제 이름을 명단에서 지워 주세요.”', '장부를 찢는다', '숨을 곳을 알려 준다'],
+  ['야간 출근부', '퇴근 도장을 찍는 칸이 없다.', '도장을 훔친다', '내 이름을 지운다'],
+  ['불량품 상자', '서로 다른 길이의 팔들이 손을 흔든다.', '악수한다', '뚜껑을 닫는다'],
+  ['잠든 병정', '총구에서 코 고는 소리가 난다.', '총을 뺏는다', '담요를 덮는다'],
+  ['멈춘 굴뚝', '새카만 눈발이 거꾸로 날린다.', '기어오른다', '재를 모은다'],
+  ['버려진 썰매', '채찍 손잡이에 내 지문이 남았다.', '채찍을 휘두른다', '방석에 쉰다'],
+  ['부러진 뿔', '톱날이 지나간 자리가 반듯하다.', '뿔을 간다', '눈에 묻는다'],
+  ['얇은 얼음', '얼음 속에서 누군가 손짓한다.', '얼음을 깬다', '발을 녹인다'],
+  ['붉은 코', '유리병 안에 갇힌 불빛이 깜빡인다.', '마개를 뽑는다', '등불로 쓴다'],
+  ['빈 마구간', '여물통에 사직서가 수북하다.', '서랍을 뒤진다', '건초에 눕는다'],
+  ['저주받은 거울', '거울 안에선 내가 먼저 웃는다.', '유리를 깬다', '거울을 덮는다'],
+  ['예언', '“성탄절이 오면 모두가 다시 웃으리라.”', '내일을 산다', '오늘을 지킨다'],
+  ['그림자', '내 발밑에서 빠져나와 모자를 벗는다.', '뒤쫓는다', '인사를 받는다'],
+  ['가시 왕관', '머리에 꼭 맞는 크기다.', '왕관을 쓴다', '가시를 판다'],
+  ['마지막 계약', '모두의 미소를 영원히 보장한다는 문구가 보인다.', '서명한다', '종이를 접는다'],
+]
+const tracks = ['grave', 'wood', 'village', 'factory', 'snow', 'witch']
+const tau = Math.PI * 2,
+  clamp = (x, a, b) => Math.max(a, Math.min(b, x)),
+  dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y),
+  angle = (p, q) => Math.atan2(q.y - p.y, q.x - p.x)
+const vec = (p, a, d) => ({ x: p.x + d * Math.cos(a), y: p.y + d * Math.sin(a) })
+const times = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)),
+  num = (arr, id) => arr.reduce((s, x) => s + (x === id), 0)
+let R,
+  M,
+  B,
+  mode = '',
+  lastScreen = '',
+  control = {},
+  pointer = null,
+  dt = 0,
+  clock = 0,
+  notice = '',
+  until = 0
+function rng() {
+  R.seed = (Math.imul(R.seed, 1664525) + 1013904223) >>> 0
+  return R.seed / 4294967296
+}
+const pick = (a) => a[Math.floor(rng() * a.length)],
+  int = (a, b) => a + Math.floor(rng() * (b - a + 1))
+const count = (i) => num(R.items, i),
+  bolt = (k, i) => num(R.links[k], i),
+  family = (k) => R.body[k] >> 2
+function log(key, id) {
+  if (!M[key].includes(id)) M[key].push(id)
+}
+function tell(s) {
+  notice = s
+  until = clock + 2.5
+}
+function stats() {
+  let body = family(0),
+    leg = family(3)
+  let max = (F[body]?.[1] || 50) + 15 * count(0) + 40 * count(19) + 25 * bolt(0, 86)
+  let speed =
+    (F[leg]?.[4] || 70) *
+    (body === 7 ? 0.9 : 1) *
+    (1 +
+      0.08 * count(3) -
+      0.05 * count(17) +
+      0.15 * bolt(3, 70) +
+      0.2 * bolt(3, 90) +
+      (R.dice?.speed || 0))
+  return {
+    max,
+    speed: clamp(speed, 35, 250),
+    haste: 1 + 0.1 * count(2) + 0.25 * count(18) + (body === 3 ? 0.2 : 0),
+    gear: Math.max(0.35, 1 - 0.1 * count(11) - 0.18 * bolt(0, 70)),
+  }
+}
+function heal(v) {
+  R.hp = Math.min(stats().max, R.hp + v * (1 + 0.2 * count(10) + 0.25 * bolt(0, 76)))
+}
+function swap(k, id) {
+  if (id < 0 && [1, 2].includes(k) && family(3 - k) < 0) return tell('공격할 팔 하나는 남겨야 합니다')
+  if (id >= 0 && (!R.bag.includes(id) || id % 4 !== k)) return
+  let ratio = R.hp / stats().max
+  if (R.body[k] >= 0) R.bag.push(R.body[k])
+  R.stash.push(...R.links[k])
+  R.links[k] = []
+  R.body[k] = id
+  R.bag = R.bag.filter((x) => x !== id)
+  R.hp = stats().max * ratio
+  sound('stitch')
+  save()
+}
+
+const key = 'cip.etch.2'
+let snapshot = null,
+  validStorage = true
+function fresh() {
+  return {
+    parts: [],
+    items: [],
+    foes: [],
+    stories: [],
+    status: [],
+    reactions: [],
+    runs: 0,
+    kills: 0,
+    wins: 0,
+    level: 0,
+    music: 0.55,
+    sfx: 0.65,
+    intro: false,
+    deaths: 0,
+  }
+}
+function valid(x) {
+  const r = x?.run,
+    m = x?.meta
+  return (
+    x?.v === 2 &&
+    m &&
+    ['items', 'parts', 'stories', 'foes', 'reactions', 'status'].every(
+      (k) => Array.isArray(m[k]) && m[k].every(Number.isInteger),
+    ) &&
+    Number.isFinite(m.runs) &&
+    (!r ||
+      ([r.s, r.step, r.seed, r.coins, r.type].every(Number.isInteger) &&
+        r.s >= 0 &&
+        r.s < 6 &&
+        r.step >= 0 &&
+        r.step < 8 &&
+        r.hp > 0 &&
+        r.body?.length === 4 &&
+        r.body.every((id, k) => id === -1 || (id >= 0 && id < 48 && id % 4 === k)) &&
+        (r.body[1] >= 0 || r.body[2] >= 0) &&
+        r.links?.length === 4 &&
+        r.links.every((x) => Array.isArray(x) && x.length <= 2 && x.every((i) => i >= 65 && i < 95)) &&
+        r.map?.length === 8 &&
+        r.map.every(
+          (row) => Array.isArray(row) && row.length && row.every((t) => Number.isInteger(t) && rooms[t]),
+        ) &&
+        ['items', 'bag', 'stash', 'path', 'drops'].every((k) => Array.isArray(r[k])) &&
+        r.path.length === r.step + 1 &&
+        r.path.every((val, k) => Number.isInteger(val) && val >= 0 && val < r.map[k].length) &&
+        r.shape >= 0 &&
+        r.shape <= 3 &&
+        r.type >= 0 &&
+        r.type <= 9 &&
+        r.boss >= 0 &&
+        r.boss < 10 &&
+        r.items.every((i) => Number.isInteger(i) && i >= 0 && i < 65) &&
+        r.stash.every((i) => Number.isInteger(i) && i >= 65 && i < 95) &&
+        r.bag.every((i) => parts[i]) &&
+        r.drops.every(
+          (d) =>
+            d &&
+            Number.isFinite(d.x) &&
+            Number.isFinite(d.y) &&
+            Number.isFinite(d.cost) &&
+            d.cost >= 0 &&
+            (d.kind === 'part' ? parts[d.id] : items[d.id]),
+        )))
+  )
+}
+function load() {
+  M = fresh()
+  R = null
+  snapshot = null
+  for (let k of [key, key + '.backup']) {
+    try {
+      let s = localStorage.getItem(k)
+      if (!s) continue
+      let x = JSON.parse(s)
+      if (valid(x)) {
+        M = { ...M, ...x.meta }
+        R = x.run
+        snapshot = R ? JSON.stringify(R) : null
+        if (k !== key) tell('보조 저장본을 복원했습니다')
+        return
+      }
+    } catch {}
+  }
+}
+function save(checkpoint = true) {
+  if (checkpoint) snapshot = R ? JSON.stringify(R) : null
+  try {
+    let s = JSON.stringify({ v: 2, meta: M, run: snapshot ? JSON.parse(snapshot) : null })
+    if (!valid(JSON.parse(s))) throw Error('invalid')
+    localStorage.setItem(key, s)
+    localStorage.setItem(key + '.backup', s)
+    validStorage = true
+  } catch {
+    validStorage = false
+    tell('기기에 진행을 저장할 수 없습니다')
+  }
+}
+function startRun() {
+  let first = !M.runs
+  M.runs++
+  R = {
+    seed: Math.floor(Math.random() * 4294967296),
+    body: [-1, -1, -1, -1],
+    links: [[], [], [], []],
+    items: [],
+    stash: [],
+    bag: [],
+    coins: 0,
+    s: 0,
+    hp: 50,
+    dice: {},
+    drops: [],
+  }
+  let pool = F.map((a, i) => (a[0] <= M.level || i === 6 ? i : -1)).filter((x) => x >= 0)
+  let arm = first ? 1 : pick([1, 2]),
+    other = first ? 0 : pick([0, 1, 2, 3].filter((x) => x !== arm))
+  for (let k of [arm, other]) {
+    R.body[k] = pick(pool) * 4 + k
+    log('parts', R.body[k])
+  }
+  R.hp = stats().max
+  stage(0)
+}
+function stage(s) {
+  R.s = s
+  M.level = Math.max(M.level, s + 1)
+  R.map = [[0], [0, 1], [2, 6, 7], [3, 5, 8], [0, 1], [0, pick([6, 7, 8])], [4, 2, 1], [9]]
+  R.path = []
+  R.boss = s < 4 ? s * 2 + int(0, 1) : s + 4
+  enter(0)
+}
+function enter(index) {
+  let step = R.path.length,
+    type = R.map[step][index]
+  R.path.push(index)
+  sound('close')
+  if (type === 8) type = pick([0, 1, 3, 4, 5, 6, 7])
+  Object.assign(R, {
+    step,
+    type,
+    puz: null,
+    clear: false,
+    used: false,
+    drops: [],
+    dice: {},
+    variant: int(0, 2),
+    event: R.s * 5 + int(0, 4),
+    waves: type === 9 ? 1 : int(2, 3) + (type === 1 ? 1 : 0),
+    shop: [],
+    shape: type === 9 ? 0 : int(0, 3),
+  })
+  for (let j = 0; j < count(63); j++) {
+    let k = pick(['power', 'speed'])
+    R.dice[k] = (R.dice[k] || 0) + 0.25
+  }
+  if (type === 3) shopStock()
+  if (type === 5) {
+    reward()
+    R.coins += int(15, 40)
+    R.clear = true
+  }
+  save()
+  resumeRoom(true)
+}
+function resumeRoom(newRoom = false) {
+  resetBoard()
+  if (!R.clear && [0, 1, 9].includes(R.type)) {
+    if (newRoom && R.s === 0 && !R.step) {
+      B.assemble = 1.65
+      sound('rise')
+    }
+    wave()
+  } else if (!R.clear) specialRoom()
+  music(
+    R.type === 9
+      ? R.s === 5
+        ? 'venacha'
+        : R.s === 4
+          ? 'rudolf'
+          : 'bossmusic'
+      : [2, 4].includes(R.type)
+        ? 'rest'
+        : tracks[R.s],
+  )
+}
+function passDoor(i) {
+  sound('door')
+  if (R.step < 7) return enter(i)
+  log('stories', R.s)
+  R.memory = true
+  save()
+  chapterEnd()
+}
+function chapterEnd() {
+  screen(
+    'memory',
+    panel(
+      '제 ' + (R.s + 1) + ' 장 · ' + chapters[R.s],
+      '<blockquote>' +
+        memories[R.s] +
+        '</blockquote>' +
+        btn('nextStage', R.s === 5 ? '마지막 장을 펼친다' : '다음 장'),
+    ),
+  )
+}
+function nextStage() {
+  R.memory = false
+  if (R.s === 5) {
+    M.wins++
+    R = null
+    save()
+    story('ending')
+  } else stage(R.s + 1)
+}
+function die() {
+  M.deaths++
+  R.dead = true
+  snapshot = null
+  save(false)
+  B.dead = 1.25
+  B.shots = []
+  sound('death')
+  sound('break')
+}
+
+function tile(name, i) {
+  if (name === 'part' || name === 'item') {
+    let n = name === 'part' ? 12 : 25
+    name += 's' + Math.floor(i / n)
+    i %= n
+  }
+  if (name === 'foes' && i >= 36) {
+    name = 'boss'
+    i -= 36
+  }
+  const a = atlas[name],
+    img = images[name]
+  if (!a || !img?.naturalWidth) return
+  let s = a.size,
+    b = a.metadata[i]?.box
+  if (!b) return
+  let f = (s - 6) / Math.max(b.width, b.height),
+    w = b.width * f,
+    h = b.height * f
+  return [img, ((i % a.cols) + 0.5) * s - w / 2, (Math.floor(i / a.cols) + 0.5) * s - h / 2, w, h]
+}
+function stamp(c, name, i, x, y, w, h = w, rot = 0, stretch = false) {
+  let a = tile(name, i)
+  if (!a) return
+  if (!stretch) {
+    let z = Math.min(w / a[3], h / a[4])
+    w = a[3] * z
+    h = a[4] * z
+  }
+  c.save()
+  c.translate(x, y)
+  if (rot) c.rotate(rot)
+  c.drawImage(...a, -w / 2, -h / 2, w, h)
+  c.restore()
+}
+// Articulation is hierarchical. Every crop rotates in the local space of its parent.
+function limb(c, id, side, turn, bend, wrist) {
+  let a = tile('part', id)
+  if (!a) return
+  let [img, x, y, w, h] = a,
+    m = rig[id],
+    leg = id % 4 === 3
+  if (leg) {
+    w *= 0.5
+    if (side > 0) x += w
+  }
+  let [W, H] = m.render,
+    prev = 0,
+    px = m.pivot[0]
+  c.rotate(turn)
+  c.translate(-W * px, -H * m.pivot[1])
+  for (let i = 0; i < 3; i++) {
+    let end = m.cut[i],
+      over = i ? 0.038 : 0
+    if (i) {
+      let p = W * m.axis[i - 1]
+      c.translate(p, prev * H)
+      c.rotate(i === 1 ? bend : wrist)
+      c.translate(-p, -prev * H)
+    }
+    c.drawImage(
+      img,
+      x,
+      y + h * (prev - over),
+      w,
+      h * (end - prev + over),
+      0,
+      H * (prev - over),
+      W,
+      H * (end - prev + over),
+    )
+    prev = end
+  }
+}
+function puppet(
+  c,
+  body,
+  x,
+  y,
+  scale,
+  t,
+  walk = 0,
+  attacks = [0, 0, 0],
+  face = 0,
+  breakup = 0,
+  look = 1,
+) {
+  const [chest, , , legs] = body,
+    bare = chest < 0,
+    step = Math.sin(t * 11) * walk
+  let bounce = legs < 0 ? Math.abs(Math.sin(t * 8)) * (2 + walk * 6) : Math.abs(step) * 2
+  c.save()
+  c.translate(x, y)
+  c.scale(scale, scale)
+  c.translate(0, -bounce)
+  if (legs >= 0)
+    for (let side of [-1, 1]) {
+      c.save()
+      c.translate(side * (7 + breakup * 43), -26 + breakup * 16)
+      limb(c, legs, side, side * (step * 0.4 + breakup), Math.max(0, side * step) * 0.6, -step * 0.18)
+      c.restore()
+    }
+  c.translate(0, legs < 0 ? -4 : -22)
+  c.rotate(0.04 * Math.sin(t * 3) + step * 0.06 + (face === 3 ? 0.18 : 0))
+  if (!bare) stamp(c, 'part', chest, 0, -11 + breakup * 17, 32, 32, breakup * 2, true)
+  for (let k of [1, 2]) {
+    let side = k === 1 ? -1 : 1,
+      id = body[k]
+    if (id < 0) continue
+    let p = attacks[k] || 0,
+      swing = p > 0.8 ? -(1 - p) * 1.35 : Math.sin(p * 3.92) * 1.24
+    let aim = attacks['a' + k] ?? (side > 0 ? 0 : Math.PI)
+    let target = Math.atan2(-Math.cos(aim), Math.sin(aim))
+    c.save()
+    c.translate(side * ((bare ? 12 : 13) + breakup * 65), (bare ? -8 : -22) + breakup * 6)
+    limb(
+      c,
+      id,
+      side,
+      side * (0.16 + 0.07 * Math.sin(t * 3) + breakup * 4) + step * 0.21 + target * swing,
+      side * (0.1 + step * 0.19 + swing * 0.34),
+      side * (0.12 * Math.sin(t * 3) - swing * 0.3),
+    )
+    c.restore()
+  }
+  c.translate(0, (bare ? -17 : -37) - Math.sin(t * 3) * 1.25 - breakup * 36)
+  c.scale(look, 1)
+  stamp(c, 'heads', face, 0, 0, 42, 42, 0.045 * Math.sin(t * 3.5) - step * 0.09 + breakup * 3)
+  c.restore()
+}
+
+let ctx,
+  playing = '',
+  source = null,
+  bgmGain,
+  sfxGain,
+  buffers = {},
+  want = 'theme',
+  suspended = false,
+  lastFX = {}
+const noises =
+  'tap page door thunder rain rise snap break stitch stamp loot coin heal close spawn hit kill hurt death roar win unlock'.split(
+    ' ',
+  )
+function volume() {
+  if (!ctx) return
+  bgmGain.gain.value = M.music * 0.62
+  sfxGain.gain.value = M.sfx * 0.61
+}
+function buffer(n) {
+  if (!buffers[n])
+    buffers[n] = fetch(url(n))
+      .then((r) => r.arrayBuffer())
+      .then((data) => ctx.decodeAudioData(data))
+      .catch(() => {
+        delete buffers[n]
+        return null
+      })
+  return buffers[n]
+}
+function enable() {
+  if (!ctx) {
+    let AudioAPI = window.AudioContext || window.webkitAudioContext
+    if (!AudioAPI) return
+    ctx = new AudioAPI()
+    bgmGain = ctx.createGain()
+    sfxGain = ctx.createGain()
+    bgmGain.connect(ctx.destination)
+    sfxGain.connect(ctx.destination)
+    volume()
+    for (let n of ['foley', 'attacks', 'react']) buffer(n)
+  }
+  if (ctx.state !== 'running') ctx.resume().catch(() => {})
+  if (!playing) music(want)
+}
+async function music(n) {
+  want = n
+  if (!ctx || n === playing) return
+  playing = n
+  let data = await buffer(n)
+  if (!data) {
+    if (playing === n) playing = ''
+    return
+  }
+  if (playing !== n) return
+  if (source) source.stop()
+  source = ctx.createBufferSource()
+  source.buffer = data
+  source.loop = true
+  source.connect(bgmGain)
+  source.start()
+}
+async function sound(n) {
+  if (!ctx || M.sfx === 0 || lastFX[n] > clock) return
+  lastFX[n] = clock + 0.065
+  let i = noises.indexOf(n),
+    bank = i >= 0 ? 'foley' : n[0] === 'a' ? 'attacks' : 'react'
+  if (i < 0) i = n === 'state' ? 0 : Number(n.slice(1)) + (bank === 'react' ? 1 : 0)
+  let data = await buffer(bank)
+  if (!data || !Number.isInteger(i)) return
+  let src = ctx.createBufferSource(),
+    gain = ctx.createGain(),
+    now = ctx.currentTime
+  src.buffer = data
+  src.connect(gain)
+  gain.connect(sfxGain)
+  let len = bank === 'foley' && [2, 3, 4, 18, 19, 20].includes(i) ? 1.4 : bank === 'react' ? 0.92 : 0.67
+  gain.gain.value = bank === 'attacks' ? 0.45 : 0.8
+  gain.gain.setTargetAtTime(0.0001, now + len * 0.72, len * 0.07)
+  src.start(now, i * 1.5, len)
+}
+
+function chooseItem(kind, tiers, exclude = []) {
+  let p = rng() * 100,
+    g = tiers.findIndex((x) => (p -= x) < 0)
+  let allowed = items.filter(
+    (i) => i.stage <= M.level && !exclude.includes(i.id) && (!kind || i.type === kind),
+  )
+  let list = allowed.filter((i) => i.g === g)
+  if (!list.length) list = allowed.filter((i) => tiers[i.g] > 0)
+  return pick(list.length ? list : allowed)?.id
+}
+function choosePart(exclude = []) {
+  let available = parts
+    .map((p, i) => (p.stage <= M.level && ![...R.body, ...R.bag, ...exclude].includes(i) ? i : -1))
+    .filter((i) => i >= 0)
+  let missing = available.filter((i) => family(i % 4) < 0)
+  return pick(missing.length && rng() < 0.85 ? missing : available)
+}
+function itemDrop(id, x, kind = 'item', cost = 0, y = 278) {
+  return { id, kind, x, y, cost }
+}
+function reward() {
+  let type = R.type,
+    n = [1, 5, 9].includes(type) ? 3 : 1
+  let weights = { 1: [0, 65, 28, 7], 5: [30, 45, 20, 5], 6: [0, 65, 30, 5], 9: [0, 0, 85, 15] }[
+    type
+  ] || [55, 30, 12, 3]
+  let chosen = []
+  for (let i = 0; i < n; i++) {
+    let part =
+      type !== 9 && type !== 6 && i === 0 && (rng() < 0.33 || (!R.step && R.body.includes(-1)))
+        ? choosePart()
+        : undefined
+    let id = part ?? chooseItem(null, weights, chosen)
+    if (part === undefined) chosen.push(id)
+    if (type === 9 && i === 0) {
+      let pool = items.filter(
+        (o) => o.stage <= M.level && o.g === items[id].g && o.id % 3 === R.boss % 3,
+      )
+      if (pool.length) {
+        id = pick(pool).id
+        chosen[0] = id
+      }
+    }
+    R.drops.push({
+      ...itemDrop(id, 480 + (i - (n - 1) / 2) * 156, part === undefined ? 'item' : 'part'),
+      choice: true,
+    })
+  }
+}
+function shopStock() {
+  let ids = []
+  for (let [i, kind] of ['유물', '유물', '부착물', 'part', 'heal'].entries()) {
+    let id =
+      kind === 'part'
+        ? choosePart()
+        : kind === 'heal'
+          ? pick([96, 97])
+          : chooseItem(kind, [55, 30, 12, 3], ids)
+    if (id === undefined) continue
+    let price = kind === 'part' ? 60 : kind === 'heal' ? (id === 96 ? 25 : 45) : prices[items[id].g]
+    R.drops.push(itemDrop(id, 176 + i * 152, kind === 'part' ? 'part' : 'item', price))
+    if (kind !== 'part') ids.push(id)
+  }
+  R.clear = true
+}
+function receive(d) {
+  if (d.kind === 'part') {
+    let k = d.id % 4
+    if (R.body.includes(d.id) || R.bag.includes(d.id)) return
+    if (R.body[k] === -1) {
+      let hp = R.hp / stats().max
+      R.body[k] = d.id
+      R.hp = stats().max * hp
+      sound('snap')
+    } else R.bag.push(d.id)
+    log('parts', d.id)
+  } else {
+    let id = d.id
+    log('items', id)
+    if (id < 65) {
+      let old = stats().max
+      R.items.push(id)
+      R.hp += stats().max - old
+    } else if (id < 95) R.stash.push(id)
+    else if (id < 98) heal(stats().max * [0.1, 0.25, 0.5][id - 95])
+    else R.coins += id === 98 ? 30 : 60
+  }
+  sound('loot')
+}
+function buy() {
+  let d = B.near
+  if (!d || !R.drops.includes(d) || dist(B.p, d) > 63 || !R.clear || mode !== 'play') return
+  if (d.cost > R.coins) return tell('단추가 부족합니다')
+  R.coins -= d.cost
+  let spare = d.kind === 'part' && family(d.id % 4) >= 0
+  receive(d)
+  R.drops = R.drops.filter((x) => x !== d && !(d.choice && x.choice))
+  B.near = null
+  promptDrop()
+  tell(
+    (d.kind === 'part' ? parts : items)[d.id].name +
+      (spare || (d.kind === 'item' && d.id >= 65 && d.id < 95) ? ' · 보관함에 넣었습니다' : ' · 획득'),
+  )
+  save()
+}
+function gates() {
+  let next = R.map[R.step + 1] || [9]
+  return next.map((type, i) => ({ x: 480 + (i - (next.length - 1) / 2) * 238, y: 99, type, i }))
+}
+function travel() {
+  let d = R.drops.find((d) => dist(B.p, d) < 63)
+  if (B.near !== d) {
+    B.near = d
+    promptDrop()
+  }
+  if (B.time > B.opened + 0.55)
+    for (let g of gates())
+      if (dist(B.p, g) < 37 && B.p.walk) {
+        if (R.drops.some((d) => d.choice)) return tell('먼저 바닥의 보상을 골라 주세요')
+        passDoor(g.i)
+        break
+      }
+}
+function specialRoom() {
+  if (R.type === 2) return tailor(0)
+  if (R.type === 4)
+    return screen(
+      'rest',
+      panel(
+        '벽난로 곁',
+        '<p>따뜻한 우유가 아직 식지 않았다.</p>' +
+          btn('rest', '체력 40% 회복') +
+          btn('leave', '지나간다'),
+      ),
+    )
+  if (R.type === 7) {
+    let [name, desc, danger, safe] = events[R.event],
+      i = R.event % 3
+    return screen(
+      'event',
+      panel(
+        name,
+        '<div class="cols">' +
+          illustration('events' + ((R.event / 15) | 0), R.event % 15, 5, 3) +
+          '<div><blockquote>' +
+          desc +
+          '</blockquote>' +
+          btn('risk', danger + ' · 체력 −' + [8, 12, 15][i] + '%') +
+          btn('safe', safe + (i === 1 ? ' · 체력 +12%' : ' · 단추 +18')) +
+          '</div></div>',
+      ),
+    )
+  }
+  if (R.type === 6) puzzle()
+}
+function finishRoom(prize = false) {
+  if (R.clear) return
+  if (prize) reward()
+  R.clear = true
+  R.used = true
+  sound('stamp')
+  save()
+  play()
+  B.opened = B.time
+}
+function eventChoice(risk) {
+  let i = R.event % 3
+  if (risk) {
+    R.hp = Math.max(1, R.hp - stats().max * [0.08, 0.12, 0.15][i])
+    if (i === 0) R.coins += int(35, 50)
+    if (i === 1) {
+      let id = choosePart()
+      if (id !== undefined) R.drops.push(itemDrop(id, 480, 'part'))
+      else R.coins += 60
+    }
+  } else if (i === 1) heal(stats().max * 0.12)
+  else R.coins += 18
+  finishRoom(risk && i === 2)
+}
+function clearBattle() {
+  if (R.type === 9 && R.s < 5 && M.level <= R.s + 1) sound('unlock')
+  R.coins += B.money
+  B.money = 0
+  B.loot = B.loot.filter((x) => !x.coin)
+  heal(count(41) * 3 + (R.type === 9 ? stats().max * 0.2 : 0))
+  if (R.type === 9) {
+    sound('win')
+    B.win = 1.1
+    log('stories', R.s)
+  }
+  B.shots = []
+  B.warn = []
+  B.traps = []
+  B.queue = []
+  finishRoom(true)
+  sound('door')
+}
+function tailor(k) {
+  let name = (i) => (i < 0 ? '빈 자리' : parts[i].name)
+  let b = R.body[k],
+    s = stats()
+  let left = slots
+    .map((x, j) =>
+      btn('slot-' + j, icon('ui', 2 + j) + x + ' · ' + name(R.body[j]), j === k ? 'sel' : ''),
+    )
+    .join('')
+  let opts = R.bag
+    .filter((i) => i % 4 === k)
+    .map((i) => btn('equip-' + i, icon('part', i) + name(i) + '<small>' + parts[i].desc + '</small>'))
+    .join('')
+  let pins = R.links[k]
+    .map((i, j) => btn('unpin-' + j, icon('item', i) + items[i].name + ' · 떼기'))
+    .join('')
+  let avail = R.stash
+    .map((id, j) => [items[id], j])
+    .filter(([it]) => it.fit.includes(k))
+    .map(([it, j]) => btn('pin-' + j, icon('item', it.id) + it.name + '<small>' + it.desc + '</small>'))
+    .join('')
+  B.slot = k
+  screen(
+    'tailor',
+    panel(
+      '봉합실',
+      '<div class="tailor"><div>' +
+        left +
+        '</div><div><canvas id="doll" width="260" height="250"></canvas><small>체력 ' +
+        s.max +
+        ' · 속도 ' +
+        s.speed.toFixed(0) +
+        '<br>공속 ×' +
+        s.haste.toFixed(2) +
+        '</small></div><div class="options">' +
+        (b >= 0 ? parts[b].desc + btn('strip', '부위 분리') : '') +
+        opts +
+        '<h4>' +
+        icon('ui', 6) +
+        '부착물  ' +
+        R.links[k].length +
+        ' / 2</h4>' +
+        pins +
+        (b < 0 ? '신체를 먼저 붙이세요' : avail || '사용 가능한 부착물 없음') +
+        '</div></div>' +
+        btn('leave', '봉합 마치기'),
+    ),
+  )
+}
+function modify(action, j) {
+  let k = B.slot,
+    l = R.links[k]
+  if (action === 'slot') return tailor(j)
+  if (action === 'equip' || action === 'strip') swap(k, action === 'strip' ? -1 : j)
+  if (action === 'pin' && family(k) >= 0 && l.length < 2 && items[R.stash[j]]?.fit.includes(k))
+    l.push(...R.stash.splice(j, 1))
+  if (action === 'unpin' && l[j] !== undefined) R.stash.push(...l.splice(j, 1))
+  sound('stitch')
+  save()
+  tailor(k)
+}
+
+function puzzle() {
+  let s = R.s,
+    v = R.variant
+  if (!R.puz) {
+    let n = v + 3,
+      seq = times(n, (i) => i)
+    for (let i = n - 1; i > 0; i--) {
+      let j = int(0, i)
+      ;[seq[i], seq[j]] = [seq[j], seq[i]]
+    }
+    R.puz = { n, seq, index: 0, angles: times(n, () => int(1, 3)), lane: 1 }
+    save()
+  }
+  let q = R.puz,
+    n = q.n,
+    i = q.index,
+    labels = [
+      '비문을 따라 왼쪽부터 순서대로 누르세요',
+      '호박이 속삭인 순서를 기억하세요',
+      '조각을 눌러 모두 똑바로 세우세요',
+      '맞물린 톱니를 모두 위로 맞추세요. 오른쪽 톱니도 함께 회전합니다.',
+      '깨지지 않은 얼음 위로 한 칸씩 건너세요',
+      '모든 문양을 위로 맞추세요. 다음 문양은 반대로 회전합니다.',
+    ][s]
+  let row = ''
+  if (s < 2)
+    row =
+      '<div class="clue">' +
+      q.seq
+        .map((j, k) => '<b style="color:' + (k < i ? '#c3915b' : '#ffebbb') + '">' + (j + 1) + '</b>')
+        .join(' · ') +
+      '</div>'
+  if (s === 4) row += '<p>호수 건너편까지 ' + (n - i) + ' 걸음</p>'
+  row +=
+    '<div class="row">' +
+    times(s === 4 ? 3 : n, (j) => {
+      let frozen = s === 4 && q.seq[i] % 3 !== j
+      let deg = q.angles[j] * 90
+      return btn(
+        'rune-' + j,
+        '<div style="transform:rotate(' +
+          ([2, 3, 5].includes(s) ? deg : 0) +
+          'deg);opacity:' +
+          (frozen ? 0.32 : 1) +
+          '">' +
+          icon('runes', s * 5 + (s === 4 ? (q.index + j) % 5 : j)) +
+          '</div>' +
+          (s < 2 ? j + 1 : s === 4 ? (frozen ? '균열' : '얼음') : ['북', '동', '남', '서'][q.angles[j]]),
+      )
+    }).join('') +
+    '</div>'
+  screen(
+    'puzzle',
+    panel(
+      ['묘비의 순서', '속삭이는 호박', '조각난 과자', '고장 난 태엽', '얼음 호수', '뒤틀린 마법진'][s],
+      '<div class="cols">' +
+        illustration('puzzles', s, 3, 2) +
+        '<div>' +
+        labels +
+        row +
+        '</div></div>' +
+        btn('leave', '보상 없이 건너뛰기'),
+    ),
+  )
+  if (s === 1)
+    setTimeout(
+      () => {
+        if (mode === 'puzzle' && document.querySelector('.clue'))
+          document.querySelector('.clue').textContent = '· '.repeat(n - i)
+      },
+      i ? 40 : 2000,
+    )
+}
+function rune(j) {
+  let q = R.puz,
+    s = R.s,
+    n = q.n
+  if (s < 2 || s === 4) {
+    if (j === q.seq[q.index] % (s === 4 ? 3 : n)) q.index++
+    else {
+      q.index = 0
+      tell('처음부터 다시 시도하세요')
+    }
+    if (q.index === n) return finishRoom(true)
+  } else {
+    q.angles[j] = (q.angles[j] + 1) % 4
+    if (s !== 2 && j + 1 < n) q.angles[j + 1] = (q.angles[j + 1] + (s === 5 ? 3 : 1)) % 4
+    if (!q.angles.some(Boolean)) return finishRoom(true)
+  }
+  save()
+  puzzle()
+}
+
+function fx(p, id, size = 38, life = 0.36, text = '', a = 0) {
+  if (B.fx.length < 96) B.fx.push({ x: p.x, y: p.y, id, size, life, ttl: life, text, a })
+}
+function nearest(p, range = 999, omit = []) {
+  let winner = null
+  for (let e of B.en) {
+    if (e.hp <= 0 || e.wind > 0 || omit.includes(e)) continue
+    let d = dist(e, p) - e.r
+    if (d < range) {
+      winner = e
+      range = d
+    }
+  }
+  return winner
+}
+function wound(e, d) {
+  if (!e || e.hp <= 0 || e.wind > 0 || !Number.isFinite(d)) return
+  e.hp -= d * (1 + (e.boss ? 0.2 * count(15) : 0) + (e.big ? 0.25 * count(61) : 0))
+  e.flash = 0.105
+  if (B.time > B.hitAt) {
+    B.hitAt = B.time + 0.15
+    sound('hit')
+  }
+}
+function area(p, r, d, state = -1) {
+  for (let e of B.en)
+    if (e.hp > 0 && dist(p, e) < r + e.r) {
+      wound(e, d)
+      if (state >= 0) status(e, state, d)
+    }
+}
+function place(p, a, d) {
+  let v = vec(p, a, d)
+  p.x = clamp(v.x, 48, 912)
+  p.y = clamp(v.y, 88, 496)
+}
+function trap(p, id, state, time, r, d) {
+  if (B.traps.length < 96) B.traps.push({ x: p.x, y: p.y, id, state, time, r, d, tick: 0 })
+}
+function react(e, i, d) {
+  if (e.cool[i] > B.time) return
+  e.cool[i] = B.time + 0.5
+  log('reactions', i)
+  sound('r' + i)
+  fx(e, 28 + i, 76, 0.78, reactions[i][0])
+  if (i === 0 || i === 2) {
+    e.st[1] = 0
+    e.immune[1] = 2
+    wound(e, i ? 8 + 0.7 * d : 10 + d)
+  }
+  if (i === 1) {
+    if (--e.stacks[3] <= 0) e.st[3] = 0
+    area(e, 78, 5 + 0.6 * d)
+  }
+  if (i === 2) for (let j = 0; j < 4; j++) shot(e, (tau * j) / 4, 6, 13, -1, [e])
+  if (i === 3) wound(e, 5 + 0.3 * d)
+  if (i === 4) e.plague = 2
+  if (i === 7) e.st[5] += 1
+}
+function status(e, i, d, strong = false) {
+  if (!e || e.wind > 0 || e.immune[i] > 0) return
+  let s = e.st
+  if (i === 8) {
+    if (s[1] > 0) react(e, 2, d)
+    return
+  }
+  if (!s[i]) {
+    sound('state')
+    fx(e, [1, 14, 22, 18, 11, 23, 16, 21][i], 34)
+  }
+  log('status', i)
+  let dur = [2, 1.5, 3, 4, 1.5, 2, 0.15, 2][i] * (1 + 0.15 * count(8))
+  if (e.big && [1, 4, 5, 7].includes(i)) dur *= e.boss ? 0.38 + 0.04 * (e.art % 4) : 0.75
+  if (i === 0) {
+    e.cold = strong ? 0.6 : 0.4
+    if (strong) dur *= 1.5
+    if (++e.chill >= (strong ? 2 : 3)) {
+      e.chill = 0
+      status(e, 1, d)
+    }
+  }
+  if (i === 2 || i === 3) {
+    e.stacks[i] = Math.min(i === 2 ? 3 : 5, (e.stacks[i] || 0) + 1)
+    e.dot[i] = Math.max(d, e.dot[i] || 0)
+  }
+  if (i === 5 && !s[5] && count(36)) area(e, 95, d * count(36))
+  if (i === 6) {
+    if (s[4]) react(e, 3, d)
+    if (s[5]) react(e, 7, d)
+    place(e, angle(B.p, e), 43 * (s[5] ? 1.5 : 1) * (1 + 0.2 * count(7)) * (e.big ? 0.32 : 1))
+  }
+  s[i] = Math.max(s[i], dur)
+  if (s[1] && s[2]) react(e, 0, d)
+  if (s[3] && s[2]) react(e, 1, d)
+  if (s[5] && s[3]) react(e, 4, d)
+  if (s[0] && s[3]) react(e, 5, d)
+  if (s[4] && s[2]) react(e, 6, d)
+}
+function tickStatus(e, h) {
+  for (let i = 0; i < 8; i++) {
+    e.immune[i] = Math.max(0, e.immune[i] - h)
+    if (!e.st[i]) continue
+    if (i === 2 || i === 3)
+      wound(
+        e,
+        h *
+          e.dot[i] *
+          e.stacks[i] *
+          (1 + 0.2 * count(12)) *
+          (i === 2 ? 0.2 * (1 + 0.4 * count(35)) * (e.st[4] ? 1.5 : 1) : 0.15 * (e.st[0] ? 1.3 : 1)),
+      )
+    e.st[i] = Math.max(0, e.st[i] - h)
+    if (!e.st[i]) {
+      e.stacks[i] = e.dot[i] = 0
+      if (!i) e.chill = 0
+      if (i === 1 || i === 5) e.immune[i] = i === 1 ? 2 : 1
+    }
+  }
+  if (e.plague > 0) {
+    e.plague -= h
+    if (B.time >= e.path) {
+      e.path = B.time + 0.5
+      trap(e, 18, 3, 2, 32, 2)
+    }
+  }
+}
+function hit(e, d, k, f, a) {
+  if (e.wind > 0 || e.hp <= 0) return
+  let at = (i) => (k >= 0 ? bolt(k, i) : 0)
+  d *=
+    1 +
+    (e.st[0] ? 0.2 * count(32) : 0) +
+    (e.st[4] ? 0.3 * count(37) : 0) +
+    0.1 * count(38) * e.st.filter(Boolean).length
+  wound(e, d)
+  fx(e, 25, 29, 0.18, '', a)
+  if (f === 1 || at(65) || at(75)) status(e, 0, d, f === 1 && !!at(65))
+  if (f === 7 || at(66) || rng() < 0.15 * count(31)) status(e, 3, d)
+  if (at(67) || rng() < 0.15 * count(30)) status(e, 2, d)
+  if (f === 11) status(e, 4, d)
+  if (at(72)) status(e, 5, d)
+  if ([4, 8, 10].includes(f) || at(68)) status(e, 6, d)
+  if ([4, 5, 8].includes(f)) status(e, 8, d)
+  if (at(71)) place(e, angle(e, B.p), 46)
+  if (at(74)) {
+    wound(e, 7 * at(74))
+    fx(e, 20)
+  }
+  if (at(76)) heal(0.55 * at(76))
+  if (at(79)) {
+    area(e, 52, d * 0.35 * at(79))
+    fx(e, 12, 86)
+  }
+  if (rng() < 0.15 * count(21) || ([4, 7, 8, 10].includes(f) && at(81)))
+    wound(nearest(e, 145, [e]), d * 0.75)
+}
+function take(d, e, ranged = false, hazard = false) {
+  let p = B.p,
+    b = family(0)
+  if (p.inv > 0 || B.dead || R.clear) return
+  if (B.shield > 0) {
+    B.shield--
+    p.inv = 0.7
+    fx(p, 14)
+    return
+  }
+  if (rng() < Math.min(0.65, (b === 9 ? 0.15 : 0) + 0.1 * bolt(0, 73))) {
+    p.inv = 0.4
+    return
+  }
+  let reduce =
+    (b === 2 ? 0.2 : 0) +
+    (b === 4 && p.walk ? 0.25 : 0) +
+    0.05 * count(5) +
+    0.15 * bolt(0, 85) +
+    (ranged ? 0.2 * count(16) : 0) +
+    (hazard ? 0.3 * count(50) : 0) +
+    (R.hp < stats().max * 0.2 ? 0.25 * count(46) : 0)
+  R.hp -= d * (1 - Math.min(0.8, reduce))
+  p.inv = 0.7
+  sound('hurt')
+  fx(p, 25, 56)
+  if (e && family(3) !== 2) place(p, angle(e, p), 16)
+  if (e && e.art % 5 === 1 && family(3) !== 0) p.slow = 1.6
+  if (ranged) wound(e, 15 * count(43))
+  if (count(44) || bolt(0, 69)) area(p, 93, 16 * (count(44) + bolt(0, 69)))
+  if (count(42)) B.ravens = Math.min(6, B.ravens + count(42))
+  if (R.hp <= 0) {
+    if (count(47)) {
+      R.items.splice(R.items.indexOf(47), 1)
+      R.hp = stats().max * 0.3
+      fx(p, 24)
+    } else die()
+  }
+}
+function kills() {
+  for (let e of B.en)
+    if (e.hp <= 0 && !e.gone) {
+      e.gone = true
+      M.kills++
+      sound('kill')
+      fx(e, e.boss ? 12 : 25, e.big ? 128 : 52, 0.48)
+      let coins = Math.round(
+        (e.boss ? int(40, 60) : e.big ? int(15, 25) : e.kind === 4 ? int(3, 5) : int(1, 2)) *
+          (1 + 0.15 * count(9) + 0.3 * count(62)),
+      )
+      B.money += coins
+      B.loot.push({ x: e.x, y: e.y, coin: coins })
+      if (rng() < 0.035 + (family(0) === 0 ? 0.08 : 0) + 0.03 * count(14))
+        B.loot.push({ x: e.x + 12, y: e.y, coin: 0 })
+      if (rng() < 0.03 * count(40) + 0.2 * bolt(0, 87)) heal(2)
+      if (rng() < 0.2 * count(26)) {
+        area(e, 76, 18)
+        fx(e, 12, 114)
+      }
+      if (e.st[1] && count(33)) {
+        fx(e, 14, 110)
+        area(e, 88, 9 * count(33), 0)
+      }
+      if (e.st[3] && count(34)) trap(e, 18, 3, 4, 46, count(34) * 3)
+      if (count(39))
+        for (let a of B.en)
+          if (a !== e && a.hp > 0 && dist(e, a) < 100 * count(39))
+            e.st.forEach((v, i) => {
+              if (v && i !== 6) status(a, i, 8)
+            })
+    }
+  B.en = B.en.filter((e) => !e.gone)
+}
+
+function shot(p, a, d, f, k = -1, seen = [], enemy = null) {
+  if (B.shots.length >= 190) return
+  let mod = (i) => (k >= 0 ? bolt(k, i) : 0)
+  B.shots.push({
+    x: p.x,
+    y: p.y,
+    a,
+    d,
+    f,
+    k,
+    seen,
+    enemy,
+    life: enemy ? 6 : 3.4,
+    speed: enemy ? 111 + R.s * 9 : (f === 2 ? 440 : 310) * (1 + 0.15 * count(6)),
+    r: enemy ? 7 : 8 * (1 + count(13) * 0.25),
+    bounce: (f === 6 ? 1 : 0) + count(27) + mod(81) * 2,
+    pierce: (f === 9 ? 30 : 0) + count(23) + mod(78) * 2,
+    home: count(25) + mod(82),
+  })
+}
+function shots(h) {
+  for (let q of B.shots) {
+    let { enemy, k, f, d } = q
+    if (!enemy && q.home) {
+      let e = nearest(q, 420, q.seen)
+      if (e) {
+        let a = angle(q, e) - q.a
+        q.a += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, h * 5 * q.home)
+      }
+    }
+    q.life -= h
+    let steps = Math.max(1, Math.ceil((h * q.speed) / 14))
+    for (let j = 0; j < steps && q.life > 0; j++) {
+      Object.assign(q, vec(q, q.a, (h * q.speed) / steps))
+      if (q.x < 12 || q.y < 43 || q.x > 948 || q.y > 527) {
+        q.life = 0
+        break
+      }
+      if (enemy) {
+        if (dist(q, B.p) < 20) {
+          take(d, enemy, true)
+          q.life = 0
+        }
+        continue
+      }
+      let e = nearest(q, q.r, q.seen)
+      if (!e) continue
+      q.seen.push(e)
+      hit(e, d, k, f, q.a)
+      if (f === 0) {
+        fx(q, 12, 130)
+        for (let other of B.en)
+          if (other !== e && dist(q, other) < 76 + other.r) hit(other, d, k, f, q.a)
+      }
+      if (q.bounce > 0) {
+        let next = nearest(q, 265, q.seen)
+        if (next) {
+          q.a = angle(q, next)
+          q.bounce--
+          continue
+        }
+      }
+      if (q.pierce-- <= 0) q.life = 0
+    }
+  }
+  B.shots = B.shots.filter((x) => x.life > 0)
+}
+function power() {
+  return (
+    1 +
+    0.1 * count(1) +
+    (R.hp <= stats().max * 0.5 ? 0.5 * count(60) : 0) +
+    (R.dice.power || 0) +
+    Math.min(0.6, 0.02 * Math.floor(R.coins / 10) * count(64))
+  )
+}
+function attack(k, h) {
+  let f = family(k),
+    p = B.p
+  if (f < 0) return
+  let at = (i) => bolt(k, i),
+    close = [4, 7, 8, 10].includes(f)
+  B.attack[k] = Math.max(0, B.attack[k] - h * 2.4)
+  if ((B.cd[k] -= h) > 0) return
+  let multi = 1 + count(22) + at(77)
+  let range =
+    (close ? ([8, 10].includes(f) ? 114 : 82) : 510) *
+    (1 +
+      0.15 * count(4) +
+      0.25 * count(17) +
+      0.35 * at(84) +
+      (close ? 0.23 * at(78) + 0.32 * at(82) : 0))
+  let hand = { x: p.x + (k === 1 ? -15 : 15), y: p.y },
+    e = nearest(hand, range)
+  if (!e) return
+  let d = F[f][2] * power() * (1 + 0.25 * at(69) + 0.3 * at(73) + 0.35 * at(83)) * (count(22) ? 0.77 : 1)
+  let a = angle(hand, e)
+  B.attack[k] = 1
+  B.attack['a' + k] = a
+  B.cd[k] = Math.max(0.18, F[f][3] / (stats().haste + 0.25 * at(70)))
+  let repeats = Math.min(6, 1 + count(29)),
+    n = f === 3 ? 3 : 1
+  for (let t = 0; t < repeats; t++)
+    for (let u = 0; u < n; u++) {
+      B.queue.push({
+        delay: 0.075 + t * 0.23 + u * 0.12,
+        run() {
+          let target = e.hp > 0 ? e : nearest(p, range)
+          if (!target) return
+          let origin = { x: p.x + (k === 1 ? -13 : 13), y: p.y - 3 }
+          let direction = angle(origin, target)
+          sound('a' + f)
+          if (f === 2) fx(origin, 15)
+          const fire = (a, back = false) => {
+            if (close) {
+              fx(vec(p, a, range * 0.42), f, range * 1.5, 0.32, '', a)
+              for (let o of B.en)
+                if (
+                  dist(p, o) < range + o.r + 12 &&
+                  Math.cos(angle(p, o) - a) >= -0.08 &&
+                  (f !== 4 || o === target || back)
+                ) {
+                  hit(o, d * multi, k, f, a)
+                  if (f === 4) break
+                }
+            } else if (f === 5) {
+              let pos = back ? vec(origin, a, 90) : { x: target.x, y: target.y }
+              B.queue.push({
+                delay: 1,
+                bomb: pos,
+                origin,
+                run() {
+                  fx(pos, 17, 166)
+                  for (let o of B.en) if (dist(o, pos) < 102 + o.r) hit(o, d * multi, k, f, a)
+                },
+              })
+            } else
+              for (let j = 0; j < Math.min(7, multi); j++)
+                shot(origin, a + (j - (multi - 1) / 2) * 0.105, d, f, k)
+          }
+          fire(direction)
+          if (at(80) || rng() < 0.25 * count(28)) fire(direction + Math.PI, true)
+        },
+      })
+    }
+}
+function pulse(name, period, fn) {
+  if (B.next[name] > B.time) return
+  B.next[name] = B.time + period * stats().gear
+  fn()
+}
+function passive(h) {
+  let p = B.p,
+    b = family(0),
+    l = family(3),
+    body = (i) => bolt(0, i),
+    leg = (i) => bolt(3, i)
+  if (b === 5) pulse('regen', 5, () => heal(stats().max * 0.02))
+  if (b === 8 || body(72))
+    pulse('terror', 8, () => {
+      fx(p, 23, 134)
+      area(p, 130, 0, 5)
+    })
+  if (count(20))
+    pulse('bell', 6, () => {
+      fx(p, 16, 192)
+      area(p, 118, 21 * count(20), 6)
+    })
+  if (count(24))
+    pulse('gun', 4, () => {
+      let e = nearest(p)
+      if (e) shot(p, angle(p, e), 16 * count(24), 2)
+    })
+  if (count(54) || body(71))
+    pulse('magnet', 4, () => {
+      for (let e of B.en) place(e, angle(e, p), 58)
+    })
+  if (!p.walk && count(52))
+    pulse('still', 2.3, () => {
+      area(p, 105, 16 * count(52), 6)
+      fx(p, 16, 155)
+    })
+  if (b === 6)
+    for (let j = 0; j < 3; j++) {
+      let q = vec(p, B.time * 2.2 + (tau * j) / 3, 58),
+        e = nearest(q, 12)
+      if (e && e.orbit < B.time) {
+        e.orbit = B.time + 0.45
+        wound(e, 6)
+      }
+    }
+  pulse('aura', 1, () => {
+    if (b === 11 || body(66)) {
+      area(p, 91, 4, 3)
+      fx(p, 18, 115)
+    }
+    if (body(65) || body(75)) area(p, 100, 0, 0)
+    if (body(67)) {
+      area(p, 86, 6, 2)
+      fx(p, 22, 98)
+    }
+  })
+  if (body(68))
+    pulse('ring', 3, () => {
+      area(p, 83, 10, 6)
+      fx(p, 16, 155)
+    })
+  if (p.walk) {
+    if (l === 5) pulse('treat', 3, () => trap(p, 5, -1, 9, 39, 26))
+    if (l === 8)
+      pulse('rumble', 4, () => {
+        area(p, 112, 15, 6)
+        fx(p, 16, 162)
+      })
+    if (l === 10) pulse('bait', 10, () => trap(p, 21, 7, 5, 172, 0))
+    if (leg(76)) pulse('mend', 4, () => heal(leg(76)))
+    if (count(49) || leg(68)) pulse('mine', 2, () => trap(p, 5, 6, 8, 45, 15 * (count(49) + leg(68))))
+    pulse('trails', 0.35, () => {
+      let add = (id, state, t, d = 1) => trap(p, id, state, t * (leg(92) ? 2 : 1), 26, d)
+      if (l === 1 || leg(65) || leg(75)) add(14, 0, 4)
+      if (l === 7 || leg(66)) add(19, 3, 4, 3)
+      if (l === 11 || leg(71)) add(11, 4, 5)
+      if (leg(67)) add(22, 2, 3, 4)
+      if (leg(72)) add(23, 5, 3)
+      if (count(53)) add(7, -1, 2, count(53) * 4)
+    })
+  }
+  for (let t of B.traps) {
+    t.time -= h
+    t.tick -= h
+    if (t.tick > 0) continue
+    t.tick = 0.65
+    for (let e of B.en)
+      if (dist(t, e) < t.r + e.r) {
+        if (t.id === 5) {
+          area(t, 65, t.d, t.state)
+          fx(t, 17, 105)
+          t.time = 0
+          break
+        }
+        if (t.state === 7) e.lure = t
+        if (e.trail > B.time && t.state !== 7) continue
+        e.trail = B.time + 0.38
+        wound(e, t.d)
+        if (t.state >= 0) status(e, t.state, 9)
+      }
+  }
+  B.traps = B.traps.filter((t) => t.time > 0)
+  B.pets.forEach((pet, i) => {
+    Object.assign(pet, vec(p, B.time * 1.3 + (tau * i) / B.pets.length, 48))
+    let target = nearest(p)
+    if (!target) return
+    if (pet.f === 21)
+      for (let e of B.en)
+        if (dist(e, pet) < 146) {
+          e.lure = pet
+          e.st[7] = 0.2
+          log('status', 7)
+        }
+    pulse('pet' + i, pet.f === 2 ? 0.55 : 1.85, () =>
+      shot(pet, angle(pet, target), (pet.f === 2 ? 3 : 6) * (1 + 0.6 * body(89)), pet.f),
+    )
+  })
+  if (B.ravens)
+    pulse('flock', 1.5, () => {
+      let e = nearest(p)
+      if (e) {
+        fx(e, 20)
+        wound(e, B.ravens * 6)
+      }
+    })
+}
+
+function resetBoard() {
+  let b = family(0),
+    pets = [
+      ...times((b === 10 ? 2 : 0) + count(56) + bolt(0, 74), () => 20),
+      ...times(count(55), () => 21),
+      ...times(count(57), () => 1),
+      ...times(count(58), () => 2),
+      ...times(2 * count(59), () => pick([20, 1, 2, 21])),
+    ]
+  let obs =
+    R.type === 9 || ![0, 1].includes(R.type)
+      ? []
+      : [
+          [
+            [292, 196],
+            [668, 382],
+          ],
+          [
+            [245, 188],
+            [715, 188],
+            [245, 388],
+            [715, 388],
+          ],
+          [
+            [325, 170],
+            [635, 170],
+            [325, 405],
+            [635, 405],
+          ],
+          [
+            [345, 235],
+            [345, 340],
+            [615, 235],
+            [615, 340],
+          ],
+        ][R.shape]
+  B = {
+    time: 0,
+    en: [],
+    shots: [],
+    next: { regen: 5, terror: 8, bell: 6, gun: 4, rumble: 4, treat: 3, bait: 10, mend: 4 },
+    fx: [],
+    queue: [],
+    warn: [],
+    traps: [],
+    loot: [],
+    money: 0,
+    wave: 0,
+    hitAt: 0,
+    opened: 0,
+    p: {
+      x: 480,
+      y: R.clear || ![0, 1, 9].includes(R.type) ? 405 : 324,
+      walk: 0,
+      run: 0,
+      inv: 0,
+      look: 1,
+      slow: 0,
+    },
+    attack: [0, 0, 0],
+    cd: [0, 0, 0.2],
+    pets: pets.slice(0, 12).map((f) => ({ f, x: 480, y: 324 })),
+    ravens: 0,
+    shield: count(45) + 2 * bolt(0, 88) + bolt(3, 73),
+    obs: obs.map(([x, y], j) => ({ x, y, r: 24, id: R.s + (j % 2) * 6 })),
+  }
+  play()
+}
+function enemy(kind, boss = false, elite = false, point) {
+  let art = boss ? 36 + R.boss : elite ? [11, 17, 23, 29, 35, 46][R.s] : R.s * 6 + kind
+  let v = point
+  if (!v)
+    for (let i = 0; i < 20; i++) {
+      v = vec(B.p, rng() * tau, int(200, 360))
+      place(v, 0, 0)
+      v.y = clamp(v.y, 136, 468)
+      constrain(v)
+      if (dist(v, B.p) > 160 && !B.en.some((e) => dist(v, e) < 64)) break
+    }
+  let hp =
+    (boss ? 360 + 34 * R.s : elite ? 148 : [28, 26, 35, 19, 41, 42][kind]) *
+    [1, 1.35, 1.8, 2.4, 3.2, 4.2][R.s]
+  let damage = (boss ? 9 : elite ? 6 : kind === 4 ? 5 : 3) * [1, 1.2, 1.45, 1.75, 2.1, 2.5][R.s]
+  B.en.push({
+    ...v,
+    art,
+    kind,
+    big: boss || elite,
+    boss,
+    hp,
+    max: hp,
+    damage,
+    r: boss ? 48 : elite ? 32 : kind === 3 ? 13 : 17,
+    speed: (boss ? 38 : elite ? 53 : [43, 38, 35, 71, 39, 27][kind]) + R.s * 3,
+    cd: boss ? 1 : 1 + rng() * 2,
+    wind: boss ? 1.65 : 0.9,
+    st: Array(8).fill(0),
+    immune: Array(8).fill(0),
+    stacks: [],
+    dot: [],
+    cool: [],
+    turn: 0,
+    chill: 0,
+    flash: 0,
+    dash: 0,
+    path: 0,
+    orbit: 0,
+    touch: 0,
+    trail: 0,
+    seq: rng() * tau,
+  })
+  log('foes', art)
+}
+function wave() {
+  B.wave++
+  if (R.type === 9) {
+    enemy(0, true, false, { x: 480, y: 213 })
+    sound('roar')
+    return
+  }
+  for (let i = 0; i < (R.type === 1 ? 10 : 6) + Math.floor(R.s * 1.05); i++) enemy(int(0, R.s ? 4 : 5))
+  if (R.type === 1 && B.wave === R.waves) enemy(0, false, true)
+  sound('spawn')
+}
+function enemyAction(e) {
+  let p = B.p,
+    aim = e.st[7] && e.lure ? e.lure : p
+  let a = angle(e, aim),
+    d = e.damage,
+    phase = e.big && e.hp < e.max * 0.5
+  e.cd = (e.boss ? 2.45 : e.big ? 2.85 : 3.6 + rng()) * (phase ? 0.69 : 1)
+  e.turn++
+  const ring = (n, center = a, width = tau) => {
+    for (let j = 0; j < n; j++) shot(e, center + ((j - (n - 1) / 2) * width) / n, d, 27, -1, [], e)
+  }
+  const warn = (v, r = 52) => B.warn.push({ x: v.x, y: v.y, r, t: 1.18, e })
+  const rush = () => {
+    e.dash = 0.55
+    e.a = a
+  }
+  const summon = () => {
+    if (B.en.length < 7) enemy(int(0, 4))
+  }
+  if (e.boss) {
+    let cycle = e.turn % 3
+    if (!cycle) rush()
+    switch (R.boss) {
+      case 0:
+        warn(aim, 72)
+        if (cycle === 2) summon()
+        else ring(3, a, 1)
+        break
+      case 1:
+        ring(phase ? 14 : 9, a + e.turn)
+        if (!cycle) warn(aim)
+        break
+      case 2:
+        rush()
+        ring(5, a, 1.55)
+        break
+      case 3:
+        summon()
+        warn(aim, 85)
+        ring(2, a, 0.6)
+        break
+      case 4:
+        for (let i = -1; i <= 1; i++) warn({ x: p.x + i * 110, y: p.y })
+        ring(4, a, 1.3)
+        break
+      case 5:
+        for (let j = 0; j < 6; j++) warn(vec(p, (j * tau) / 6, 94), 38)
+        ring(7)
+        break
+      case 6:
+        if (cycle === 2) summon()
+        ring(phase ? 7 : 4, a, 1)
+        break
+      case 7:
+        ring(10, B.time)
+        ring(3, a, 0.5)
+        if (phase) rush()
+        break
+      case 8:
+        rush()
+        warn(p, 68)
+        ring(phase ? 10 : 6, a, 2.5)
+        break
+      case 9:
+        ring(phase ? 15 : 10, B.time)
+        warn(aim, 65)
+        if (cycle === 1) summon()
+        if (phase) ring(4, a, 0.8)
+        break
+    }
+  } else if (e.big) {
+    ring(5 + R.s)
+    if (e.turn % 2) rush()
+    else warn(p)
+  } else if (e.kind === 1) ring(R.s > 2 ? 3 : 1, a, 0.52)
+  else if (e.kind === 2 || e.kind === 5) warn(aim, 41)
+  else if (e.kind === 3 || e.kind === 4) rush()
+  else if (R.s > 0) ring(1)
+}
+// The field boundary is shared by locomotion, knockback and spawning.
+function constrain(p) {
+  if (![0, 1].includes(R.type)) return
+  if (R.shape === 1) {
+    let rx = (p.x - 480) / 453,
+      ry = (p.y - 292) / 224,
+      n = Math.hypot(rx, ry)
+    if (n > 1) {
+      p.x = 480 + (453 * rx) / n
+      p.y = 292 + (224 * ry) / n
+    }
+  }
+  if (R.shape === 2 && Math.abs(p.x - 480) > 276 && Math.abs(p.y - 293) > 97) {
+    if (Math.abs(p.x - 480) - 276 < Math.abs(p.y - 293) - 97) p.x = 480 + 276 * Math.sign(p.x - 480)
+    else p.y = 293 + 97 * Math.sign(p.y - 293)
+  }
+}
+function obstacles(p, r) {
+  for (let o of B.obs) {
+    let d = dist(o, p)
+    if (d < r + o.r) place(p, angle(o, p), o.r + r - d)
+  }
+}
+function foes(h) {
+  let p = B.p
+  for (let [j, e] of B.en.entries()) {
+    e.flash = Math.max(0, e.flash - h)
+    if (e.wind > 0) {
+      e.wind -= h
+      continue
+    }
+    tickStatus(e, h)
+    if (e.st[1] || e.hp <= 0) continue
+    let target = e.st[7] && e.lure ? e.lure : p,
+      a = angle(e, target),
+      d = dist(e, target)
+    let v = e.speed * (e.st[0] ? 1 - e.cold : 1) * (family(0) === 1 && d < 115 ? 0.75 : 1)
+    if (e.dash > 0) {
+      e.dash -= h
+      a = e.a
+      v = 320
+    } else {
+      if (e.st[5]) a += Math.PI
+      else if (e.kind === 1 && !e.big && d < 187) a += d < 140 ? Math.PI : 1.56
+      else if (e.kind === 3 || e.art === 38) a += 0.65 * Math.sin(B.time * 4 + e.seq)
+      else if (e.big && d < 136) a += Math.sin(e.seq) * 0.8
+      if ((e.cd -= h) <= 0 && !e.st[5]) enemyAction(e)
+    }
+    if (!e.st[4]) place(e, a, v * h)
+    for (let i = 0; i < j; i++) {
+      let other = B.en[i],
+        d = dist(e, other)
+      if (d < e.r + other.r) place(e, angle(other, e), Math.min(3, (e.r + other.r - d) * 0.5))
+    }
+    if (!e.boss && e.kind !== 3) {
+      obstacles(e, e.r * 0.6)
+      if (d > 75 && B.obs.some((o) => dist(e, o) < o.r + e.r * 0.6 + 2)) place(e, a + 1.45, v * h)
+    }
+    constrain(e)
+    if (dist(e, p) < e.r + 14) {
+      if (e.touch < B.time) {
+        e.touch = B.time + 0.55
+        if ((family(3) === 4 && p.run >= 2) || bolt(3, 91) || bolt(3, 69) || count(51)) {
+          wound(e, (family(3) === 4 ? 14 : 0) + bolt(3, 91) * 12 + bolt(3, 69) * 9)
+          status(e, 6, 12)
+        }
+      }
+      if (e.hp > 0 && dist(e, p) < e.r + 14) take(e.damage, e)
+    }
+  }
+  for (let w of B.warn)
+    if ((w.t -= h) <= 0) {
+      fx(w, 26, w.r * 2)
+      if (dist(p, w) < w.r) take(w.e.damage, w.e, false, true)
+    }
+  B.warn = B.warn.filter((w) => w.t > 0)
+}
+function move(h, x, y) {
+  let p = B.p,
+    n = Math.hypot(x, y),
+    l = family(3)
+  p.walk = n > 0.1 ? 1 : 0
+  p.run = p.walk ? p.run + h : 0
+  p.inv = Math.max(0, p.inv - h)
+  p.slow -= h
+  if (p.walk) {
+    if (Math.abs(x) > 0.1) p.look = Math.sign(x)
+    let boost =
+      (p.run > 2 ? 0.13 * (count(48) + bolt(3, 93)) + (l === 4 ? 0.42 : 0) : 0) +
+      (l === 6 && B.time % 5 < 1 ? 0.36 : 0) +
+      (bolt(3, 74) && B.time % 4 < 1 ? 0.5 : 0)
+    place(
+      p,
+      Math.atan2(y, x),
+      h *
+        stats().speed *
+        1.62 *
+        (1 + boost) *
+        Math.min(1, n) *
+        (p.slow > 0 ? 1 - 0.42 * (bolt(3, 94) ? 0.2 : 1) : 1),
+    )
+    if (l !== 9) obstacles(p, 12)
+    constrain(p)
+  }
+  for (let q of B.loot)
+    if (dist(p, q) < 29) {
+      if (q.coin) {
+        B.money -= q.coin
+        R.coins += q.coin
+        sound('coin')
+      } else {
+        heal(stats().max * 0.05)
+        sound('heal')
+        fx(p, 24)
+      }
+      q.taken = true
+    }
+  B.loot = B.loot.filter((x) => !x.taken)
+}
+function stepBoard(h, x, y) {
+  if (B.dead) {
+    if ((B.dead -= h) <= 0) {
+      R = null
+      story('death')
+    }
+    return
+  }
+  if (B.assemble > 0) {
+    B.assemble -= h
+    return
+  }
+  B.time += h
+  for (let f of B.fx) f.life -= h
+  B.fx = B.fx.filter((f) => f.life > 0)
+  move(h, x, y)
+  if (R.clear) return travel()
+  if (B.gap > 0) {
+    if ((B.gap -= h) <= 0) wave()
+    return
+  }
+  attack(1, h)
+  attack(2, h)
+  for (let j of [...B.queue]) if ((j.delay -= h) <= 0) j.run()
+  B.queue = B.queue.filter((j) => j.delay > 0)
+  passive(h)
+  foes(h)
+  shots(h)
+  if (B.dead) return
+  kills()
+  if (!B.en.length) {
+    if (B.wave < R.waves) B.gap = 1.1
+    else clearBattle()
+  }
+}
+
+function ink(text, x, y, size = 16, color = '#ffedc8', align = 'center') {
+  c.font = 'bold ' + size + 'px "Noto Serif CJK KR",serif'
+  c.textAlign = align
+  c.textBaseline = 'middle'
+  c.strokeStyle = '#100d0c'
+  c.lineWidth = 3.6
+  c.lineJoin = 'round'
+  c.strokeText(text, x, y)
+  c.fillStyle = color
+  c.fillText(text, x, y)
+}
+function soft(p, r = 21) {
+  c.fillStyle = '#140d0b64'
+  c.beginPath()
+  c.ellipse(p.x, p.y, r, r * 0.34, 0, 0, tau)
+  c.fill()
+}
+function circ(x, y, r, col, fill = false) {
+  c.beginPath()
+  c.arc(x, y, r, 0, tau)
+  if (fill) {
+    c.fillStyle = col
+    c.fill()
+  } else {
+    c.strokeStyle = col
+    c.lineWidth = 2
+    c.stroke()
+  }
+}
+function snow(n, rain = false) {
+  c.save()
+  c.fillStyle = '#fff5de'
+  for (let i = 0; i < n; i++) {
+    let y = (i * 157 + clock * (rain ? 430 : 18 + (i % 23))) % 553
+    c.globalAlpha = 0.22 + 0.12 * (i % 5)
+    c.fillRect(
+      (i * 233 + Math.sin(clock * 0.64 + i) * 13) % 960,
+      y,
+      1 + (i % 2),
+      rain ? 11 : 1 + (i % 2),
+    )
+  }
+  c.restore()
+}
+function scenery() {
+  let special = [2, 3, 4, 5].includes(R.type),
+    a = img(special ? 'special' : R.type === 9 ? 'lair' + R.s : 'field' + R.s)
+  if (a.naturalWidth) {
+    if (special) {
+      let j = R.type - 2,
+        w = a.width / 2,
+        h = a.height / 2
+      c.drawImage(a, (j % 2) * w + 2, (j >> 1) * h + 2, w - 4, h - 4, 0, 0, 960, 540)
+    } else {
+      let v = R.type === 9 ? 0 : R.variant
+      c.save()
+      if (v === 1) {
+        c.translate(960, 0)
+        c.scale(-1, 1)
+      }
+      c.drawImage(a, 0, 0, 960, 540)
+      c.restore()
+      c.fillStyle = R.type === 9 ? '#4d020327' : v === 2 ? '#0c24322e' : '#110d0a10'
+      c.fillRect(0, 0, 960, 540)
+    }
+  }
+  let g = c.createLinearGradient(0, 0, 0, 86)
+  g.addColorStop(0, '#0d0b09f5')
+  g.addColorStop(1, '#0e080500')
+  c.fillStyle = g
+  c.fillRect(0, 0, 960, 86)
+  if (R.type === 9) {
+    c.globalAlpha = 0.16
+    stamp(c, 'fx', 26, 480, 295, 371, 371, clock * 0.04)
+    c.globalAlpha = 1
+  }
+  if ([0, 1].includes(R.type) && [1, 2].includes(R.shape)) {
+    c.save()
+    c.fillStyle = '#100d0bc7'
+    c.beginPath()
+    c.rect(0, 0, 960, 540)
+    if (R.shape === 1) {
+      c.moveTo(957, 292)
+      c.ellipse(480, 292, 477, 246, 0, 0, tau)
+    } else {
+      let pts = [
+        [0, 173],
+        [182, 173],
+        [182, 0],
+        [778, 0],
+        [778, 173],
+        [960, 173],
+        [960, 413],
+        [778, 413],
+        [778, 540],
+        [182, 540],
+        [182, 413],
+        [0, 413],
+      ]
+      c.moveTo(...pts[0])
+      for (let p of pts) c.lineTo(...p)
+      c.closePath()
+    }
+    c.fill('evenodd')
+    c.restore()
+  }
+  for (let o of B.obs) {
+    soft({ x: o.x, y: o.y + 19 }, 35)
+    stamp(c, 'objects', o.id, o.x, o.y - 5, 76)
+  }
+  for (let g of gates()) {
+    let open = R.clear
+    stamp(c, 'ui', open ? 32 : 33, g.x, 87, 70, 76)
+    stamp(c, 'ui', 7 + g.type, g.x, 86, 34)
+    if (open) ink(R.step === 7 ? '기억' : rooms[g.type], g.x, 129, 15)
+  }
+}
+function monster(e) {
+  let w = e.boss
+    ? [153, 179, 162, 185, 148, 158, 151, 177, 172, 185][R.boss]
+    : e.big
+      ? 114
+      : [67, 64, 65, 49, 77, 92][e.kind]
+  if (e.boss && e.wind > 0.5) ink(bosses[R.boss], 480, 350, 28)
+  if (e.wind > 0) {
+    stamp(c, 'fx', 26, e.x, e.y, w, w, clock * 1.6)
+    if (e.wind > 0.48) return
+    c.globalAlpha = 1 - e.wind * 2
+  }
+  let y = e.y + e.r
+  soft({ x: e.x, y }, w * 0.35)
+  c.save()
+  let phase = clock * (e.boss ? 4 : 7) + e.seq,
+    leap = Math.sin(phase),
+    prep = e.cd < 0.55
+  c.translate(e.x, y - (e.kind === 3 ? 10 + 7 * leap : Math.abs(leap) * 3))
+  c.scale(e.x > B.p.x ? 1 : -1, 1)
+  c.rotate((e.flash ? 0.14 : 0) + (e.dash > 0 ? -0.29 : prep ? 0.13 : leap * 0.055))
+  if (e.flash > 0) c.globalAlpha = 0.83
+  let a = tile('foes', e.art)
+  if (a) {
+    let [im, x, v, sw, sh] = a,
+      k = w / Math.max(sw, sh),
+      W = sw * k,
+      H = sh * k
+    let split = e.boss ? [0.41, 0.28, 0.35, 0.58, 0.32, 0.33, 0.31, 0.38, 0.5, 0.31][R.boss] : 0.42
+    c.drawImage(
+      im,
+      x,
+      v + sh * split,
+      sw,
+      sh * (1 - split),
+      -W / 2,
+      -H * (1 - split),
+      W,
+      H * (1 - split),
+    )
+    c.translate(0, -H * (1 - split))
+    c.rotate((prep ? -0.13 : leap * 0.055) * (e.art % 2 ? 1 : -1))
+    c.drawImage(im, x, v, sw, sh * (split + 0.035), -W / 2, -H * split, W, H * (split + 0.035))
+  }
+  c.restore()
+  c.globalAlpha = 1
+  if (prep) ink('!', e.x, y - w * 0.88, 22, '#ff7057')
+  if (!e.boss && e.hp < e.max) bar(e.x - 19, y + 4, 38, 4, e.hp / e.max)
+  let j = 0
+  for (let i = 0; i < 8; i++) if (e.st[i]) stamp(c, 'ui', 17 + i, e.x - 11 + j++ * 13, y - w * 0.84, 19)
+}
+function bar(x, y, w, h, t) {
+  c.fillStyle = '#140c0a'
+  c.fillRect(x - 2, y - 2, w + 4, h + 4)
+  c.fillStyle = '#b83224'
+  c.fillRect(x, y, w * clamp(t, 0, 1), h)
+  c.strokeStyle = '#bb985a'
+  c.lineWidth = 1
+  c.strokeRect(x, y, w, h)
+}
+function hud() {
+  bar(61, 22, 154, 17, R.hp / stats().max)
+  stamp(c, 'ui', 0, 49, 31, 44)
+  ink(Math.ceil(R.hp) + ' / ' + stats().max, 139, 31, 15)
+  stamp(c, 'ui', 1, 49, 65, 26)
+  ink(R.coins + '', 68, 66, 16, '#f2d28b', 'left')
+  ink(R.s + 1 + '장   ' + chapters[R.s] + '   ·   ' + (R.step + 1) + ' / 8', 480, 24, 20)
+  let boss = B.en.find((e) => e.boss)
+  if (boss) {
+    bar(296, 509, 368, 13, boss.hp / boss.max)
+    ink(bosses[R.boss], 480, 490, 18)
+  } else if (!R.clear && [0, 1].includes(R.type))
+    ink(rooms[R.type] + '   ' + B.wave + ' / ' + R.waves, 480, 49, 14)
+  let X = (i) => 696 + i * 27,
+    Y = (i, j) => 37 + (j - (R.map[i].length - 1) / 2) * 22
+  c.lineWidth = 1
+  c.strokeStyle = '#d5c59b8a'
+  c.beginPath()
+  for (let i = 0; i < 7; i++)
+    R.map[i].forEach((_, j) =>
+      R.map[i + 1].forEach((_, k) => {
+        c.moveTo(X(i), Y(i, j))
+        c.lineTo(X(i + 1), Y(i + 1, k))
+      }),
+    )
+  c.stroke()
+  R.map.forEach((row, i) =>
+    row.forEach((type, j) => {
+      let x = X(i),
+        y = Y(i, j),
+        known = i === 7 || i === R.step + 1 || R.path[i] === j
+      circ(x, y, known ? 10 : 4, known ? '#231711' : '#a7997d', true)
+      if (known) {
+        stamp(c, 'ui', 7 + type, x, y, 18)
+        circ(x, y, 10, i === R.step ? '#fff4a9' : i < R.step ? '#a78b4b' : '#ce704f')
+      }
+    }),
+  )
+  if (pointer) {
+    let { x, y, u, v } = pointer
+    circ(x, y, 50, '#100d0b65', true)
+    circ(x, y, 48, '#eedab39a')
+    circ(x + u * 32, y + v * 32, 20, '#f7dcb5b0', true)
+  }
+  if (R.clear && !B.near)
+    ink(
+      R.type === 3
+        ? '상품 가까이에서 구매하세요   ·   위쪽 문으로 이동'
+        : R.drops.some((d) => d.choice)
+          ? '보상 옆에서 획득을 누르세요'
+          : '위쪽 문으로 걸어가세요',
+      480,
+      507,
+      16,
+    )
+  if (!R.s && !R.step && !R.clear && B.time < 6)
+    ink('왼쪽 화면을 끌거나 방향키로 이동하세요   ·   공격은 자동입니다', 480, 509, 16)
+}
+function drawBattle() {
+  scenery()
+  let p = B.p
+  for (let w of B.warn) {
+    circ(w.x, w.y, w.r, '#a8000044', true)
+    stamp(c, 'fx', 26, w.x, w.y, 2 * w.r, 2 * w.r, w.t)
+    circ(w.x, w.y, w.r * (1 - w.t / 1.2), '#e58263')
+  }
+  c.globalAlpha = 0.56
+  for (let t of B.traps) stamp(c, 'fx', t.id, t.x, t.y, t.id === 21 ? 56 : t.r * 1.8)
+  c.globalAlpha = 1
+  if (R.type === 5) stamp(c, 'objects', 16, 480, 174, 82)
+  for (let d of B.loot) stamp(c, 'ui', d.coin ? 1 : 0, d.x, d.y, d.coin ? 21 : 28)
+  for (let d of R.drops) {
+    let tint = d.kind === 'part' ? '#ebcd8f' : dyes[items[d.id].g]
+    soft({ x: d.x, y: d.y + 23 }, 34)
+    c.save()
+    c.shadowColor = tint
+    c.shadowBlur = B.near === d ? 24 : 11
+    stamp(c, d.kind, d.id, d.x, d.y - 5 + Math.sin(clock * 3) * 3, 58)
+    c.restore()
+    if (d.kind === 'item') {
+      for (let a = 0; a <= items[d.id].g; a++)
+        stamp(c, 'ui', 35, d.x + (a - items[d.id].g / 2) * 11, d.y + 25, 12)
+    }
+    if (d.cost) {
+      ink(d.cost + '', d.x + 5, d.y + 44, 16, tint)
+      stamp(c, 'ui', 1, d.x - 22, d.y + 44, 20)
+    }
+  }
+  for (let e of B.en) monster(e)
+  soft({ x: p.x, y: p.y + 19 }, 24)
+  let face = B.dead
+    ? B.dead < 0.38
+      ? 6
+      : 5
+    : B.assemble > 1
+      ? 8
+      : B.assemble > 0
+        ? 7
+        : p.inv > 0.44
+          ? 3
+          : R.hp < stats().max * 0.2
+            ? 4
+            : Math.max(...B.attack) > 0.3
+              ? 2
+              : p.walk
+                ? 1
+                : 0
+  if (p.inv > 0 && Math.sin(clock * 46) < 0) c.globalAlpha = 0.38
+  puppet(
+    c,
+    R.body,
+    p.x,
+    p.y + 20,
+    R.body[3] < 0 || R.body[0] < 0 ? 1.23 : 1.1,
+    clock,
+    p.walk,
+    B.attack,
+    face,
+    B.dead ? 1 - B.dead / 1.25 : B.assemble > 0 ? B.assemble / 1.65 : 0,
+    p.look,
+  )
+  c.globalAlpha = 1
+  if (B.shield > 0) circ(p.x, p.y, 35, '#fce294a1')
+  if (family(0) === 6)
+    for (let j = 0; j < 3; j++) {
+      let q = vec(p, B.time * 2.2 + (tau * j) / 3, 58)
+      stamp(c, 'fx', 6, q.x, q.y, 28, 28, clock * 4)
+    }
+  for (let q of B.pets)
+    stamp(c, q.f === 1 || q.f === 2 ? 'foes' : 'fx', q.f === 1 ? 13 : q.f === 2 ? 20 : q.f, q.x, q.y, 32)
+  for (let q of B.queue)
+    if (q.bomb) {
+      let t = 1 - q.delay
+      stamp(
+        c,
+        'fx',
+        5,
+        q.origin.x * (1 - t) + q.bomb.x * t,
+        q.origin.y * (1 - t) + q.bomb.y * t - 65 * Math.sin(t * 3.14),
+        32,
+        32,
+        t * 7,
+      )
+    }
+  for (let q of B.shots) {
+    if (q.enemy) circ(q.x, q.y, 9, '#ff3825a5', true)
+    stamp(c, 'fx', q.f, q.x, q.y, q.r * 3.6, q.r * 3.6, q.f === 6 ? clock * 9 : q.a + 1.57)
+  }
+  for (let f of B.fx) {
+    let t = 1 - f.life / f.ttl
+    c.globalAlpha = 1 - t
+    stamp(c, 'fx', f.id, f.x, f.y, f.size * (0.55 + t), f.size * (0.55 + t), f.a + t * 0.4)
+    if (f.text) ink(f.text, f.x, f.y - 37 - t * 25, 18)
+  }
+  c.globalAlpha = 1
+  if (!R.s) snow(46, true)
+  else if ([2, 4].includes(R.s)) snow(60)
+  hud()
+}
+function drawStory() {
+  let f = film,
+    [name, i] = f.scenes[f.index],
+    im = img(name)
+  if (!im.naturalWidth) return
+  let w = im.width / 3,
+    h = im.height / 2,
+    t = clock - f.at,
+    size = 515 + Math.min(t * 5, 20)
+  c.globalAlpha = clamp(t * 3.5, 0, 1)
+  c.drawImage(
+    im,
+    w * (i % 3) + 4,
+    h * (i >> 1) + 4,
+    w - 8,
+    h - 8,
+    480 - size / 2,
+    270 - size / 2,
+    size,
+    size,
+  )
+  let gradient = c.createRadialGradient(480, 270, 180, 480, 270, 269)
+  gradient.addColorStop(0, '#0000')
+  gradient.addColorStop(1, '#000')
+  c.fillStyle = gradient
+  c.fillRect(0, 0, 960, 540)
+  if (name === 'graveyard' || (name === 'prologue' && i === 5)) {
+    snow(55, true)
+    if (t < 0.12 && i === 5) {
+      c.fillStyle = '#fffff570'
+      c.fillRect(0, 0, 960, 540)
+    }
+  }
+  c.globalAlpha = 1
+}
+function render() {
+  c.setTransform(cv.width / 960, 0, 0, cv.height / 540, 0, 0)
+  c.fillStyle = '#000'
+  c.fillRect(0, 0, 960, 540)
+  if (mode === 'story') drawStory()
+  else if (R && B && ['play', 'tailor', 'rest', 'pause', 'puzzle', 'event', 'memory'].includes(mode))
+    drawBattle()
+  else {
+    let a = img('cover')
+    if (a.naturalWidth) c.drawImage(a, 0, 0, 960, 540)
+    snow(86)
+  }
+  let doll = document.getElementById('doll')
+  if (doll) {
+    let dc = doll.getContext('2d')
+    dc.clearRect(0, 0, 260, 250)
+    puppet(dc, R.body, 130, 222, 2.55, clock)
+  }
+  let t = clock < until && mode !== 'story' ? notice : ''
+  if (toast.textContent !== t) toast.textContent = t
+}
+
+const ui = document.querySelector('#ui'),
+  cv = document.querySelector('#view'),
+  c = cv.getContext('2d'),
+  toast = document.querySelector('#toast')
+const localURLs = {}
+function url(n) {
+  if (!media[n]?.startsWith('data:')) return media[n]
+  if (!localURLs[n]) {
+    const [prefix, raw] = media[n].split(','),
+      bin = atob(raw),
+      bytes = new Uint8Array(bin.length)
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+    localURLs[n] = URL.createObjectURL(new Blob([bytes], { type: prefix.slice(5, -7) }))
+  }
+  return localURLs[n]
+}
+const images = {}
+function img(n) {
+  if (!images[n]) {
+    let a = new Image()
+    a.src = url(n)
+    images[n] = a
+  }
+  return images[n]
+}
+function loadArt() {
+  for (let k in atlas) img(k)
+}
+function illustration(n, i, cols, rows) {
+  return (
+    '<div class="ill" style="background-image:url(' +
+    url(n) +
+    ');background-size:' +
+    cols * 100 +
+    '% ' +
+    rows * 100 +
+    '%;background-position:' +
+    ((i % cols) / (cols - 1)) * 100 +
+    '% ' +
+    (((i / cols) | 0) / (rows - 1)) * 100 +
+    '%"></div>'
+  )
+}
+function icon(n, i) {
+  if (n === 'part' || n === 'item') {
+    let m = n === 'item' ? 25 : 12
+    n += 's' + ((i / m) | 0)
+    i %= m
+  }
+  if (n === 'foes' && i >= 36) {
+    n = 'boss'
+    i -= 36
+  }
+  let { rows, cols } = atlas[n]
+  return (
+    '<span class="ico" style="background-image:url(' +
+    url(n) +
+    ');background-size:' +
+    cols * 100 +
+    '% ' +
+    rows * 100 +
+    '%;background-position:' +
+    ((i % cols) / (cols - 1)) * 100 +
+    '% ' +
+    (((i / cols) | 0) / (rows - 1)) * 100 +
+    '%"></span>'
+  )
+}
+const btn = (id, label, cls = '') =>
+  '<button data-do="' +
+  id +
+  '" class="' +
+  cls +
+  '" ' +
+  (id ? '' : 'disabled') +
+  '>' +
+  label +
+  '</button>'
+const panel = (title, html) => '<section class="panel"><h1>' + title + '</h1>' + html + '</section>'
+function resetInput() {
+  control = {}
+  pointer = null
+}
+function screen(s, html) {
+  mode = s
+  resetInput()
+  ui.innerHTML = html
+}
+function home() {
+  load()
+  music('theme')
+  img('cover')
+  img('ui')
+  img('prologue')
+  let fresh = btn('new', '새 게임'),
+    resume = btn(R ? 'continue' : '', '이어하기')
+  screen(
+    'home',
+    '<div id="home"><img id="logo" alt="Christmas in Pieces" src="' +
+      url('logo') +
+      '">' +
+      (R ? resume + fresh : fresh + resume) +
+      '<div class="links">' +
+      btn('book', icon('ui', 27) + '도감') +
+      btn('records', icon('ui', 31) + '기록') +
+      btn('settings', icon('ui', 25) + '설정') +
+      '</div></div><button id="sound" data-do="mute" aria-label="소리 켜기 또는 끄기" style="opacity:' +
+      (M.music || M.sfx ? 1 : 0.5) +
+      '">' +
+      icon('ui', 30) +
+      '</button>',
+  )
+}
+function play() {
+  if (!B) return
+  screen(
+    'play',
+    '<button id="pause" aria-label="일시정지" data-do="pause">' +
+      icon('ui', 26) +
+      '</button><div id="prompt"></div>',
+  )
+  loadArt()
+  img((R.type === 9 ? 'lair' : 'field') + R.s)
+  if ([2, 3, 4, 5].includes(R.type)) img('special')
+  if (B.near) promptDrop()
+}
+function promptDrop() {
+  let d = B.near
+  if (!document.querySelector('#prompt')) return
+  let item = d && (d.kind === 'part' ? parts : items)[d.id]
+  document.querySelector('#prompt').innerHTML = !d
+    ? ''
+    : btn(
+        'buy',
+        icon(d.kind, d.id) +
+          item.name +
+          ' · ' +
+          (d.cost ? d.cost + ' 단추로 구매' : '획득') +
+          '<small>' +
+          (d.kind === 'item' ? grades[item.g] + ' ' + item.type + ' · ' : '') +
+          item.desc +
+          '</small>',
+      )
+}
+function pause() {
+  if (!R || B.dead || !['play', 'pause', 'settings', 'book'].includes(mode)) return
+  let s = stats()
+  screen(
+    'pause',
+    panel(
+      '잠시 멈춤',
+      '<div class="cols"><canvas id="doll" width="260" height="250"></canvas><div>' +
+        R.body
+          .map(
+            (i, k) =>
+              (i >= 0 ? icon('part', i) + parts[i].name : slots[k] + ' 없음') +
+              R.links[k].map((x) => icon('item', x)).join(''),
+          )
+          .join('<br>') +
+        '<br>체력 ' +
+        Math.ceil(R.hp) +
+        ' / ' +
+        s.max +
+        ' · 속도 ' +
+        Math.round(s.speed) +
+        '<br>공격력 ×' +
+        power().toFixed(2) +
+        ' · 공속 ×' +
+        s.haste.toFixed(2) +
+        '</div></div><small>' +
+        R.items
+          .concat(R.stash)
+          .map((id) => items[id].name)
+          .join(' · ') +
+        '</small><p>전투 중 나가면 이 방 입구부터 다시 시작합니다.</p>' +
+        btn('play', '계속하기', 'sel') +
+        btn('settings', '설정') +
+        btn('home', '첫 화면'),
+    ),
+  )
+}
+let backTo = 'home',
+  bookTab = 0,
+  bookID = -1
+function book(tab = 0, active = -1) {
+  bookTab = tab
+  bookID = active
+  let list = [
+    parts,
+    items,
+    foeNames.slice(0, 36).concat(foeNames[46]),
+    bosses,
+    statusNames,
+    reactions,
+    memories,
+  ][tab]
+  let grid = list
+    .map((o, i) => {
+      let id = tab === 2 && i === 36 ? 46 : tab === 3 ? 36 + i : i
+      let known =
+        M[['parts', 'items', 'foes', 'foes', 'status', 'reactions', 'stories'][tab]].includes(id)
+      let n = ['part', 'item', 'foes', 'foes', 'ui', 'fx', 'ui'][tab],
+        j = tab === 4 ? 17 + i : tab === 5 ? 28 + i : tab === 6 ? 27 : id
+      let name = tab === 6 ? chapters[i] : tab === 5 ? o[0] : o.name || o
+      let desc =
+        tab === 4
+          ? statusText[i]
+          : tab === 5
+            ? o.slice(1).join(' · ')
+            : tab === 6
+              ? o
+              : tab === 1
+                ? grades[o.g] + ' · ' + o.type + ' · ' + o.desc + ' · ' + o.stage + '장 해금'
+                : o.desc ||
+                  '제 ' +
+                    (tab === 3
+                      ? Math.min(6, 1 + ((i / 2) | 0) + Number(i === 9))
+                      : Math.min(6, 1 + ((i / 6) | 0))) +
+                    ' 장'
+      return btn(
+        'entry-' + i,
+        known
+          ? icon(n, j) + name + (active === i ? '<small>' + desc + '</small>' : '')
+          : icon('ui', 28) + '미확인',
+        active === i && known ? 'active' : '',
+      )
+    })
+    .join('')
+  screen(
+    'book',
+    panel(
+      '겨울 도감',
+      '<div class="tabs">' +
+        ['신체', '아이템', '괴물', '보스', '상태', '반응', '기억']
+          .map((x, i) => btn('tab-' + i, x, i === tab ? 'sel' : ''))
+          .join('') +
+        '</div><div class="scroll">' +
+        grid +
+        '</div>' +
+        btn('home', '돌아가기'),
+    ),
+  )
+}
+function settings() {
+  screen(
+    'settings',
+    panel(
+      '설정',
+      ['music', 'sfx']
+        .map(
+          (k, i) =>
+            '<label>' +
+            (i ? '효과음' : '배경 음악') +
+            '<input type="range" min="0" max="1" step=".05" data-vol="' +
+            k +
+            '" value="' +
+            M[k] +
+            '"></label>',
+        )
+        .join('') +
+        '<p>이동 · 왼쪽 화면을 끌거나 WASD, 방향키<br>공격은 자동입니다. 보상 근처에서 획득을 누르세요.</p>' +
+        btn('back', '돌아가기') +
+        (backTo === 'home'
+          ? btn('reset', '저장 초기화') +
+            btn('replay', '오프닝 보기') +
+            (M.wins ? btn('end', '엔딩 보기') : '')
+          : ''),
+    ),
+  )
+}
+let film = null
+function story(kind, watch = false) {
+  notice = ''
+  until = 0
+  toast.textContent = ''
+  let scenes =
+    kind === 'opening'
+      ? times(10, (i) => [i < 6 ? 'prologue' : 'graveyard', i % 6])
+      : kind === 'death'
+        ? [4, 5, 1, 0, 2].map((i) => ['graveyard', i])
+        : times(6, (i) => ['finale', i])
+  film = { kind, scenes, index: 0, at: clock, watch }
+  scenes.forEach(([n]) => img(n))
+  music(kind === 'ending' ? 'ending' : kind === 'death' ? 'grave' : 'opening')
+  screen('story', '')
+}
+function turn() {
+  if (mode !== 'story') return
+  let f = film
+  f.at = clock
+  if (++f.index >= f.scenes.length) {
+    if (f.kind === 'opening') {
+      M.intro = true
+      save(false)
+    }
+    if (f.watch) return home()
+    if (f.kind === 'ending')
+      return screen(
+        'credits',
+        panel(
+          '모두가 웃는 크리스마스',
+          '<blockquote>내년에도, 그다음 해에도.<br>미소는 의무입니다.</blockquote>' +
+            btn('home', '책 덮기'),
+        ),
+      )
+    return startRun()
+  }
+  sound(
+    f.kind === 'opening'
+      ? { 3: 'door', 4: 'hit', 5: 'thunder', 6: 'rain', 8: 'rise' }[f.index] || 'page'
+      : 'page',
+  )
+}
+function act(id) {
+  let [a, b] = id.split('-'),
+    i = Number(b)
+  if (a === 'new' && R)
+    return screen(
+      'confirm',
+      panel(
+        '새 여정',
+        '<p>현재 여정의 신체와 아이템을 잃습니다. 도감과 기록은 남습니다.</p>' +
+          btn('begin', '새로 시작') +
+          btn('home', '취소'),
+      ),
+    )
+  if (a === 'new' || a === 'begin') {
+    if (M.intro) return startRun()
+    return story('opening')
+  }
+  if (a === 'continue') return R.memory ? chapterEnd() : resumeRoom()
+  if (a === 'home') return home()
+  if (a === 'play') return play()
+  if (a === 'pause') return pause()
+  if (a === 'book') return book()
+  if (a === 'tab') return book(i)
+  if (a === 'entry') {
+    let pos = document.querySelector('.scroll').scrollTop
+    book(bookTab, i)
+    document.querySelector('.scroll').scrollTop = pos
+    return
+  }
+  if (a === 'settings') {
+    backTo = mode
+    return settings()
+  }
+  if (a === 'replay' || a === 'end') return story(a === 'end' ? 'ending' : 'opening', true)
+  if (a === 'mute') {
+    let on = M.music || M.sfx
+    M.music = on ? 0 : 0.55
+    M.sfx = on ? 0 : 0.65
+    volume()
+    save(false)
+    return home()
+  }
+  if (a === 'back') return backTo === 'pause' ? pause() : home()
+  if (a === 'records')
+    return screen(
+      'records',
+      panel(
+        '플레이 기록',
+        '<blockquote>시도 ' +
+          M.runs +
+          '회　사망 ' +
+          M.deaths +
+          '회　엔딩 ' +
+          M.wins +
+          '회<br>처치 ' +
+          M.kills +
+          '　최고 기록 ' +
+          M.level +
+          '장<br>신체 ' +
+          M.parts.length +
+          ' / 48　아이템 ' +
+          M.items.length +
+          ' / 100</blockquote>' +
+          btn('home', '돌아가기'),
+      ),
+    )
+  if (a === 'reset')
+    return screen(
+      'reset',
+      panel('저장 기록을 모두 지울까요?', btn('erase', '삭제') + btn('home', '취소')),
+    )
+  if (a === 'erase') {
+    M = fresh()
+    R = null
+    save()
+    return home()
+  }
+  if (a === 'nextStage') return nextStage()
+  if (a === 'buy') return buy()
+  if (a === 'rest') {
+    heal(stats().max * 0.4)
+    sound('heal')
+    return finishRoom()
+  }
+  if (a === 'leave') return finishRoom()
+  if (a === 'safe' || a === 'risk') return eventChoice(a === 'risk')
+  if (a === 'rune') return rune(i)
+  if (mode === 'tailor') modify(a, i)
+}
+
+function resize() {
+  let scale = Math.min(2, devicePixelRatio, 1800 / innerWidth)
+  cv.width = Math.round(innerWidth * scale)
+  cv.height = Math.round(innerHeight * scale)
+  resetInput()
+  if (innerHeight > innerWidth && mode === 'play') pause()
+}
+function background() {
+  resetInput()
+  if (mode === 'play') pause()
+  if (mode === 'tailor' || mode === 'event' || mode === 'puzzle' || mode === 'rest') save()
+  else save(false)
+  if (ctx) ctx.suspend().catch(() => {})
+}
+window.addEventListener('resize', resize)
+window.addEventListener('orientationchange', () => {
+  resetInput()
+  if (mode === 'play') pause()
+})
+window.addEventListener('blur', background)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) background()
+})
+window.addEventListener('pagehide', background)
+document.addEventListener('contextmenu', (e) => e.preventDefault())
+function coords(e) {
+  let rect = cv.getBoundingClientRect()
+  return {
+    x: ((e.clientX - rect.left) * 960) / rect.width,
+    y: ((e.clientY - rect.top) * 540) / rect.height,
+  }
+}
+document.addEventListener('pointerdown', (e) => {
+  enable()
+  if (e.target.closest('button,input,.panel')) return
+  if (mode === 'story') {
+    if (film.kind === 'death' && M.deaths > 1) film.index = film.scenes.length
+    return turn()
+  }
+  let p = coords(e)
+  if (mode === 'play' && p.x <= 520 && !pointer) {
+    pointer = { ...p, id: e.pointerId, u: 0, v: 0 }
+    if (e.isTrusted) cv.setPointerCapture(e.pointerId)
+  }
+})
+document.addEventListener('pointermove', (e) => {
+  if (pointer?.id !== e.pointerId) return
+  let q = coords(e),
+    n = Math.max(38, dist(pointer, q))
+  pointer.u = (q.x - pointer.x) / n
+  pointer.v = (q.y - pointer.y) / n
+})
+for (let event of ['pointercancel', 'pointerup', 'lostpointercapture'])
+  document.addEventListener(event, (e) => {
+    if (pointer?.id === e.pointerId) pointer = null
+  })
+ui.addEventListener('click', (e) => {
+  let button = e.target.closest('button')
+  if (!button || button.disabled) return
+  enable()
+  sound('tap')
+  act(button.dataset.do)
+})
+ui.addEventListener('input', (e) => {
+  if (e.target.dataset.vol) {
+    M[e.target.dataset.vol] = +e.target.value
+    volume()
+    save(false)
+  }
+})
+window.addEventListener('keydown', (e) => {
+  enable()
+  if (e.repeat) return
+  let key = e.code
+  if (mode === 'story' && ['Space', 'Enter', 'ArrowRight', 'Escape'].includes(key)) {
+    e.preventDefault()
+    if (key === 'Escape' && (M.intro || film.kind === 'death')) film.index = film.scenes.length
+    return turn()
+  }
+  if (key === 'Escape') {
+    if (mode === 'pause') play()
+    else if (mode === 'play') pause()
+    else if (mode === 'settings') act('back')
+    else if (['book', 'records'].includes(mode)) home()
+    return
+  }
+  if (mode === 'play' && ['Space', 'Enter', 'KeyE'].includes(key)) {
+    e.preventDefault()
+    return buy()
+  }
+  control[key] = 1
+})
+window.addEventListener('keyup', (e) => delete control[e.code])
+let prev = 0
+function frame(now) {
+  dt = Math.min(0.075, Math.max(0, (now - prev) / 1000))
+  clock += dt
+  prev = now
+  if (mode === 'play') {
+    let held = (a, b) => control[a] || control[b] || 0
+    let x = pointer?.u ?? held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft'),
+      y = pointer?.v ?? held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp')
+    let slices = Math.ceil(dt * 60)
+    for (let j = 0; j < slices && mode === 'play'; j++) stepBoard(dt / slices, x, y)
+  }
+  render()
+  requestAnimationFrame(frame)
+}
+resize()
+home()
+requestAnimationFrame(frame)
+</script></body></html>

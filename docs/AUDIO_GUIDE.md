@@ -72,4 +72,13 @@ BGM과 효과음의 볼륨을 각각 조절할 수 있도록 한다.
 
 ---
 
-# 34. 전체 그래픽 에셋 제작 목록
+
+## 실제 제작
+Sound로 신규 연주곡 13개를 생성했다. ElevenLabs Music 및 Sound Effects는 직접 생성용 키가 없어 사용하지 않았다. WAV의 처음과 끝 0.65초를 교차시켜 23.35초 안팎의 MP3로 내보냈다. Web Audio에서 decodeAudioData로 읽고 AudioBufferSourceNode의 loop 속성으로 재생한다. 음량은 각각 별도 GainNode에 설정된다. 첫 사용자 입력이 오디오 장치를 연다. 초기 메뉴에서 소리 버튼 또는 빈 공간을 누르면 음악이 활성화된다.
+
+theme, opening, grave, wood, village, factory, snow, witch, bossmusic, rudolf, venacha, rest, ending이 각각 주 메뉴, 오프닝, 1~6장, 일반 보스, 5~6장 보스, 봉합·휴식, 엔딩이다. 효과음은 1.5초 간격으로 녹음한 세 개의 뱅크에서 필요한 구간만 재생한다. 실제 음의 시작과 크기는 파형과 다소 차이가 있다.
+
+- foley 0~21은 클릭, 종이, 문 열림, 천둥, 비, 흙, 관절, 분해, 봉합, 도장, 획득, 단추, 회복, 문 닫힘, 등장, 피격, 처치, 산타 피격, 산타 사망, 보스 등장, 보스 처치, 해금 순서다.
+- attacks 0~11은 신체 계열 번호 순서다.
+- react 0은 상태 적용, 1~8은 특수 반응 순서다.
+- 원본 WAV는 별도 오디오 묶음으로 보관한다. bash tools/sound.sh WAV폴더 로 변환한다.

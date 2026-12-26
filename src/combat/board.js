@@ -1,0 +1,357 @@
+function resetBoard() {
+  let b = family(0),
+    pets = [
+      ...times((b === 10 ? 2 : 0) + count(56) + bolt(0, 74), () => 20),
+      ...times(count(55), () => 21),
+      ...times(count(57), () => 1),
+      ...times(count(58), () => 2),
+      ...times(2 * count(59), () => pick([20, 1, 2, 21])),
+    ]
+  let obs =
+    R.type === 9 || ![0, 1].includes(R.type)
+      ? []
+      : [
+          [
+            [292, 196],
+            [668, 382],
+          ],
+          [
+            [245, 188],
+            [715, 188],
+            [245, 388],
+            [715, 388],
+          ],
+          [
+            [325, 170],
+            [635, 170],
+            [325, 405],
+            [635, 405],
+          ],
+          [
+            [345, 235],
+            [345, 340],
+            [615, 235],
+            [615, 340],
+          ],
+        ][R.shape]
+  B = {
+    time: 0,
+    en: [],
+    shots: [],
+    next: { regen: 5, terror: 8, bell: 6, gun: 4, rumble: 4, treat: 3, bait: 10, mend: 4 },
+    fx: [],
+    queue: [],
+    warn: [],
+    traps: [],
+    loot: [],
+    money: 0,
+    wave: 0,
+    hitAt: 0,
+    opened: 0,
+    p: {
+      x: 480,
+      y: R.clear || ![0, 1, 9].includes(R.type) ? 405 : 324,
+      walk: 0,
+      run: 0,
+      inv: 0,
+      look: 1,
+      slow: 0,
+    },
+    attack: [0, 0, 0],
+    cd: [0, 0, 0.2],
+    pets: pets.slice(0, 12).map((f) => ({ f, x: 480, y: 324 })),
+    ravens: 0,
+    shield: count(45) + 2 * bolt(0, 88) + bolt(3, 73),
+    obs: obs.map(([x, y], j) => ({ x, y, r: 24, id: R.s + (j % 2) * 6 })),
+  }
+  play()
+}
+function enemy(kind, boss = false, elite = false, point) {
+  let art = boss ? 36 + R.boss : elite ? [11, 17, 23, 29, 35, 46][R.s] : R.s * 6 + kind
+  let v = point
+  if (!v)
+    for (let i = 0; i < 20; i++) {
+      v = vec(B.p, rng() * tau, int(200, 360))
+      place(v, 0, 0)
+      v.y = clamp(v.y, 136, 468)
+      constrain(v)
+      if (dist(v, B.p) > 160 && !B.en.some((e) => dist(v, e) < 64)) break
+    }
+  let hp =
+    (boss ? 360 + 34 * R.s : elite ? 148 : [28, 26, 35, 19, 41, 42][kind]) *
+    [1, 1.35, 1.8, 2.4, 3.2, 4.2][R.s]
+  let damage = (boss ? 9 : elite ? 6 : kind === 4 ? 5 : 3) * [1, 1.2, 1.45, 1.75, 2.1, 2.5][R.s]
+  B.en.push({
+    ...v,
+    art,
+    kind,
+    big: boss || elite,
+    boss,
+    hp,
+    max: hp,
+    damage,
+    r: boss ? 48 : elite ? 32 : kind === 3 ? 13 : 17,
+    speed: (boss ? 38 : elite ? 53 : [43, 38, 35, 71, 39, 27][kind]) + R.s * 3,
+    cd: boss ? 1 : 1 + rng() * 2,
+    wind: boss ? 1.65 : 0.9,
+    st: Array(8).fill(0),
+    immune: Array(8).fill(0),
+    stacks: [],
+    dot: [],
+    cool: [],
+    turn: 0,
+    chill: 0,
+    flash: 0,
+    dash: 0,
+    path: 0,
+    orbit: 0,
+    touch: 0,
+    trail: 0,
+    seq: rng() * tau,
+  })
+  log('foes', art)
+}
+function wave() {
+  B.wave++
+  if (R.type === 9) {
+    enemy(0, true, false, { x: 480, y: 213 })
+    sound('roar')
+    return
+  }
+  for (let i = 0; i < (R.type === 1 ? 10 : 6) + Math.floor(R.s * 1.05); i++) enemy(int(0, R.s ? 4 : 5))
+  if (R.type === 1 && B.wave === R.waves) enemy(0, false, true)
+  sound('spawn')
+}
+function enemyAction(e) {
+  let p = B.p,
+    aim = e.st[7] && e.lure ? e.lure : p
+  let a = angle(e, aim),
+    d = e.damage,
+    phase = e.big && e.hp < e.max * 0.5
+  e.cd = (e.boss ? 2.45 : e.big ? 2.85 : 3.6 + rng()) * (phase ? 0.69 : 1)
+  e.turn++
+  const ring = (n, center = a, width = tau) => {
+    for (let j = 0; j < n; j++) shot(e, center + ((j - (n - 1) / 2) * width) / n, d, 27, -1, [], e)
+  }
+  const warn = (v, r = 52) => B.warn.push({ x: v.x, y: v.y, r, t: 1.18, e })
+  const rush = () => {
+    e.dash = 0.55
+    e.a = a
+  }
+  const summon = () => {
+    if (B.en.length < 7) enemy(int(0, 4))
+  }
+  if (e.boss) {
+    let cycle = e.turn % 3
+    if (!cycle) rush()
+    switch (R.boss) {
+      case 0:
+        warn(aim, 72)
+        if (cycle === 2) summon()
+        else ring(3, a, 1)
+        break
+      case 1:
+        ring(phase ? 14 : 9, a + e.turn)
+        if (!cycle) warn(aim)
+        break
+      case 2:
+        rush()
+        ring(5, a, 1.55)
+        break
+      case 3:
+        summon()
+        warn(aim, 85)
+        ring(2, a, 0.6)
+        break
+      case 4:
+        for (let i = -1; i <= 1; i++) warn({ x: p.x + i * 110, y: p.y })
+        ring(4, a, 1.3)
+        break
+      case 5:
+        for (let j = 0; j < 6; j++) warn(vec(p, (j * tau) / 6, 94), 38)
+        ring(7)
+        break
+      case 6:
+        if (cycle === 2) summon()
+        ring(phase ? 7 : 4, a, 1)
+        break
+      case 7:
+        ring(10, B.time)
+        ring(3, a, 0.5)
+        if (phase) rush()
+        break
+      case 8:
+        rush()
+        warn(p, 68)
+        ring(phase ? 10 : 6, a, 2.5)
+        break
+      case 9:
+        ring(phase ? 15 : 10, B.time)
+        warn(aim, 65)
+        if (cycle === 1) summon()
+        if (phase) ring(4, a, 0.8)
+        break
+    }
+  } else if (e.big) {
+    ring(5 + R.s)
+    if (e.turn % 2) rush()
+    else warn(p)
+  } else if (e.kind === 1) ring(R.s > 2 ? 3 : 1, a, 0.52)
+  else if (e.kind === 2 || e.kind === 5) warn(aim, 41)
+  else if (e.kind === 3 || e.kind === 4) rush()
+  else if (R.s > 0) ring(1)
+}
+// The field boundary is shared by locomotion, knockback and spawning.
+function constrain(p) {
+  if (![0, 1].includes(R.type)) return
+  if (R.shape === 1) {
+    let rx = (p.x - 480) / 453,
+      ry = (p.y - 292) / 224,
+      n = Math.hypot(rx, ry)
+    if (n > 1) {
+      p.x = 480 + (453 * rx) / n
+      p.y = 292 + (224 * ry) / n
+    }
+  }
+  if (R.shape === 2 && Math.abs(p.x - 480) > 276 && Math.abs(p.y - 293) > 97) {
+    if (Math.abs(p.x - 480) - 276 < Math.abs(p.y - 293) - 97) p.x = 480 + 276 * Math.sign(p.x - 480)
+    else p.y = 293 + 97 * Math.sign(p.y - 293)
+  }
+}
+function obstacles(p, r) {
+  for (let o of B.obs) {
+    let d = dist(o, p)
+    if (d < r + o.r) place(p, angle(o, p), o.r + r - d)
+  }
+}
+function foes(h) {
+  let p = B.p
+  for (let [j, e] of B.en.entries()) {
+    e.flash = Math.max(0, e.flash - h)
+    if (e.wind > 0) {
+      e.wind -= h
+      continue
+    }
+    tickStatus(e, h)
+    if (e.st[1] || e.hp <= 0) continue
+    let target = e.st[7] && e.lure ? e.lure : p,
+      a = angle(e, target),
+      d = dist(e, target)
+    let v = e.speed * (e.st[0] ? 1 - e.cold : 1) * (family(0) === 1 && d < 115 ? 0.75 : 1)
+    if (e.dash > 0) {
+      e.dash -= h
+      a = e.a
+      v = 320
+    } else {
+      if (e.st[5]) a += Math.PI
+      else if (e.kind === 1 && !e.big && d < 187) a += d < 140 ? Math.PI : 1.56
+      else if (e.kind === 3 || e.art === 38) a += 0.65 * Math.sin(B.time * 4 + e.seq)
+      else if (e.big && d < 136) a += Math.sin(e.seq) * 0.8
+      if ((e.cd -= h) <= 0 && !e.st[5]) enemyAction(e)
+    }
+    if (!e.st[4]) place(e, a, v * h)
+    for (let i = 0; i < j; i++) {
+      let other = B.en[i],
+        d = dist(e, other)
+      if (d < e.r + other.r) place(e, angle(other, e), Math.min(3, (e.r + other.r - d) * 0.5))
+    }
+    if (!e.boss && e.kind !== 3) {
+      obstacles(e, e.r * 0.6)
+      if (d > 75 && B.obs.some((o) => dist(e, o) < o.r + e.r * 0.6 + 2)) place(e, a + 1.45, v * h)
+    }
+    constrain(e)
+    if (dist(e, p) < e.r + 14) {
+      if (e.touch < B.time) {
+        e.touch = B.time + 0.55
+        if ((family(3) === 4 && p.run >= 2) || bolt(3, 91) || bolt(3, 69) || count(51)) {
+          wound(e, (family(3) === 4 ? 14 : 0) + bolt(3, 91) * 12 + bolt(3, 69) * 9)
+          status(e, 6, 12)
+        }
+      }
+      if (e.hp > 0 && dist(e, p) < e.r + 14) take(e.damage, e)
+    }
+  }
+  for (let w of B.warn)
+    if ((w.t -= h) <= 0) {
+      fx(w, 26, w.r * 2)
+      if (dist(p, w) < w.r) take(w.e.damage, w.e, false, true)
+    }
+  B.warn = B.warn.filter((w) => w.t > 0)
+}
+function move(h, x, y) {
+  let p = B.p,
+    n = Math.hypot(x, y),
+    l = family(3)
+  p.walk = n > 0.1 ? 1 : 0
+  p.run = p.walk ? p.run + h : 0
+  p.inv = Math.max(0, p.inv - h)
+  p.slow -= h
+  if (p.walk) {
+    if (Math.abs(x) > 0.1) p.look = Math.sign(x)
+    let boost =
+      (p.run > 2 ? 0.13 * (count(48) + bolt(3, 93)) + (l === 4 ? 0.42 : 0) : 0) +
+      (l === 6 && B.time % 5 < 1 ? 0.36 : 0) +
+      (bolt(3, 74) && B.time % 4 < 1 ? 0.5 : 0)
+    place(
+      p,
+      Math.atan2(y, x),
+      h *
+        stats().speed *
+        1.62 *
+        (1 + boost) *
+        Math.min(1, n) *
+        (p.slow > 0 ? 1 - 0.42 * (bolt(3, 94) ? 0.2 : 1) : 1),
+    )
+    if (l !== 9) obstacles(p, 12)
+    constrain(p)
+  }
+  for (let q of B.loot)
+    if (dist(p, q) < 29) {
+      if (q.coin) {
+        B.money -= q.coin
+        R.coins += q.coin
+        sound('coin')
+      } else {
+        heal(stats().max * 0.05)
+        sound('heal')
+        fx(p, 24)
+      }
+      q.taken = true
+    }
+  B.loot = B.loot.filter((x) => !x.taken)
+}
+function stepBoard(h, x, y) {
+  if (B.dead) {
+    if ((B.dead -= h) <= 0) {
+      R = null
+      story('death')
+    }
+    return
+  }
+  if (B.assemble > 0) {
+    B.assemble -= h
+    return
+  }
+  B.time += h
+  for (let f of B.fx) f.life -= h
+  B.fx = B.fx.filter((f) => f.life > 0)
+  move(h, x, y)
+  if (R.clear) return travel()
+  if (B.gap > 0) {
+    if ((B.gap -= h) <= 0) wave()
+    return
+  }
+  attack(1, h)
+  attack(2, h)
+  for (let j of [...B.queue]) if ((j.delay -= h) <= 0) j.run()
+  B.queue = B.queue.filter((j) => j.delay > 0)
+  passive(h)
+  foes(h)
+  shots(h)
+  if (B.dead) return
+  kills()
+  if (!B.en.length) {
+    if (B.wave < R.waves) B.gap = 1.1
+    else clearBattle()
+  }
+}

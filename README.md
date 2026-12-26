@@ -1,0 +1,27 @@
+# Christmas in Pieces
+
+가로 화면에서 즐기는 한국어 자동 전투 로그라이트. 크리스마스 이브, 이름 없는 묘지에 버려진 산타가 자신의 몸을 다시 꿰맨다.
+
+![타이틀](docs/screens/title.png)
+
+## 실행하기
+압축을 풀고 `out/Christmas_in_Pieces.html`을 브라우저에서 열면 오프라인으로 실행된다. 여러 파일을 쓰는 웹 버전은 프로젝트 루트에서 `python3 -m http.server 3000`을 실행하고 http://localhost:3000 에 접속한다. iOS 파일 미리보기는 스크립트를 제한할 수 있어 웹 버전을 권한다. 현재 빌드는 검수 전 작업 폴더의 신체 시안을 사용한다.
+
+- 휴대폰을 가로로 돌린다. 오프닝은 화면을 눌러 넘긴다. 한 번 감상하면 다음 여정부터 생략된다. 설정에서 다시 볼 수 있다.
+- 왼쪽 화면을 끌거나 WASD 또는 방향키로 움직인다. 각 팔은 사거리 내의 적을 따로 겨냥한다. 붉은 문양과 투사체에서 벗어난다.
+- 바닥의 물건에 다가가 획득을 누른다. 키보드에서는 E 또는 스페이스도 된다. 갈림길에서는 원하는 위쪽 문으로 걸어간다.
+- 빈 곳에는 신체가 바로 붙는다. 부위 교환과 부착물 관리는 봉합실에서 한다. 도감은 발견 기록을 보존한다.
+- 우측 상단이나 Esc로 멈춘다. 전투 중 나가면 그 방의 진입 시점이 복원된다. 도감, 설정, 시도는 브라우저 출처별로 저장된다. 구버전과는 별개다.
+
+## 개발
+Node 22 이상에서 `npm install`, `npm run build`, `npm test` 순서로 실행한다. 게임 자체는 npm이나 외부 서버를 요구하지 않는다. `npm run balance`는 독립 전투 및 캠페인 모의시험, `npm run review`는 비교 시트와 관절 검수판을 생성한다. 검수판을 갱신하면 내장 메타데이터가 바뀔 수 있으므로 다시 빌드한다. 브라우저 테스트에는 시스템 Chromium과 Playwright WebKit, 포트 3000의 로컬 서버가 필요하다. 환경에 따라 tests/browser.cjs의 실행 파일 설정을 확인한다.
+
+[기획](docs/GAME_DESIGN.md) · [검증 범위](docs/TEST_REPORT.md) · [밸런스](docs/BALANCE.md) · [제작 결정](docs/DECISIONS.md) · [원화 목록](docs/ASSET_MANIFEST.md)
+
+원본 보존 브랜치는 archive/pre-engraving이다. main의 코드를 새 게임에 포함하지 않았다.
+
+## 링크
+- [GitHub Pages 검수판](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/)
+- [신체 조립 및 관절 검수판](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/art_source/review_sheets/review.html)
+- [신규 개발 브랜치](https://github.com/brn9628v2t-hash/Christmalo.win/tree/christmas-in-pieces)
+- [구버전 보존 브랜치](https://github.com/brn9628v2t-hash/Christmalo.win/tree/archive/pre-engraving)

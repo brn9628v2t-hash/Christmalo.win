@@ -83,4 +83,3 @@ Victorian grotesque dark fairy tale illustration, antique copperplate engraving,
 
 ---
 
-# 10. 신체 조합 시스템
