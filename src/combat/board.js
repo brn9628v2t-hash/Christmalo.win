@@ -34,7 +34,12 @@ function resetBoard() {
             [615, 340],
           ],
         ][R.shape]
+  const route = chartRoute(R)
+  const entry = cardinal[route.entry]
+  const x = entry ? 480 + entry.dx * 344 : 480
+  const y = entry ? 292 + entry.dy * 124 : R.clear || ![0, 1, 9].includes(R.type) ? 405 : 324
   B = {
+    route,
     time: 0,
     en: [],
     shots: [],
@@ -49,17 +54,17 @@ function resetBoard() {
     hitAt: 0,
     opened: 0,
     p: {
-      x: 480,
-      y: R.clear || ![0, 1, 9].includes(R.type) ? 405 : 324,
+      x,
+      y,
       walk: 0,
       run: 0,
       inv: 0,
-      look: 1,
+      look: entry?.dx === 1 ? -1 : 1,
       slow: 0,
     },
     attack: [0, 0, 0],
     cd: [0, 0, 0.2],
-    pets: pets.slice(0, 12).map((f) => ({ f, x: 480, y: 324 })),
+    pets: pets.slice(0, 12).map((f) => ({ f, x, y })),
     ravens: 0,
     shield: count(45) + 2 * bolt(0, 88) + bolt(3, 73),
     obs: obs.map(([x, y], j) => ({ x, y, r: 24, id: R.s + (j % 2) * 6 })),
@@ -107,6 +112,11 @@ function enemy(kind, boss = false, elite = false, point) {
     orbit: 0,
     touch: 0,
     trail: 0,
+    motionTime: 0,
+    stride: 0,
+    pace: 0,
+    swing: 0,
+    facing: v.x > B.p.x ? 1 : -1,
     seq: rng() * tau,
   })
   log('foes', art)
@@ -114,7 +124,7 @@ function enemy(kind, boss = false, elite = false, point) {
 function wave() {
   B.wave++
   if (R.type === 9) {
-    enemy(0, true, false, { x: 480, y: 213 })
+    enemy(0, true, false, { x: 480, y: B.route.entry === 0 ? 366 : 213 })
     sound('roar')
     return
   }
@@ -130,6 +140,7 @@ function enemyAction(e) {
     phase = e.big && e.hp < e.max * 0.5
   e.cd = (e.boss ? 2.45 : e.big ? 2.85 : 3.6 + rng()) * (phase ? 0.69 : 1)
   e.turn++
+  e.swing = 0.36
   const ring = (n, center = a, width = tau) => {
     for (let j = 0; j < n; j++) shot(e, center + ((j - (n - 1) / 2) * width) / n, d, 27, -1, [], e)
   }
@@ -237,6 +248,10 @@ function foes(h) {
     let target = e.st[7] && e.lure ? e.lure : p,
       a = angle(e, target),
       d = dist(e, target)
+    const oldX = e.x, oldY = e.y
+    e.motionTime += h * (e.st[0] ? 1 - e.cold : 1)
+    e.swing = Math.max(0, e.swing - h)
+    if (Math.abs(target.x - e.x) > 10) e.facing = e.x > target.x ? 1 : -1
     let v = e.speed * (e.st[0] ? 1 - e.cold : 1) * (family(0) === 1 && d < 115 ? 0.75 : 1)
     if (e.dash > 0) {
       e.dash -= h
@@ -260,6 +275,9 @@ function foes(h) {
       if (d > 75 && B.obs.some((o) => dist(e, o) < o.r + e.r * 0.6 + 2)) place(e, a + 1.45, v * h)
     }
     constrain(e)
+    const stride = e.st[4] ? 0 : Math.min(100 * h, Math.hypot(e.x - oldX, e.y - oldY))
+    e.stride += stride * (e.big ? 0.105 : 0.175)
+    e.pace += (Math.min(1, stride / (h * 27 || 1)) - e.pace) * Math.min(1, h * 13)
     if (dist(e, p) < e.r + 14) {
       if (e.touch < B.time) {
         e.touch = B.time + 0.55

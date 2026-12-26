@@ -58,7 +58,7 @@ function shopStock() {
           : chooseItem(kind, [55, 30, 12, 3], ids)
     if (id === undefined) continue
     let price = kind === 'part' ? 60 : kind === 'heal' ? (id === 96 ? 25 : 45) : prices[items[id].g]
-    R.drops.push(itemDrop(id, 176 + i * 152, kind === 'part' ? 'part' : 'item', price))
+    R.drops.push(itemDrop(id, 208 + i * 136, kind === 'part' ? 'part' : 'item', price))
     if (kind !== 'part') ids.push(id)
   }
   R.clear = true
@@ -102,10 +102,6 @@ function buy() {
       (spare || (d.kind === 'item' && d.id >= 65 && d.id < 95) ? ' · 보관함에 넣었습니다' : ' · 획득'),
   )
   save()
-}
-function gates() {
-  let next = R.map[R.step + 1] || [9]
-  return next.map((type, i) => ({ x: 480 + (i - (next.length - 1) / 2) * 238, y: 99, type, i }))
 }
 function travel() {
   let d = R.drops.find((d) => dist(B.p, d) < 63)

@@ -108,12 +108,7 @@ function scenery() {
     soft({ x: o.x, y: o.y + 19 }, 35)
     stamp(c, 'objects', o.id, o.x, o.y - 5, 76)
   }
-  for (let g of gates()) {
-    let open = R.clear
-    stamp(c, 'ui', open ? 32 : 33, g.x, 87, 70, 76)
-    stamp(c, 'ui', 7 + g.type, g.x, 86, 34)
-    if (open) ink(R.step === 7 ? '기억' : rooms[g.type], g.x, 129, 15)
-  }
+  drawExits()
 }
 function monster(e) {
   let w = e.boss
@@ -129,39 +124,9 @@ function monster(e) {
   }
   let y = e.y + e.r
   soft({ x: e.x, y }, w * 0.35)
-  c.save()
-  let phase = clock * (e.boss ? 4 : 7) + e.seq,
-    leap = Math.sin(phase),
-    prep = e.cd < 0.55
-  c.translate(e.x, y - (e.kind === 3 ? 10 + 7 * leap : Math.abs(leap) * 3))
-  c.scale(e.x > B.p.x ? 1 : -1, 1)
-  c.rotate((e.flash ? 0.14 : 0) + (e.dash > 0 ? -0.29 : prep ? 0.13 : leap * 0.055))
-  if (e.flash > 0) c.globalAlpha = 0.83
-  let a = tile('foes', e.art)
-  if (a) {
-    let [im, x, v, sw, sh] = a,
-      k = w / Math.max(sw, sh),
-      W = sw * k,
-      H = sh * k
-    let split = e.boss ? [0.41, 0.28, 0.35, 0.58, 0.32, 0.33, 0.31, 0.38, 0.5, 0.31][R.boss] : 0.42
-    c.drawImage(
-      im,
-      x,
-      v + sh * split,
-      sw,
-      sh * (1 - split),
-      -W / 2,
-      -H * (1 - split),
-      W,
-      H * (1 - split),
-    )
-    c.translate(0, -H * (1 - split))
-    c.rotate((prep ? -0.13 : leap * 0.055) * (e.art % 2 ? 1 : -1))
-    c.drawImage(im, x, v, sw, sh * (split + 0.035), -W / 2, -H * split, W, H * (split + 0.035))
-  }
-  c.restore()
+  animateMonster(e, w, y)
   c.globalAlpha = 1
-  if (prep) ink('!', e.x, y - w * 0.88, 22, '#ff7057')
+  if (e.cd < 0.55 && !e.st[1] && !e.st[5]) ink('!', e.x, y - w * 0.88, 22, '#ff7057')
   if (!e.boss && e.hp < e.max) bar(e.x - 19, y + 4, 38, 4, e.hp / e.max)
   let j = 0
   for (let i = 0; i < 8; i++) if (e.st[i]) stamp(c, 'ui', 17 + i, e.x - 11 + j++ * 13, y - w * 0.84, 19)
@@ -187,35 +152,12 @@ function hud() {
   ink(R.s + 1 + '장   ' + chapters[R.s] + '   ·   ' + (R.step + 1) + ' / 8', 480, 24, 20)
   let boss = B.en.find((e) => e.boss)
   if (boss) {
-    bar(296, 509 - safe.bottom, 368, 13, boss.hp / boss.max)
-    ink(bosses[R.boss], 480, 490 - safe.bottom, 18)
+    const line = B.route.exits[0].dir === 2 ? 69 : 509 - safe.bottom
+    bar(296, line, 368, 13, boss.hp / boss.max)
+    ink(bosses[R.boss], 480, line - 19, 18)
   } else if (!R.clear && [0, 1].includes(R.type))
     ink(rooms[R.type] + '   ' + B.wave + ' / ' + R.waves, 480, 49, 14)
-  let X = (i) => 696 - safe.right + i * 27,
-    Y = (i, j) => 37 + (j - (R.map[i].length - 1) / 2) * 22
-  c.lineWidth = 1
-  c.strokeStyle = '#d5c59b8a'
-  c.beginPath()
-  for (let i = 0; i < 7; i++)
-    R.map[i].forEach((_, j) =>
-      R.map[i + 1].forEach((_, k) => {
-        c.moveTo(X(i), Y(i, j))
-        c.lineTo(X(i + 1), Y(i + 1, k))
-      }),
-    )
-  c.stroke()
-  R.map.forEach((row, i) =>
-    row.forEach((type, j) => {
-      let x = X(i),
-        y = Y(i, j),
-        known = i === 7 || i === R.step + 1 || R.path[i] === j
-      circ(x, y, known ? 10 : 4, known ? '#231711' : '#a7997d', true)
-      if (known) {
-        stamp(c, 'ui', 7 + type, x, y, 18)
-        circ(x, y, 10, i === R.step ? '#fff4a9' : i < R.step ? '#a78b4b' : '#ce704f')
-      }
-    }),
-  )
+  miniMap()
   if (pointer) {
     let { x, y, u, v } = pointer
     circ(x, y, 50, '#100d0b65', true)
@@ -225,16 +167,16 @@ function hud() {
   if (R.clear && !B.near)
     ink(
       R.type === 3
-        ? '상품 가까이에서 구매하세요   ·   위쪽 문으로 이동'
+        ? '상품 옆에서 구매하거나 열린 문으로 이동하세요'
         : R.drops.some((d) => d.choice)
           ? '보상 옆에서 획득을 누르세요'
-          : '위쪽 문으로 걸어가세요',
+          : '열린 문으로 걸어가세요',
       480,
-      507,
+      49,
       16,
     )
   if (!R.s && !R.step && !R.clear && B.time < 6)
-    ink('왼쪽 화면을 끌거나 방향키로 이동하세요   ·   공격은 자동입니다', 480, 509, 16)
+    ink('왼쪽 화면을 끌거나 방향키로 이동하세요   ·   공격은 자동입니다', 480, 517 - safe.bottom, 16)
 }
 function drawBattle() {
   scenery()
@@ -247,7 +189,7 @@ function drawBattle() {
   c.globalAlpha = 0.56
   for (let t of B.traps) stamp(c, 'fx', t.id, t.x, t.y, t.id === 21 ? 56 : t.r * 1.8)
   c.globalAlpha = 1
-  if (R.type === 5) stamp(c, 'objects', 16, 480, 174, 82)
+  if (R.type === 5) stamp(c, 'objects', 16, 480, 205, 65)
   for (let d of B.loot) stamp(c, 'ui', d.coin ? 1 : 0, d.x, d.y, d.coin ? 21 : 28)
   for (let d of R.drops) {
     let tint = d.kind === 'part' ? '#ebcd8f' : dyes[items[d.id].g]

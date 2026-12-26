@@ -1,0 +1,92 @@
+require('./engine.cjs')(() => {
+  const dirs = new Set()
+  let completed = 0
+  init()
+  const before = R.seed
+  function inspect(path, parent, chosen) {
+    const step = path.length - 1
+    const state = { ...R, step, path, type: R.map[step][path[step]] }
+    const { trail, exits, entry } = chartRoute(state)
+    const cell = (g) => g.col + ',' + g.row
+    const here = trail.at(-1)
+    if (parent) {
+      assert.equal(cell(here), cell(chosen))
+      assert.equal(entry, (chosen.dir + 2) % 4)
+      assert.equal(cell(trail.at(-2)), cell(parent))
+    }
+    assert.equal(new Set([...trail, ...exits].map(cell)).size, trail.length + exits.length)
+    assert.deepEqual(exits.map((g) => g.type), R.map[step + 1] || [9])
+    for (const g of exits) {
+      dirs.add(g.dir)
+      assert.notEqual(g.dir, entry)
+      assert.equal(g.col - here.col, Math.sign(g.x - 480))
+      assert.equal(g.row - here.row, Math.sign(g.y - 292))
+      if (step < 7) inspect([...path, g.i], here, g)
+      else completed++
+    }
+  }
+  const first = new Set()
+  for (let seed = 0; seed < 32; seed++) {
+    R.routeSeed = seed
+    first.add(chartRoute(R).exits.map((g) => g.dir).join())
+    inspect([0])
+  }
+  assert.equal(dirs.size, 4)
+  assert.equal(completed, 32 * 216)
+  assert(first.size >= 8)
+  assert.equal(R.seed, before)
+  // Old review saves have no separate map seed.
+  delete R.routeSeed
+  R.path = [0, 1, 2]
+  R.step = 2
+  R.type = 7
+  save()
+  const route = chartRoute(R)
+  load()
+  assert.deepEqual(chartRoute(R), route)
+  assert.deepEqual(chartRoute({ ...R, seed: 444 }), route)
+  let transitions = 0
+  for (const shape of [0, 1, 2, 3]) {
+    for (const [dir, { dx, dy }] of cardinal.entries()) {
+      init()
+      R.shape = shape
+      R.routeSeed = 0
+      while (chartRoute(R).exits[0].dir !== dir) R.routeSeed++
+      resetBoard()
+      B.time = 2
+      const room = B
+      const door = gates()[0]
+      const start = { x: door.x - 100 * dx, y: door.y - 100 * dy }
+      Object.assign(B.p, start)
+      move(1 / 60, dx, dy)
+      assert(!R.clear)
+      assert.equal(R.step, 0)
+      R.clear = true
+      R.drops = [{ ...itemDrop(0, 480), choice: true }]
+      for (let n = 0; n < 100; n++) stepBoard(1 / 60, dx, dy)
+      assert.equal(R.step, 0, 'uncollected choice must block exit')
+      Object.assign(B.p, start)
+      R.drops = []
+      for (let n = 0; n < 100 && B === room; n++) stepBoard(1 / 60, dx, dy)
+      assert.equal(R.step, 1)
+      assert.equal(B.route.entry, (dir + 2) % 4)
+      assert.equal(Math.sign(B.p.x - 480) || 0, -dx || 0)
+      assert.equal(Math.sign(B.p.y - 292) || 0, -dy || 0)
+      const old = B.route
+      load()
+      resumeRoom()
+      assert.deepEqual(B.route, old)
+      transitions++
+    }
+  }
+  init()
+  const e = B.en[0]
+  e.wind = e.cd = 0
+  foes(1 / 60)
+  assert(e.swing > 0 && e.stride > 0)
+  const frozen = [e.swing, e.stride, e.motionTime]
+  e.st[1] = 2
+  foes(1 / 60)
+  assert.deepEqual([e.swing, e.stride, e.motionTime], frozen)
+  console.log(completed, 'branch paths,', transitions, 'physical exits, reload and animation states OK')
+})

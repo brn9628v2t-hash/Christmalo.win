@@ -440,3 +440,6 @@
 | rune27 | assets/ui/runes.webp #27 | 퍼즐 조작물 | 생성 · 빌드 연결 |
 | rune28 | assets/ui/runes.webp #28 | 퍼즐 조작물 | 생성 · 빌드 연결 |
 | rune29 | assets/ui/runes.webp #29 | 퍼즐 조작물 | 생성 · 빌드 연결 |
+
+## 검수판 3 동작 및 지도
+E0~E46의 분할 기준은 src/animation/monsters.js의 monsterRig에 있다. ui-28은 미니맵의 잠금, ui-29는 열린 방향, ui-32와 ui-33은 문의 개방과 잠금, ui-35는 장 종료 표시다. 원화 파일은 유지했다.

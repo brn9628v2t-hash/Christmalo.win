@@ -26,7 +26,7 @@ require('./engine.cjs')(() => {
         constrain(next)
         if (dist(q, next) > 1) continue
         if (family(3) !== 9 && B.obs.some((o) => dist(o, q) < o.r + 14)) continue
-        if (door && gates().some((g) => g.i !== goal.i && dist(g, q) < 45 && dist(g, q) < dist(g, at)))
+        if (gates().some((g) => (!door || g.i !== goal.i) && dist(g, q) < 45 && dist(g, q) < dist(g, at)))
           continue
         queue.push({ ...q, prev: at })
       }
@@ -59,7 +59,7 @@ require('./engine.cjs')(() => {
       assert(B !== room || mode === 'memory', 'missed door')
       exits++
     } else {
-      assert(B.near === goal, 'missed object')
+      assert(B.near === goal, 'missed object ' + JSON.stringify({goal, p: B.p, near: B.near, exits: room.route, mode, step:R.step, roomChanged: room!==B}))
       awards++
     }
   }

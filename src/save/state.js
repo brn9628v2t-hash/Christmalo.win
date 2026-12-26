@@ -71,7 +71,9 @@ function valid(x) {
             x.length <= 2 &&
             x.every((i) => i >= 65 && i < 95 && items[i]?.fit.includes(k) && r.body[k] >= 0),
         ) &&
+        (r.routeSeed === undefined || Number.isInteger(r.routeSeed)) &&
         r.map?.length === 8 &&
+        [1, 2, 3, 3, 2, 2, 3, 1].every((n, k) => r.map[k]?.length === n) &&
         r.map.every(
           (row) => Array.isArray(row) && row.length && row.every((t) => Number.isInteger(t) && rooms[t]),
         ) &&
@@ -160,6 +162,7 @@ function stage(s) {
   R.s = s
   M.level = Math.max(M.level, s + 1)
   R.map = [[0], [0, 1], [2, 6, 7], [3, 5, 8], [0, 1], [0, pick([6, 7, 8])], [4, 2, 1], [9]]
+  R.routeSeed = R.seed
   R.path = []
   R.boss = s < 4 ? s * 2 + int(0, 1) : s + 4
   enter(0)

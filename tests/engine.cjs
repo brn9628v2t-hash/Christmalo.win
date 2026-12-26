@@ -2,6 +2,7 @@ const fs = require('fs')
 const files = [
   'core/content',
   'save/state',
+  'systems/routes',
   'systems/rooms',
   'systems/puzzle',
   'combat/impact',

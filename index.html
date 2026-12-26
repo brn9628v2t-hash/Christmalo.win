@@ -5980,7 +5980,9 @@ function valid(x) {
             x.length <= 2 &&
             x.every((i) => i >= 65 && i < 95 && items[i]?.fit.includes(k) && r.body[k] >= 0),
         ) &&
+        (r.routeSeed === undefined || Number.isInteger(r.routeSeed)) &&
         r.map?.length === 8 &&
+        [1, 2, 3, 3, 2, 2, 3, 1].every((n, k) => r.map[k]?.length === n) &&
         r.map.every(
           (row) => Array.isArray(row) && row.length && row.every((t) => Number.isInteger(t) && rooms[t]),
         ) &&
@@ -6069,6 +6071,7 @@ function stage(s) {
   R.s = s
   M.level = Math.max(M.level, s + 1)
   R.map = [[0], [0, 1], [2, 6, 7], [3, 5, 8], [0, 1], [0, pick([6, 7, 8])], [4, 2, 1], [9]]
+  R.routeSeed = R.seed
   R.path = []
   R.boss = s < 4 ? s * 2 + int(0, 1) : s + 4
   enter(0)
@@ -6299,6 +6302,84 @@ function puppet(
   c.restore()
 }
 
+// Values are fractions of the ink bounds returned by tile(). Neck and hip
+// positions follow the actual illustrations, including the eleven large figures.
+const monsterRig = [
+  ['walk', .32, .61], ['float', .52], ['walk', .26, .61], ['wing', .39], ['float', .36], ['root', .55],
+  ['spider', .28], ['root', .35], ['walk', .49, .72], ['walk', .31, .65], ['wing', .35], ['walk', .26, .67],
+  ['walk', .34, .59], ['rock', .35], ['walk', .37, .66], ['walk', .25, .74], ['walk', .38, .66], ['walk', .32, .7],
+  ['walk', .34, .62], ['march', .41, .62], ['march', .29, .64], ['roll', .35], ['march', .35, .65], ['march', .26, .65],
+  ['beast', .44, .65], ['walk', .32, .64], ['beast', .4, .67], ['float', .29], ['walk', .28, .64], ['walk', .32, .68],
+  ['walk', .4, .65], ['beast', .4, .63], ['float', .32], ['root', .48], ['float', .43], ['beast', .43, .67],
+  ['walk', .38, .76], ['walk', .28, .73], ['walk', .35, .63], ['spider', .26], ['rock', .32], ['rock', .33],
+  ['walk', .31, .64], ['march', .38, .72], ['beast', .5, .68], ['float', .31], ['walk', .29, .72],
+]
+function animateMonster(e, width, ground) {
+  const a = tile('foes', e.art)
+  if (!a) return
+  const [im, x, y, sw, sh] = a
+  const scale = width / Math.max(sw, sh), w = sw * scale, h = sh * scale
+  const [style, neck, hip] = monsterRig[e.art]
+  const bird = style === 'wing', ghost = style === 'float', spider = style === 'spider'
+  const beat = e.motionTime * (e.big ? 2.7 : 4.3) + e.seq
+  const breath = Math.sin(beat), stride = Math.sin(e.stride + e.seq) * e.pace
+  const planted = style === 'march' ? Math.sign(stride) * Math.sqrt(Math.abs(stride)) : stride
+  const prep = e.st[5] ? 0 : clamp(1 - e.cd / .55, 0, 1)
+  const strike = Math.sin(Math.PI * Math.sqrt(e.swing / .36))
+  const flinch = e.flash / .105
+  const float = bird || ghost ? 9 + 5 * breath : 0
+  const lift = Math.abs(planted) * (style === 'roll' ? 1 : e.big ? 3.6 : 2.5)
+  const tilt = prep * .12 - strike * .19 + flinch * .13 - (e.dash > 0 ? .18 : 0)
+  c.save()
+  c.translate(e.x, ground - float - lift)
+  c.scale(e.facing, 1)
+  c.rotate(tilt * .64 + planted * .05 + breath * (ghost ? .07 : .018))
+  if (e.flash > 0) c.globalAlpha *= .82
+
+  // Each paper segment pivots around its attachment. A small overlap at
+  // connected edges keeps the paper continuous even at the ends of a stride.
+  function piece(l, t, r, b, px = 0, py = 0, rotation = 0, rise = 0) {
+    c.save()
+    c.translate((px - .5) * w, (py - 1) * h - rise)
+    if (rotation) c.rotate(rotation)
+    c.drawImage(im, x + l * sw, y + t * sh, (r-l)*sw, (b-t)*sh,
+      (l-px)*w, (t-py)*h, (r-l)*w, (b-t)*h)
+    c.restore()
+  }
+  if (bird || spider) {
+    // Symmetric wing beats, alternating planted outer legs on spiders.
+    const flap = Math.sin(e.motionTime * (e.art === 10 ? 17 : 12) + e.seq)
+    for (const side of [-1, 1]) {
+      const joint = .5 + side * (.5 - neck)
+      const bend = bird ? side * (.41 * flap - .19 * prep + .24 * strike)
+        : .12 * stride + side * (.03 * breath - .08 * prep + .12 * strike)
+      piece(side < 0 ? 0 : joint - .025, 0, side < 0 ? joint + .025 : 1, 1,
+        joint, bird ? .46 : .53, bend, spider ? Math.max(0, stride * side) * 3 : 0)
+    }
+    piece(neck - .025, 0, 1 - neck + .025, 1, .5, .55, .05 * breath,
+      bird ? 1.5 * flap : breath)
+  } else {
+    if (hip) {
+      for (const side of [-1, 1]) {
+        const step = side * planted
+        piece(side < 0 ? 0 : .5, hip - .025, side < 0 ? .5 : 1, 1,
+          .5 + side * .18, hip, step * (style === 'beast' ? .23 : .16),
+          Math.max(0, step) * h * .067)
+      }
+    }
+    const sway = style === 'root' ? .09 : style === 'rock' ? .074 : .033
+    const join = hip || 1
+    c.translate(0, (join - 1) * h)
+    c.rotate(sway * breath - planted * .04 + tilt * .36)
+    c.translate(0, (1 - join) * h)
+    const rise = h * (.013 * breath - .052 * prep + .028 * strike)
+    piece(0, neck - .027, 1, hip ? hip + .035 : 1, .5, join, 0, hip ? rise * .42 : 0)
+    const nod = .063 * Math.sin(beat + .8) + .048 * planted + tilt * .42
+    piece(0, 0, 1, neck + .04, .5, neck, nod, rise)
+  }
+  c.restore()
+}
+
 let ctx,
   playing = '',
   source = null,
@@ -6382,6 +6463,68 @@ async function sound(n) {
   src.start(now, i * 1.5, len)
 }
 
+// Clockwise from north. Arena and grid coordinates share the same direction index.
+const cardinal = [
+  { dx: 0, dy: -1, x: 480, y: 124 },
+  { dx: 1, dy: 0, x: 878, y: 292 },
+  { dx: 0, dy: 1, x: 480, y: 464 },
+  { dx: -1, dy: 0, x: 82, y: 292 },
+]
+const routeTrees = new Map()
+function routeTree(map) {
+  const widths = map.slice(1).map((r) => r.length).concat(1)
+  const key = widths.join(',')
+  if (routeTrees.has(key)) return routeTrees.get(key)
+  // Keep a turn only if every later junction still has space for all its exits.
+  const visited = new Set([0])
+  function expand(cell, depth) {
+    if (depth === widths.length) return []
+    const ways = []
+    for (const [dir, { dx, dy }] of cardinal.entries()) {
+      const next = cell + dx + 32 * dy
+      if (visited.has(next)) continue
+      visited.add(next)
+      const children = expand(next, depth + 1)
+      visited.delete(next)
+      if (children) ways.push({ dir, children })
+    }
+    return ways.length >= widths[depth] ? ways : null
+  }
+  const tree = expand(0, 0)
+  routeTrees.set(key, tree)
+  return tree
+}
+function chartRoute(run) {
+  // Use a separate stream. Opening the map or loading a save must never reroll a fight.
+  let seed = run.routeSeed ?? (run.s * 101 + run.boss + 1)
+  function random() {
+    seed = (seed + 0x6d2b79f5) >>> 0
+    let v = Math.imul(seed ^ (seed >>> 15), seed | 1)
+    v ^= v + Math.imul(v ^ (v >>> 7), v | 61)
+    return ((v ^ (v >>> 14)) >>> 0) / 4294967296
+  }
+  let branches = routeTree(run.map)
+  const trail = [{ col: 0, row: 0, type: run.map[0][0] }]
+  for (let step = 0; step <= run.step; step++) {
+    const options = branches.slice()
+    const exits = (run.map[step + 1] || [9]).map((type, i) => {
+      const { dir } = options.splice(Math.floor(random() * options.length), 1)[0]
+      const { dx, dy, x, y } = cardinal[dir]
+      return { dir, type, i, x, y, col: trail[step].col + dx, row: trail[step].row + dy }
+    })
+    if (step === run.step) {
+      trail[step].type = run.type
+      return { trail, exits, entry: step ? (trail[step].dir + 2) % 4 : -1 }
+    }
+    const selected = exits[run.path[step + 1]]
+    trail.push(selected)
+    branches = branches.find((b) => b.dir === selected.dir).children
+  }
+}
+function gates() {
+  return B.route.exits.slice()
+}
+
 function chooseItem(kind, tiers, exclude = []) {
   let p = rng() * 100,
     g = tiers.findIndex((x) => (p -= x) < 0)
@@ -6442,7 +6585,7 @@ function shopStock() {
           : chooseItem(kind, [55, 30, 12, 3], ids)
     if (id === undefined) continue
     let price = kind === 'part' ? 60 : kind === 'heal' ? (id === 96 ? 25 : 45) : prices[items[id].g]
-    R.drops.push(itemDrop(id, 176 + i * 152, kind === 'part' ? 'part' : 'item', price))
+    R.drops.push(itemDrop(id, 208 + i * 136, kind === 'part' ? 'part' : 'item', price))
     if (kind !== 'part') ids.push(id)
   }
   R.clear = true
@@ -6486,10 +6629,6 @@ function buy() {
       (spare || (d.kind === 'item' && d.id >= 65 && d.id < 95) ? ' · 보관함에 넣었습니다' : ' · 획득'),
   )
   save()
-}
-function gates() {
-  let next = R.map[R.step + 1] || [9]
-  return next.map((type, i) => ({ x: 480 + (i - (next.length - 1) / 2) * 238, y: 99, type, i }))
 }
 function travel() {
   let d = R.drops.find((d) => dist(B.p, d) < 63)
@@ -7275,7 +7414,12 @@ function resetBoard() {
             [615, 340],
           ],
         ][R.shape]
+  const route = chartRoute(R)
+  const entry = cardinal[route.entry]
+  const x = entry ? 480 + entry.dx * 344 : 480
+  const y = entry ? 292 + entry.dy * 124 : R.clear || ![0, 1, 9].includes(R.type) ? 405 : 324
   B = {
+    route,
     time: 0,
     en: [],
     shots: [],
@@ -7290,17 +7434,17 @@ function resetBoard() {
     hitAt: 0,
     opened: 0,
     p: {
-      x: 480,
-      y: R.clear || ![0, 1, 9].includes(R.type) ? 405 : 324,
+      x,
+      y,
       walk: 0,
       run: 0,
       inv: 0,
-      look: 1,
+      look: entry?.dx === 1 ? -1 : 1,
       slow: 0,
     },
     attack: [0, 0, 0],
     cd: [0, 0, 0.2],
-    pets: pets.slice(0, 12).map((f) => ({ f, x: 480, y: 324 })),
+    pets: pets.slice(0, 12).map((f) => ({ f, x, y })),
     ravens: 0,
     shield: count(45) + 2 * bolt(0, 88) + bolt(3, 73),
     obs: obs.map(([x, y], j) => ({ x, y, r: 24, id: R.s + (j % 2) * 6 })),
@@ -7348,6 +7492,11 @@ function enemy(kind, boss = false, elite = false, point) {
     orbit: 0,
     touch: 0,
     trail: 0,
+    motionTime: 0,
+    stride: 0,
+    pace: 0,
+    swing: 0,
+    facing: v.x > B.p.x ? 1 : -1,
     seq: rng() * tau,
   })
   log('foes', art)
@@ -7355,7 +7504,7 @@ function enemy(kind, boss = false, elite = false, point) {
 function wave() {
   B.wave++
   if (R.type === 9) {
-    enemy(0, true, false, { x: 480, y: 213 })
+    enemy(0, true, false, { x: 480, y: B.route.entry === 0 ? 366 : 213 })
     sound('roar')
     return
   }
@@ -7371,6 +7520,7 @@ function enemyAction(e) {
     phase = e.big && e.hp < e.max * 0.5
   e.cd = (e.boss ? 2.45 : e.big ? 2.85 : 3.6 + rng()) * (phase ? 0.69 : 1)
   e.turn++
+  e.swing = 0.36
   const ring = (n, center = a, width = tau) => {
     for (let j = 0; j < n; j++) shot(e, center + ((j - (n - 1) / 2) * width) / n, d, 27, -1, [], e)
   }
@@ -7478,6 +7628,10 @@ function foes(h) {
     let target = e.st[7] && e.lure ? e.lure : p,
       a = angle(e, target),
       d = dist(e, target)
+    const oldX = e.x, oldY = e.y
+    e.motionTime += h * (e.st[0] ? 1 - e.cold : 1)
+    e.swing = Math.max(0, e.swing - h)
+    if (Math.abs(target.x - e.x) > 10) e.facing = e.x > target.x ? 1 : -1
     let v = e.speed * (e.st[0] ? 1 - e.cold : 1) * (family(0) === 1 && d < 115 ? 0.75 : 1)
     if (e.dash > 0) {
       e.dash -= h
@@ -7501,6 +7655,9 @@ function foes(h) {
       if (d > 75 && B.obs.some((o) => dist(e, o) < o.r + e.r * 0.6 + 2)) place(e, a + 1.45, v * h)
     }
     constrain(e)
+    const stride = e.st[4] ? 0 : Math.min(100 * h, Math.hypot(e.x - oldX, e.y - oldY))
+    e.stride += stride * (e.big ? 0.105 : 0.175)
+    e.pace += (Math.min(1, stride / (h * 27 || 1)) - e.pace) * Math.min(1, h * 13)
     if (dist(e, p) < e.r + 14) {
       if (e.touch < B.time) {
         e.touch = B.time + 0.55
@@ -7601,6 +7758,78 @@ function stepBoard(h, x, y) {
     if (B.wave < R.waves) B.gap = 1.1
     else clearBattle()
   }
+}
+
+function drawExits() {
+  const open = R.clear
+  for (const g of B.route.exits) {
+    const { dx, dy } = cardinal[g.dir]
+    const x = g.x, y = g.y - 5
+    c.save()
+    if (open) {
+      const glow = c.createRadialGradient(x, y, 6, x, y, 56)
+      glow.addColorStop(0, '#ffcd79c0')
+      glow.addColorStop(1, '#ffc46b00')
+      c.fillStyle = glow
+      c.fillRect(x - 56, y - 56, 112, 112)
+    } else c.globalAlpha = 0.82
+    stamp(c, 'ui', open ? 32 : 33, x, y, 72, 74)
+    if (open) {
+      stamp(c, 'ui', R.step === 7 ? 35 : 7 + g.type, x, y, 33)
+      const distance = 46 + 2 * Math.sin(5 * B.time)
+      stamp(c, 'ui', 29, x + dx * distance, y + dy * distance, 20, 20, Math.atan2(dy, dx))
+      ink(R.step === 7 ? '기억' : rooms[g.type], x, y + (dy === 1 ? -46 : 46), 17, '#ffe3a2')
+    }
+    c.restore()
+  }
+}
+
+function miniMap() {
+  const { trail, exits } = B.route
+  const current = trail.at(-1)
+  const cells = trail.concat(exits)
+  const cols = cells.map((g) => g.col), rows = cells.map((g) => g.row)
+  const left = Math.min(...cols), top = Math.min(...rows)
+  const width = Math.max(...cols) - left, height = Math.max(...rows) - top
+  // Equal scale on both axes keeps a turn on the map aligned with a door in the room.
+  const unit = Math.min(31, 160 / (width || 1), 110 / (height || 1))
+  const x = (g) => 782 - safe.right + (g.col - left - width / 2) * unit
+  const y = (g) => Math.max(39, 20 + height * unit / 2) + (g.row - top - height / 2) * unit
+  const r = Math.min(12, unit * 0.44)
+  c.save()
+  c.lineCap = 'round'
+  function link(a, b, color, dashed) {
+    c.beginPath()
+    c.moveTo(x(a), y(a))
+    c.lineTo(x(b), y(b))
+    c.lineWidth = 4
+    c.strokeStyle = '#130d09b0'
+    c.stroke()
+    if (dashed) c.setLineDash([3, 4])
+    c.lineWidth = 2
+    c.strokeStyle = color
+    c.stroke()
+    c.setLineDash([])
+  }
+  for (let i = 1; i < trail.length; i++) link(trail[i - 1], trail[i], '#b19a70')
+  for (const g of exits) link(current, g, R.clear ? '#ffd283' : '#c1ac88', !R.clear)
+  function node(g, size, outline, bg, icon) {
+    circ(x(g), y(g), size + 1, '#100a08', true)
+    circ(x(g), y(g), size, bg, true)
+    if (icon !== undefined) stamp(c, 'ui', icon, x(g), y(g), size * 1.72)
+    c.lineWidth = 1.4
+    circ(x(g), y(g), size, outline)
+  }
+  for (const g of trail) {
+    if (g !== current) node(g, r * 0.56, '#b6a374', '#584531')
+  }
+  for (const g of exits) {
+    if (R.clear) node(g, r, '#ffc467', '#2b1811', R.step === 7 ? 35 : 7 + g.type)
+    else node(g, r * 0.67, '#958672', '#201914', 28)
+  }
+  node(current, r, '#fff2c9', '#9e3022', 7 + R.type)
+  circ(x(current), y(current), r + 2.7, '#fff1c3')
+  c.restore()
 }
 
 function ink(text, x, y, size = 16, color = '#ffedc8', align = 'center') {
@@ -7713,12 +7942,7 @@ function scenery() {
     soft({ x: o.x, y: o.y + 19 }, 35)
     stamp(c, 'objects', o.id, o.x, o.y - 5, 76)
   }
-  for (let g of gates()) {
-    let open = R.clear
-    stamp(c, 'ui', open ? 32 : 33, g.x, 87, 70, 76)
-    stamp(c, 'ui', 7 + g.type, g.x, 86, 34)
-    if (open) ink(R.step === 7 ? '기억' : rooms[g.type], g.x, 129, 15)
-  }
+  drawExits()
 }
 function monster(e) {
   let w = e.boss
@@ -7734,39 +7958,9 @@ function monster(e) {
   }
   let y = e.y + e.r
   soft({ x: e.x, y }, w * 0.35)
-  c.save()
-  let phase = clock * (e.boss ? 4 : 7) + e.seq,
-    leap = Math.sin(phase),
-    prep = e.cd < 0.55
-  c.translate(e.x, y - (e.kind === 3 ? 10 + 7 * leap : Math.abs(leap) * 3))
-  c.scale(e.x > B.p.x ? 1 : -1, 1)
-  c.rotate((e.flash ? 0.14 : 0) + (e.dash > 0 ? -0.29 : prep ? 0.13 : leap * 0.055))
-  if (e.flash > 0) c.globalAlpha = 0.83
-  let a = tile('foes', e.art)
-  if (a) {
-    let [im, x, v, sw, sh] = a,
-      k = w / Math.max(sw, sh),
-      W = sw * k,
-      H = sh * k
-    let split = e.boss ? [0.41, 0.28, 0.35, 0.58, 0.32, 0.33, 0.31, 0.38, 0.5, 0.31][R.boss] : 0.42
-    c.drawImage(
-      im,
-      x,
-      v + sh * split,
-      sw,
-      sh * (1 - split),
-      -W / 2,
-      -H * (1 - split),
-      W,
-      H * (1 - split),
-    )
-    c.translate(0, -H * (1 - split))
-    c.rotate((prep ? -0.13 : leap * 0.055) * (e.art % 2 ? 1 : -1))
-    c.drawImage(im, x, v, sw, sh * (split + 0.035), -W / 2, -H * split, W, H * (split + 0.035))
-  }
-  c.restore()
+  animateMonster(e, w, y)
   c.globalAlpha = 1
-  if (prep) ink('!', e.x, y - w * 0.88, 22, '#ff7057')
+  if (e.cd < 0.55 && !e.st[1] && !e.st[5]) ink('!', e.x, y - w * 0.88, 22, '#ff7057')
   if (!e.boss && e.hp < e.max) bar(e.x - 19, y + 4, 38, 4, e.hp / e.max)
   let j = 0
   for (let i = 0; i < 8; i++) if (e.st[i]) stamp(c, 'ui', 17 + i, e.x - 11 + j++ * 13, y - w * 0.84, 19)
@@ -7792,35 +7986,12 @@ function hud() {
   ink(R.s + 1 + '장   ' + chapters[R.s] + '   ·   ' + (R.step + 1) + ' / 8', 480, 24, 20)
   let boss = B.en.find((e) => e.boss)
   if (boss) {
-    bar(296, 509 - safe.bottom, 368, 13, boss.hp / boss.max)
-    ink(bosses[R.boss], 480, 490 - safe.bottom, 18)
+    const line = B.route.exits[0].dir === 2 ? 69 : 509 - safe.bottom
+    bar(296, line, 368, 13, boss.hp / boss.max)
+    ink(bosses[R.boss], 480, line - 19, 18)
   } else if (!R.clear && [0, 1].includes(R.type))
     ink(rooms[R.type] + '   ' + B.wave + ' / ' + R.waves, 480, 49, 14)
-  let X = (i) => 696 - safe.right + i * 27,
-    Y = (i, j) => 37 + (j - (R.map[i].length - 1) / 2) * 22
-  c.lineWidth = 1
-  c.strokeStyle = '#d5c59b8a'
-  c.beginPath()
-  for (let i = 0; i < 7; i++)
-    R.map[i].forEach((_, j) =>
-      R.map[i + 1].forEach((_, k) => {
-        c.moveTo(X(i), Y(i, j))
-        c.lineTo(X(i + 1), Y(i + 1, k))
-      }),
-    )
-  c.stroke()
-  R.map.forEach((row, i) =>
-    row.forEach((type, j) => {
-      let x = X(i),
-        y = Y(i, j),
-        known = i === 7 || i === R.step + 1 || R.path[i] === j
-      circ(x, y, known ? 10 : 4, known ? '#231711' : '#a7997d', true)
-      if (known) {
-        stamp(c, 'ui', 7 + type, x, y, 18)
-        circ(x, y, 10, i === R.step ? '#fff4a9' : i < R.step ? '#a78b4b' : '#ce704f')
-      }
-    }),
-  )
+  miniMap()
   if (pointer) {
     let { x, y, u, v } = pointer
     circ(x, y, 50, '#100d0b65', true)
@@ -7830,16 +8001,16 @@ function hud() {
   if (R.clear && !B.near)
     ink(
       R.type === 3
-        ? '상품 가까이에서 구매하세요   ·   위쪽 문으로 이동'
+        ? '상품 옆에서 구매하거나 열린 문으로 이동하세요'
         : R.drops.some((d) => d.choice)
           ? '보상 옆에서 획득을 누르세요'
-          : '위쪽 문으로 걸어가세요',
+          : '열린 문으로 걸어가세요',
       480,
-      507,
+      49,
       16,
     )
   if (!R.s && !R.step && !R.clear && B.time < 6)
-    ink('왼쪽 화면을 끌거나 방향키로 이동하세요   ·   공격은 자동입니다', 480, 509, 16)
+    ink('왼쪽 화면을 끌거나 방향키로 이동하세요   ·   공격은 자동입니다', 480, 517 - safe.bottom, 16)
 }
 function drawBattle() {
   scenery()
@@ -7852,7 +8023,7 @@ function drawBattle() {
   c.globalAlpha = 0.56
   for (let t of B.traps) stamp(c, 'fx', t.id, t.x, t.y, t.id === 21 ? 56 : t.r * 1.8)
   c.globalAlpha = 1
-  if (R.type === 5) stamp(c, 'objects', 16, 480, 174, 82)
+  if (R.type === 5) stamp(c, 'objects', 16, 480, 205, 65)
   for (let d of B.loot) stamp(c, 'ui', d.coin ? 1 : 0, d.x, d.y, d.coin ? 21 : 28)
   for (let d of R.drops) {
     let tint = d.kind === 'part' ? '#ebcd8f' : dyes[items[d.id].g]

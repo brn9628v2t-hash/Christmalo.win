@@ -89,6 +89,45 @@ const pw = require('playwright'),
         .map((n) => img(n).decode()),
     )
   })
+  const changed = await Ev(() => {
+    c.save()
+    c.resetTransform()
+    let n = 0
+    for (let art = 0; art < foeNames.length; art++) {
+      function sample(t) {
+        c.clearRect(0, 0, 200, 200)
+        animateMonster({
+          art, x: 100, st: [], cd: 1.2, seq: 0, stride: t * 7, pace: 1,
+          motionTime: t, swing: 0, flash: 0, facing: 1,
+        }, 136, 175)
+        return c.getImageData(0, 0, 200, 200).data
+      }
+      let first = sample(0), second = sample(.21), diff = 0
+      for (let i = 3; i < first.length; i += 4)
+        if (Math.abs(first[i] - second[i]) > 10) diff++
+      if (diff > 40) n++
+    }
+    c.restore()
+    return n
+  })
+  assert.equal(changed, 47)
+  for (const [dir, key] of ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].entries()) {
+    await page.evaluate((dir) => {
+      stage(0)
+      R.clear = true
+      R.routeSeed = 0
+      while (chartRoute(R).exits[0].dir !== dir) R.routeSeed++
+      resetBoard()
+      const {dx, dy, x, y} = cardinal[dir]
+      Object.assign(B.p, { x: x - dx * 80, y: y - dy * 80 })
+      B.time = 1
+    }, dir)
+    await page.keyboard.down(key)
+    await page.waitForFunction(() => R.step === 1)
+    await page.keyboard.up(key)
+    assert.equal(await Ev(() => B.route.entry), (dir + 2) % 4)
+  }
+  console.log('47 animated sprites and 4 keyboard exits OK')
   for (let i = 0; i < 6; i++) {
     await page.evaluate((s) => {
       R.body = [24, 25, 6, 15]

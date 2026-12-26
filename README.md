@@ -9,7 +9,7 @@
 
 - 휴대폰을 가로로 돌린다. 오프닝은 화면을 눌러 넘긴다. 한 번 감상하면 다음 여정부터 생략된다. 설정에서 다시 볼 수 있다.
 - 왼쪽 화면을 끌거나 WASD 또는 방향키로 움직인다. 각 팔은 사거리 내의 적을 따로 겨냥한다. 붉은 문양과 투사체에서 벗어난다.
-- 바닥의 물건에 다가가 획득을 누른다. 키보드에서는 E 또는 스페이스도 된다. 갈림길에서는 원하는 위쪽 문으로 걸어간다.
+- 바닥의 물건에 다가가 획득을 누른다. 키보드에서는 E 또는 스페이스도 된다. 갈림길에서는 상하좌우에 열린 문 중 하나로 걸어간다. 미니맵의 붉은 이중 원은 현재 위치, 작은 갈색 원은 지나온 방이다. 자물쇠가 금색 아이콘으로 바뀌면 해당 방향에 목적지가 드러난다.
 - 빈 곳에는 신체가 바로 붙는다. 부위 교환과 부착물 관리는 봉합실에서 한다. 도감은 발견 기록을 보존한다.
 - 우측 상단이나 Esc로 멈춘다. 전투 중 나가면 그 방의 진입 시점이 복원된다. 도감, 설정, 시도는 브라우저 출처별로 저장된다. 구버전과는 별개다.
 
@@ -26,8 +26,13 @@ Node 22 이상에서 `npm install`, `npm run build`, `npm test` 순서로 실행
 - [신규 개발 브랜치](https://github.com/brn9628v2t-hash/Christmalo.win/tree/christmas-in-pieces)
 - [구버전 보존 브랜치](https://github.com/brn9628v2t-hash/Christmalo.win/tree/archive/pre-engraving)
 
-## 검수판 2 재검사
-`npm test`에는 아이템 144건과 60Hz 이동 모의시험 5회가 포함된다. 로컬 서버를 켜고 `node tests/loading.cjs`를 실행하면 몬스터 원화 로딩 실패 및 복구를 검사한다. 공개용 검수 경로는 `node tools/review-pages.mjs <Pages 작업 트리>/cip-review`로 구성하며 루트의 구버전은 그대로 둔다. 신체 원화는 승인 전까지 pending에만 보관한다.
+## 검수판 3
+[동작과 출구 영상](docs/screens/doors-motion.mp4) · [전투 중](docs/screens/doors-closed.png) · [개방 후](docs/screens/doors-open.png)
+
+걷기와 비행, 부유 동작은 동작 유형과 개체별 속도가 다르다. 각 장의 길은 새로 배치한다. 다음 방에 들어서면 지나온 방향에서는 다시 문이 열리지 않는다. 예를 들어 왼쪽 문으로 나가면 다음 화면의 오른쪽에서 등장한다. 신체 시안은 기존 검수 상태를 유지한다.
+
+## 재검사
+`npm test`에는 아이템 144건, 경로 6,912개 및 60Hz 이동 모의시험 5회가 포함된다. 로컬 서버를 켜고 `node tests/loading.cjs`를 실행하면 몬스터 원화 로딩 실패 및 복구를 검사한다. 공개용 검수 경로는 `node tools/review-pages.mjs <Pages 작업 트리>/cip-review`로 구성하며 루트의 구버전은 그대로 둔다. 신체 원화는 승인 전까지 pending에만 보관한다.
 
 ## 원화와 실제 화면
 [신체 48종](art_source/review_sheets/parts.png) · [계열별 12종](art_source/review_sheets/families.png) · [혼합 조합](art_source/review_sheets/mixed.png) · [부위가 빠진 조합](art_source/review_sheets/partial.png) · [게임 크기](art_source/review_sheets/scale.png) · [몬스터와 보스](art_source/review_sheets/monsters.png) · [아이템 100종](art_source/review_sheets/items.png) · [6개 장 실제 화면](docs/screens/stages.jpg)
