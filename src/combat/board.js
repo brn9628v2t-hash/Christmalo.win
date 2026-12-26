@@ -43,7 +43,7 @@ function resetBoard() {
     queue: [],
     warn: [],
     traps: [],
-    loot: [],
+    loot: R.clear ? (R.hearts || []).map((h) => ({ ...h, coin: 0 })) : [],
     money: 0,
     wave: 0,
     hitAt: 0,
@@ -263,7 +263,7 @@ function foes(h) {
     if (dist(e, p) < e.r + 14) {
       if (e.touch < B.time) {
         e.touch = B.time + 0.55
-        if ((family(3) === 4 && p.run >= 2) || bolt(3, 91) || bolt(3, 69) || count(51)) {
+        if ((family(3) === 4 && p.run >= 2) || bolt(3, 91) || bolt(3, 69) || (p.walk && count(51))) {
           wound(e, (family(3) === 4 ? 14 : 0) + bolt(3, 91) * 12 + bolt(3, 69) * 9)
           status(e, 6, 12)
         }
@@ -318,7 +318,13 @@ function move(h, x, y) {
       }
       q.taken = true
     }
-  B.loot = B.loot.filter((x) => !x.taken)
+  if (B.loot.some((x) => x.taken)) {
+    B.loot = B.loot.filter((x) => !x.taken)
+    if (R.clear) {
+      R.hearts = B.loot.map(({ x, y }) => ({ x, y }))
+      save()
+    }
+  }
 }
 function stepBoard(h, x, y) {
   if (B.dead) {

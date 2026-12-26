@@ -5,7 +5,7 @@ let ctx,
   sfxGain,
   buffers = {},
   want = 'theme',
-  suspended = false,
+  currentTrack = null,
   lastFX = {}
 const noises =
   'tap page door thunder rain rise snap break stitch stamp loot coin heal close spawn hit kill hurt death roar win unlock'.split(
@@ -53,6 +53,8 @@ async function music(n) {
   }
   if (playing !== n) return
   if (source) source.stop()
+  if (currentTrack && currentTrack !== n) delete buffers[currentTrack]
+  currentTrack = n
   source = ctx.createBufferSource()
   source.buffer = data
   source.loop = true

@@ -24,6 +24,7 @@ require('./engine.cjs')(() => {
       ])
     R.hp = stats().max
     direct(s, type, s < 4 ? s * 2 + int(0, 1) : s + 4, true)
+    let initialItems = [...R.items, ...R.links.flat()]
     while (!B.dead && !R.clear && B.time < 125) auto(policy)
     add('장 ' + (s + 1))
     add('전략 ' + policy)
@@ -31,7 +32,7 @@ require('./engine.cjs')(() => {
     if (type === 9) add('보스 ' + bosses[R.boss])
     for (let k = 0; k < 4; k++) add(slots[k] + ' ' + clans[family(k)])
     add('양팔 ' + family(1) + '+' + family(2))
-    for (let id of new Set([...R.items, ...R.links.flat()])) add('아이템 ' + items[id].name)
+    for (let id of new Set(initialItems)) add('아이템 ' + items[id].name)
     for (let id of M.status) add('상태 ' + statusNames[id])
     for (let id of M.reactions) add('반응 ' + reactions[id][0])
   }

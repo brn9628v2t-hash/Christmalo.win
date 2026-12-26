@@ -25,3 +25,9 @@ Node 22 이상에서 `npm install`, `npm run build`, `npm test` 순서로 실행
 - [신체 조립 및 관절 검수판](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/art_source/review_sheets/review.html)
 - [신규 개발 브랜치](https://github.com/brn9628v2t-hash/Christmalo.win/tree/christmas-in-pieces)
 - [구버전 보존 브랜치](https://github.com/brn9628v2t-hash/Christmalo.win/tree/archive/pre-engraving)
+
+## 검수판 2 재검사
+`npm test`에는 아이템 144건과 60Hz 이동 모의시험 5회가 포함된다. 로컬 서버를 켜고 `node tests/loading.cjs`를 실행하면 몬스터 원화 로딩 실패 및 복구를 검사한다. 공개용 검수 경로는 `node tools/review-pages.mjs <Pages 작업 트리>/cip-review`로 구성하며 루트의 구버전은 그대로 둔다. 신체 원화는 승인 전까지 pending에만 보관한다.
+
+## 원화와 실제 화면
+[신체 48종](art_source/review_sheets/parts.png) · [계열별 12종](art_source/review_sheets/families.png) · [혼합 조합](art_source/review_sheets/mixed.png) · [부위가 빠진 조합](art_source/review_sheets/partial.png) · [게임 크기](art_source/review_sheets/scale.png) · [몬스터와 보스](art_source/review_sheets/monsters.png) · [아이템 100종](art_source/review_sheets/items.png) · [6개 장 실제 화면](docs/screens/stages.jpg)

@@ -36,11 +36,41 @@ function valid(x) {
         r.step >= 0 &&
         r.step < 8 &&
         r.hp > 0 &&
+        Number.isFinite(r.hp) &&
+        (r.hearts === undefined ||
+          (Array.isArray(r.hearts) &&
+            r.hearts.every((q) => q && Number.isFinite(q.x) && Number.isFinite(q.y)))) &&
+        (r.coinFraction === undefined ||
+          (Number.isInteger(r.coinFraction) && r.coinFraction >= 0 && r.coinFraction < 100)) &&
+        r.waves >= 1 &&
+        r.waves <= 4 &&
+        Number.isInteger(r.waves) &&
+        Number.isInteger(r.variant) &&
+        r.variant >= 0 &&
+        r.variant <= 2 &&
+        Number.isInteger(r.event) &&
+        events[r.event] &&
+        (!r.puz ||
+          (Number.isInteger(r.puz.n) &&
+            r.puz.n >= 3 &&
+            r.puz.n <= 5 &&
+            Array.isArray(r.puz.seq) &&
+            r.puz.seq.length === r.puz.n &&
+            Array.isArray(r.puz.angles) &&
+            r.puz.angles.length === r.puz.n &&
+            r.puz.angles.every((x) => Number.isInteger(x) && x >= 0 && x <= 3))) &&
+        r.dice &&
+        typeof r.dice === 'object' &&
         r.body?.length === 4 &&
         r.body.every((id, k) => id === -1 || (id >= 0 && id < 48 && id % 4 === k)) &&
         (r.body[1] >= 0 || r.body[2] >= 0) &&
         r.links?.length === 4 &&
-        r.links.every((x) => Array.isArray(x) && x.length <= 2 && x.every((i) => i >= 65 && i < 95)) &&
+        r.links.every(
+          (x, k) =>
+            Array.isArray(x) &&
+            x.length <= 2 &&
+            x.every((i) => i >= 65 && i < 95 && items[i]?.fit.includes(k) && r.body[k] >= 0),
+        ) &&
         r.map?.length === 8 &&
         r.map.every(
           (row) => Array.isArray(row) && row.length && row.every((t) => Number.isInteger(t) && rooms[t]),
@@ -143,6 +173,7 @@ function enter(index) {
   Object.assign(R, {
     step,
     type,
+    hearts: [],
     puz: null,
     clear: false,
     used: false,

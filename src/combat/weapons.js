@@ -173,7 +173,7 @@ function passive(h) {
     })
   if (count(54) || body(71))
     pulse('magnet', 4, () => {
-      for (let e of B.en) place(e, angle(e, p), 58)
+      for (let e of B.en) place(e, angle(e, p), Math.min(dist(e, p), 58 * (count(54) + body(71))))
     })
   if (!p.walk && count(52))
     pulse('still', 2.3, () => {

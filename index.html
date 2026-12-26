@@ -5848,7 +5848,6 @@ let R,
   M,
   B,
   mode = '',
-  lastScreen = '',
   control = {},
   pointer = null,
   dt = 0,
@@ -5946,11 +5945,41 @@ function valid(x) {
         r.step >= 0 &&
         r.step < 8 &&
         r.hp > 0 &&
+        Number.isFinite(r.hp) &&
+        (r.hearts === undefined ||
+          (Array.isArray(r.hearts) &&
+            r.hearts.every((q) => q && Number.isFinite(q.x) && Number.isFinite(q.y)))) &&
+        (r.coinFraction === undefined ||
+          (Number.isInteger(r.coinFraction) && r.coinFraction >= 0 && r.coinFraction < 100)) &&
+        r.waves >= 1 &&
+        r.waves <= 4 &&
+        Number.isInteger(r.waves) &&
+        Number.isInteger(r.variant) &&
+        r.variant >= 0 &&
+        r.variant <= 2 &&
+        Number.isInteger(r.event) &&
+        events[r.event] &&
+        (!r.puz ||
+          (Number.isInteger(r.puz.n) &&
+            r.puz.n >= 3 &&
+            r.puz.n <= 5 &&
+            Array.isArray(r.puz.seq) &&
+            r.puz.seq.length === r.puz.n &&
+            Array.isArray(r.puz.angles) &&
+            r.puz.angles.length === r.puz.n &&
+            r.puz.angles.every((x) => Number.isInteger(x) && x >= 0 && x <= 3))) &&
+        r.dice &&
+        typeof r.dice === 'object' &&
         r.body?.length === 4 &&
         r.body.every((id, k) => id === -1 || (id >= 0 && id < 48 && id % 4 === k)) &&
         (r.body[1] >= 0 || r.body[2] >= 0) &&
         r.links?.length === 4 &&
-        r.links.every((x) => Array.isArray(x) && x.length <= 2 && x.every((i) => i >= 65 && i < 95)) &&
+        r.links.every(
+          (x, k) =>
+            Array.isArray(x) &&
+            x.length <= 2 &&
+            x.every((i) => i >= 65 && i < 95 && items[i]?.fit.includes(k) && r.body[k] >= 0),
+        ) &&
         r.map?.length === 8 &&
         r.map.every(
           (row) => Array.isArray(row) && row.length && row.every((t) => Number.isInteger(t) && rooms[t]),
@@ -6053,6 +6082,7 @@ function enter(index) {
   Object.assign(R, {
     step,
     type,
+    hearts: [],
     puz: null,
     clear: false,
     used: false,
@@ -6276,7 +6306,7 @@ let ctx,
   sfxGain,
   buffers = {},
   want = 'theme',
-  suspended = false,
+  currentTrack = null,
   lastFX = {}
 const noises =
   'tap page door thunder rain rise snap break stitch stamp loot coin heal close spawn hit kill hurt death roar win unlock'.split(
@@ -6324,6 +6354,8 @@ async function music(n) {
   }
   if (playing !== n) return
   if (source) source.stop()
+  if (currentTrack && currentTrack !== n) delete buffers[currentTrack]
+  currentTrack = n
   source = ctx.createBufferSource()
   source.buffer = data
   source.loop = true
@@ -6534,6 +6566,7 @@ function clearBattle() {
   R.coins += B.money
   B.money = 0
   B.loot = B.loot.filter((x) => !x.coin)
+  R.hearts = B.loot.map(({ x, y }) => ({ x, y }))
   heal(count(41) * 3 + (R.type === 9 ? stats().max * 0.2 : 0))
   if (R.type === 9) {
     sound('win')
@@ -6787,7 +6820,7 @@ function status(e, i, d, strong = false) {
     e.stacks[i] = Math.min(i === 2 ? 3 : 5, (e.stacks[i] || 0) + 1)
     e.dot[i] = Math.max(d, e.dot[i] || 0)
   }
-  if (i === 5 && !s[5] && count(36)) area(e, 95, d * count(36))
+  if (i === 5 && !s[5] && count(36)) area(e, 95, Math.max(8, d) * count(36))
   if (i === 6) {
     if (s[4]) react(e, 3, d)
     if (s[5]) react(e, 7, d)
@@ -6879,7 +6912,7 @@ function take(d, e, ranged = false, hazard = false) {
     0.15 * bolt(0, 85) +
     (ranged ? 0.2 * count(16) : 0) +
     (hazard ? 0.3 * count(50) : 0) +
-    (R.hp < stats().max * 0.2 ? 0.25 * count(46) : 0)
+    (R.hp <= stats().max * 0.2 ? 0.25 * count(46) : 0)
   R.hp -= d * (1 - Math.min(0.8, reduce))
   p.inv = 0.7
   sound('hurt')
@@ -6904,10 +6937,11 @@ function kills() {
       M.kills++
       sound('kill')
       fx(e, e.boss ? 12 : 25, e.big ? 128 : 52, 0.48)
-      let coins = Math.round(
-        (e.boss ? int(40, 60) : e.big ? int(15, 25) : e.kind === 4 ? int(3, 5) : int(1, 2)) *
-          (1 + 0.15 * count(9) + 0.3 * count(62)),
-      )
+      // Carry fractional bonuses as hundredths between kills and rooms.
+      const base = e.boss ? int(40, 60) : e.big ? int(15, 25) : e.kind === 4 ? int(3, 5) : int(1, 2)
+      const bonus = (R.coinFraction || 0) + base * (15 * count(9) + 30 * count(62))
+      const coins = base + Math.floor(bonus / 100)
+      R.coinFraction = bonus % 100
       B.money += coins
       B.loot.push({ x: e.x, y: e.y, coin: coins })
       if (rng() < 0.035 + (family(0) === 0 ? 0.08 : 0) + 0.03 * count(14))
@@ -7107,7 +7141,7 @@ function passive(h) {
     })
   if (count(54) || body(71))
     pulse('magnet', 4, () => {
-      for (let e of B.en) place(e, angle(e, p), 58)
+      for (let e of B.en) place(e, angle(e, p), Math.min(dist(e, p), 58 * (count(54) + body(71))))
     })
   if (!p.walk && count(52))
     pulse('still', 2.3, () => {
@@ -7250,7 +7284,7 @@ function resetBoard() {
     queue: [],
     warn: [],
     traps: [],
-    loot: [],
+    loot: R.clear ? (R.hearts || []).map((h) => ({ ...h, coin: 0 })) : [],
     money: 0,
     wave: 0,
     hitAt: 0,
@@ -7470,7 +7504,7 @@ function foes(h) {
     if (dist(e, p) < e.r + 14) {
       if (e.touch < B.time) {
         e.touch = B.time + 0.55
-        if ((family(3) === 4 && p.run >= 2) || bolt(3, 91) || bolt(3, 69) || count(51)) {
+        if ((family(3) === 4 && p.run >= 2) || bolt(3, 91) || bolt(3, 69) || (p.walk && count(51))) {
           wound(e, (family(3) === 4 ? 14 : 0) + bolt(3, 91) * 12 + bolt(3, 69) * 9)
           status(e, 6, 12)
         }
@@ -7525,7 +7559,13 @@ function move(h, x, y) {
       }
       q.taken = true
     }
-  B.loot = B.loot.filter((x) => !x.taken)
+  if (B.loot.some((x) => x.taken)) {
+    B.loot = B.loot.filter((x) => !x.taken)
+    if (R.clear) {
+      R.hearts = B.loot.map(({ x, y }) => ({ x, y }))
+      save()
+    }
+  }
 }
 function stepBoard(h, x, y) {
   if (B.dead) {
@@ -7741,19 +7781,22 @@ function bar(x, y, w, h, t) {
   c.strokeRect(x, y, w, h)
 }
 function hud() {
+  c.save()
+  c.translate(safe.left, 0)
   bar(61, 22, 154, 17, R.hp / stats().max)
   stamp(c, 'ui', 0, 49, 31, 44)
   ink(Math.ceil(R.hp) + ' / ' + stats().max, 139, 31, 15)
   stamp(c, 'ui', 1, 49, 65, 26)
   ink(R.coins + '', 68, 66, 16, '#f2d28b', 'left')
+  c.restore()
   ink(R.s + 1 + '장   ' + chapters[R.s] + '   ·   ' + (R.step + 1) + ' / 8', 480, 24, 20)
   let boss = B.en.find((e) => e.boss)
   if (boss) {
-    bar(296, 509, 368, 13, boss.hp / boss.max)
-    ink(bosses[R.boss], 480, 490, 18)
+    bar(296, 509 - safe.bottom, 368, 13, boss.hp / boss.max)
+    ink(bosses[R.boss], 480, 490 - safe.bottom, 18)
   } else if (!R.clear && [0, 1].includes(R.type))
     ink(rooms[R.type] + '   ' + B.wave + ' / ' + R.waves, 480, 49, 14)
-  let X = (i) => 696 + i * 27,
+  let X = (i) => 696 - safe.right + i * 27,
     Y = (i, j) => 37 + (j - (R.map[i].length - 1) / 2) * 22
   c.lineWidth = 1
   c.strokeStyle = '#d5c59b8a'
@@ -7938,7 +7981,10 @@ function render() {
   c.setTransform(cv.width / 960, 0, 0, cv.height / 540, 0, 0)
   c.fillStyle = '#000'
   c.fillRect(0, 0, 960, 540)
-  if (mode === 'story') drawStory()
+  if (mode === 'play' && waitingForArt) {
+    ink('삽화를 불러오는 중', 480, 260, 19)
+    ink(roomArt.filter((n) => images[n]?.naturalWidth).length + ' / ' + roomArt.length, 480, 296, 15)
+  } else if (mode === 'story') drawStory()
   else if (R && B && ['play', 'tailor', 'rest', 'pause', 'puzzle', 'event', 'memory'].includes(mode))
     drawBattle()
   else {
@@ -8069,6 +8115,26 @@ function home() {
       '</button>',
   )
 }
+let roomArt = [],
+  waitingForArt = false
+function roomReady() {
+  if (!waitingForArt) return true
+  const broken = roomArt.find((n) => images[n].complete && !images[n].naturalWidth)
+  if (broken) {
+    screen(
+      'missing',
+      panel(
+        '그림을 불러오지 못했습니다',
+        '<p>연결 상태를 확인한 뒤 다시 시도하세요.</p>' +
+          btn('retry', '다시 시도') +
+          btn('home', '첫 화면'),
+      ),
+    )
+    return false
+  }
+  waitingForArt = !roomArt.every((n) => images[n].complete && images[n].naturalWidth)
+  return !waitingForArt
+}
 function play() {
   if (!B) return
   screen(
@@ -8078,8 +8144,14 @@ function play() {
       '</button><div id="prompt"></div>',
   )
   loadArt()
-  img((R.type === 9 ? 'lair' : 'field') + R.s)
-  if ([2, 3, 4, 5].includes(R.type)) img('special')
+  const scene = [2, 3, 4, 5].includes(R.type) ? 'special' : (R.type === 9 ? 'lair' : 'field') + R.s
+  // Hold the combat clock until monsters, warnings and player sprites are visible.
+  roomArt = [scene, ...Object.keys(atlas)]
+  img(scene)
+  waitingForArt = true
+  for (const n of Object.keys(images)) {
+    if (/^(field|lair)/.test(n) && n !== scene && n !== 'field' + R.s) delete images[n]
+  }
   if (B.near) promptDrop()
 }
 function promptDrop() {
@@ -8286,6 +8358,10 @@ function act(id) {
     if (M.intro) return startRun()
     return story('opening')
   }
+  if (a === 'retry') {
+    for (const n of roomArt) if (!images[n]?.naturalWidth) delete images[n]
+    return play()
+  }
   if (a === 'continue') return R.memory ? chapterEnd() : resumeRoom()
   if (a === 'home') return home()
   if (a === 'play') return play()
@@ -8359,7 +8435,12 @@ function act(id) {
   if (mode === 'tailor') modify(a, i)
 }
 
+const safe = { left: 0, right: 0, bottom: 0 }
 function resize() {
+  const rect = ui.getBoundingClientRect()
+  safe.left = (960 * rect.left) / innerWidth
+  safe.right = (960 * (innerWidth - rect.right)) / innerWidth
+  safe.bottom = (540 * Math.max(0, innerHeight - rect.bottom)) / innerHeight
   let scale = Math.min(2, devicePixelRatio, 1800 / innerWidth)
   cv.width = Math.round(innerWidth * scale)
   cv.height = Math.round(innerHeight * scale)
@@ -8457,7 +8538,7 @@ function frame(now) {
   dt = Math.min(0.075, Math.max(0, (now - prev) / 1000))
   clock += dt
   prev = now
-  if (mode === 'play') {
+  if (mode === 'play' && roomReady()) {
     let held = (a, b) => control[a] || control[b] || 0
     let x = pointer?.u ?? held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft'),
       y = pointer?.v ?? held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp')

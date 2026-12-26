@@ -1,10 +1,79 @@
 require('./engine.cjs')(() => {
+  const walk = process.argv.includes('--walk')
+  const h = 1 / 60
+  let traveled = 0,
+    awards = 0,
+    exits = 0
+  function walkTo(goal, door) {
+    // Breadth-first search for a corridor, then send only movement vectors.
+    const room = B,
+      queue = [{ x: B.p.x, y: B.p.y }],
+      checked = new Set()
+    let target
+    for (let i = 0; i < queue.length; i++) {
+      const at = queue[i]
+      if (dist(at, goal) < (door ? 28 : 48)) {
+        target = at
+        break
+      }
+      for (let j = 0; j < 8; j++) {
+        const q = vec(at, (j * tau) / 8, j % 2 ? Math.SQRT2 * 12 : 12)
+        const index = Math.round(q.x / 12) * 80 + Math.round(q.y / 12)
+        if (checked.has(index)) continue
+        checked.add(index)
+        if (q.x < 48 || q.y < 88 || q.x > 912 || q.y > 496) continue
+        let next = { ...q }
+        constrain(next)
+        if (dist(q, next) > 1) continue
+        if (family(3) !== 9 && B.obs.some((o) => dist(o, q) < o.r + 14)) continue
+        if (door && gates().some((g) => g.i !== goal.i && dist(g, q) < 45 && dist(g, q) < dist(g, at)))
+          continue
+        queue.push({ ...q, prev: at })
+      }
+    }
+    assert(
+      target,
+      'missing navigable route to ' +
+        JSON.stringify({ goal, p: B.p, g: gates(), n: queue.length, obs: B.obs, shape: R.shape }),
+    )
+    let path = []
+    while (target.prev) {
+      path.unshift(target)
+      target = target.prev
+    }
+    let budget = 1300
+    for (let q of path) {
+      while (B === room && mode === 'play' && dist(B.p, q) > 5) {
+        assert(budget-- > 0, 'movement stuck')
+        let a = angle(B.p, q)
+        stepBoard(h, Math.cos(a), Math.sin(a))
+        traveled++
+      }
+    }
+    for (let j = 0; j < 60 && B === room && mode === 'play' && (!door ? B.near !== goal : true); j++) {
+      let a = angle(B.p, goal)
+      stepBoard(h, Math.cos(a), Math.sin(a))
+      traveled++
+    }
+    if (door) {
+      assert(B !== room || mode === 'memory', 'missed door')
+      exits++
+    } else {
+      assert(B.near === goal, 'missed object')
+      awards++
+    }
+  }
   let records = [],
     wins = 0,
     peak = 0,
-    N = Number(process.env.RUNS || 100)
+    N = Number(process.env.RUNS || (walk ? 5 : 100))
   for (let j = 0; j < N; j++) {
-    init()
+    if (walk) {
+      M = fresh()
+      R = null
+      startRun()
+      traveled = awards = exits = 0
+    } else init()
     let record = [],
       t = 0,
       spent = 0
@@ -36,7 +105,7 @@ require('./engine.cjs')(() => {
         finishRoom()
       }
       let before = R.hp
-      while (!B.dead && !R.clear && B.time < 210) auto(2)
+      while (!B.dead && !R.clear && B.time < 210) auto(2, walk ? h : 0.08)
       if (B.dead || !R.clear) break
       t += B.time
       peak = Math.max(n + 1, peak)
@@ -48,8 +117,11 @@ require('./engine.cjs')(() => {
       }
       for (let d of [...R.drops].sort((a, b) => score(b) - score(a))) {
         if (!R.drops.includes(d) || d.cost > R.coins || (d.cost && score(d) <= 0)) continue
-        Object.assign(B.p, { x: d.x, y: d.y })
-        B.near = d
+        if (walk) walkTo(d, false)
+        else {
+          Object.assign(B.p, { x: d.x, y: d.y })
+          B.near = d
+        }
         spent += d.cost
         buy()
       }
@@ -67,20 +139,45 @@ require('./engine.cjs')(() => {
       let choices = gates(),
         weights = [1, -3, R.stash.length ? 12 : 2, R.coins >= 70 ? 12 : 7, 6, 8, 10, 3, 0, 1]
       let gate = choices.sort((a, b) => weights[b.type] - weights[a.type])[0]
-      B.time += 1
-      Object.assign(B.p, { x: gate.x, y: gate.y, walk: 1 })
-      travel()
+      if (walk) walkTo(gate, true)
+      else {
+        B.time += 1
+        Object.assign(B.p, { x: gate.x, y: gate.y, walk: 1 })
+        travel()
+      }
       if (mode === 'memory') nextStage()
       if (mode === 'ending') {
         wins++
         break
       }
     }
-    records.push({ rooms: record.length, spent, t, last: record.at(-1), won: mode === 'ending' })
+    if (walk)
+      console.log({
+        exits,
+        awards,
+        walkSeconds: traveled / 60,
+        combatSeconds: t,
+        won: mode === 'ending',
+      })
+    records.push({
+      exits,
+      awards,
+      walkSeconds: traveled / 60,
+      rooms: record.length,
+      spent,
+      t,
+      last: record.at(-1),
+      won: mode === 'ending',
+    })
     if (mode === 'ending' && wins === 1)
-      process.getBuiltinModule('fs').writeFileSync('docs/campaign.json', JSON.stringify(record))
+      process
+        .getBuiltinModule('fs')
+        .writeFileSync(walk ? 'docs/walk-complete.json' : 'docs/campaign.json', JSON.stringify(record))
   }
-  process.getBuiltinModule('fs').writeFileSync('docs/runs.json', JSON.stringify(records))
+  process
+    .getBuiltinModule('fs')
+    .writeFileSync(walk ? 'docs/walk-trials.json' : 'docs/runs.json', JSON.stringify(records))
+  if (walk) assert(wins > 0)
   console.log({
     N,
     wins,

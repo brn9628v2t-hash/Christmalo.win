@@ -27,7 +27,8 @@ const pw = require('playwright'),
   const Ev = (f) => page.evaluate(f),
     tap = (s) => page.tap('[data-do="' + s + '"]')
   const shot = async (name) => {
-    if (!w) {
+    if (!w && !process.env.BASE) {
+      await page.waitForFunction(() => !waitingForArt || mode !== 'play')
       await page.waitForTimeout(260)
       await page.screenshot({ path: 'docs/screens/' + name + '.png' })
     }

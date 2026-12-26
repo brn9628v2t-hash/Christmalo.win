@@ -176,19 +176,22 @@ function bar(x, y, w, h, t) {
   c.strokeRect(x, y, w, h)
 }
 function hud() {
+  c.save()
+  c.translate(safe.left, 0)
   bar(61, 22, 154, 17, R.hp / stats().max)
   stamp(c, 'ui', 0, 49, 31, 44)
   ink(Math.ceil(R.hp) + ' / ' + stats().max, 139, 31, 15)
   stamp(c, 'ui', 1, 49, 65, 26)
   ink(R.coins + '', 68, 66, 16, '#f2d28b', 'left')
+  c.restore()
   ink(R.s + 1 + '장   ' + chapters[R.s] + '   ·   ' + (R.step + 1) + ' / 8', 480, 24, 20)
   let boss = B.en.find((e) => e.boss)
   if (boss) {
-    bar(296, 509, 368, 13, boss.hp / boss.max)
-    ink(bosses[R.boss], 480, 490, 18)
+    bar(296, 509 - safe.bottom, 368, 13, boss.hp / boss.max)
+    ink(bosses[R.boss], 480, 490 - safe.bottom, 18)
   } else if (!R.clear && [0, 1].includes(R.type))
     ink(rooms[R.type] + '   ' + B.wave + ' / ' + R.waves, 480, 49, 14)
-  let X = (i) => 696 + i * 27,
+  let X = (i) => 696 - safe.right + i * 27,
     Y = (i, j) => 37 + (j - (R.map[i].length - 1) / 2) * 22
   c.lineWidth = 1
   c.strokeStyle = '#d5c59b8a'
@@ -373,7 +376,10 @@ function render() {
   c.setTransform(cv.width / 960, 0, 0, cv.height / 540, 0, 0)
   c.fillStyle = '#000'
   c.fillRect(0, 0, 960, 540)
-  if (mode === 'story') drawStory()
+  if (mode === 'play' && waitingForArt) {
+    ink('삽화를 불러오는 중', 480, 260, 19)
+    ink(roomArt.filter((n) => images[n]?.naturalWidth).length + ' / ' + roomArt.length, 480, 296, 15)
+  } else if (mode === 'story') drawStory()
   else if (R && B && ['play', 'tailor', 'rest', 'pause', 'puzzle', 'event', 'memory'].includes(mode))
     drawBattle()
   else {

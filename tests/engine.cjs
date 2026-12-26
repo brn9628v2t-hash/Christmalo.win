@@ -22,7 +22,7 @@ module.exports = (fn) =>
  function direct(stage,type=0,boss=null,randomWaves=false){
  R.s=stage;R.type=type;R.clear=false;R.boss=boss??(stage<4?stage*2:stage+4);R.waves=type===9?1:(randomWaves?int(2,3):2)+(type===1?1:0);resetBoard();wave()
  }
- function auto(policy){
+ function auto(policy,h=.08){
  let p=B.p,e=nearest(p),x=0,y=0
  if(policy&&e){
  let a=angle(p,e),d=dist(p,e)-e.r
@@ -37,7 +37,7 @@ module.exports = (fn) =>
  }
  if(p.x<118)x+=1.2;if(p.x>842)x-=1.2;if(p.y<140)y+=1.2;if(p.y>430)y-=1.2
  }
- stepBoard(.08,x,y)
+ stepBoard(h,x,y)
  }
  ;(` +
       fn.toString() +

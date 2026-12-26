@@ -1,4 +1,9 @@
+const safe = { left: 0, right: 0, bottom: 0 }
 function resize() {
+  const rect = ui.getBoundingClientRect()
+  safe.left = (960 * rect.left) / innerWidth
+  safe.right = (960 * (innerWidth - rect.right)) / innerWidth
+  safe.bottom = (540 * Math.max(0, innerHeight - rect.bottom)) / innerHeight
   let scale = Math.min(2, devicePixelRatio, 1800 / innerWidth)
   cv.width = Math.round(innerWidth * scale)
   cv.height = Math.round(innerHeight * scale)
@@ -96,7 +101,7 @@ function frame(now) {
   dt = Math.min(0.075, Math.max(0, (now - prev) / 1000))
   clock += dt
   prev = now
-  if (mode === 'play') {
+  if (mode === 'play' && roomReady()) {
     let held = (a, b) => control[a] || control[b] || 0
     let x = pointer?.u ?? held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft'),
       y = pointer?.v ?? held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp')

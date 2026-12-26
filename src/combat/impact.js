@@ -83,7 +83,7 @@ function status(e, i, d, strong = false) {
     e.stacks[i] = Math.min(i === 2 ? 3 : 5, (e.stacks[i] || 0) + 1)
     e.dot[i] = Math.max(d, e.dot[i] || 0)
   }
-  if (i === 5 && !s[5] && count(36)) area(e, 95, d * count(36))
+  if (i === 5 && !s[5] && count(36)) area(e, 95, Math.max(8, d) * count(36))
   if (i === 6) {
     if (s[4]) react(e, 3, d)
     if (s[5]) react(e, 7, d)
@@ -175,7 +175,7 @@ function take(d, e, ranged = false, hazard = false) {
     0.15 * bolt(0, 85) +
     (ranged ? 0.2 * count(16) : 0) +
     (hazard ? 0.3 * count(50) : 0) +
-    (R.hp < stats().max * 0.2 ? 0.25 * count(46) : 0)
+    (R.hp <= stats().max * 0.2 ? 0.25 * count(46) : 0)
   R.hp -= d * (1 - Math.min(0.8, reduce))
   p.inv = 0.7
   sound('hurt')
@@ -200,10 +200,11 @@ function kills() {
       M.kills++
       sound('kill')
       fx(e, e.boss ? 12 : 25, e.big ? 128 : 52, 0.48)
-      let coins = Math.round(
-        (e.boss ? int(40, 60) : e.big ? int(15, 25) : e.kind === 4 ? int(3, 5) : int(1, 2)) *
-          (1 + 0.15 * count(9) + 0.3 * count(62)),
-      )
+      // Carry fractional bonuses as hundredths between kills and rooms.
+      const base = e.boss ? int(40, 60) : e.big ? int(15, 25) : e.kind === 4 ? int(3, 5) : int(1, 2)
+      const bonus = (R.coinFraction || 0) + base * (15 * count(9) + 30 * count(62))
+      const coins = base + Math.floor(bonus / 100)
+      R.coinFraction = bonus % 100
       B.money += coins
       B.loot.push({ x: e.x, y: e.y, coin: coins })
       if (rng() < 0.035 + (family(0) === 0 ? 0.08 : 0) + 0.03 * count(14))

@@ -182,6 +182,7 @@ function clearBattle() {
   R.coins += B.money
   B.money = 0
   B.loot = B.loot.filter((x) => !x.coin)
+  R.hearts = B.loot.map(({ x, y }) => ({ x, y }))
   heal(count(41) * 3 + (R.type === 9 ? stats().max * 0.2 : 0))
   if (R.type === 9) {
     sound('win')

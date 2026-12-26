@@ -111,6 +111,26 @@ function home() {
       '</button>',
   )
 }
+let roomArt = [],
+  waitingForArt = false
+function roomReady() {
+  if (!waitingForArt) return true
+  const broken = roomArt.find((n) => images[n].complete && !images[n].naturalWidth)
+  if (broken) {
+    screen(
+      'missing',
+      panel(
+        '그림을 불러오지 못했습니다',
+        '<p>연결 상태를 확인한 뒤 다시 시도하세요.</p>' +
+          btn('retry', '다시 시도') +
+          btn('home', '첫 화면'),
+      ),
+    )
+    return false
+  }
+  waitingForArt = !roomArt.every((n) => images[n].complete && images[n].naturalWidth)
+  return !waitingForArt
+}
 function play() {
   if (!B) return
   screen(
@@ -120,8 +140,14 @@ function play() {
       '</button><div id="prompt"></div>',
   )
   loadArt()
-  img((R.type === 9 ? 'lair' : 'field') + R.s)
-  if ([2, 3, 4, 5].includes(R.type)) img('special')
+  const scene = [2, 3, 4, 5].includes(R.type) ? 'special' : (R.type === 9 ? 'lair' : 'field') + R.s
+  // Hold the combat clock until monsters, warnings and player sprites are visible.
+  roomArt = [scene, ...Object.keys(atlas)]
+  img(scene)
+  waitingForArt = true
+  for (const n of Object.keys(images)) {
+    if (/^(field|lair)/.test(n) && n !== scene && n !== 'field' + R.s) delete images[n]
+  }
   if (B.near) promptDrop()
 }
 function promptDrop() {
@@ -327,6 +353,10 @@ function act(id) {
   if (a === 'new' || a === 'begin') {
     if (M.intro) return startRun()
     return story('opening')
+  }
+  if (a === 'retry') {
+    for (const n of roomArt) if (!images[n]?.naturalWidth) delete images[n]
+    return play()
   }
   if (a === 'continue') return R.memory ? chapterEnd() : resumeRoom()
   if (a === 'home') return home()
