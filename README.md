@@ -1,2 +1,0 @@
-# tcg-simulator
-tcg-simulator
