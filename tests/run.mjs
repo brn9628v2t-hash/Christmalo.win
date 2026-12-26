@@ -20,8 +20,10 @@ pointer('pointerup',240,270);assert.equal(movement().x,0);
 pointer('pointerdown',90,300);pointer('pointermove',25,240);assert(movement().x<0&&movement().y<0);pointer('pointercancel',25,240);assert.equal(movement().y,0);
 let seed0=r.seed;r.coins+=12;window.events.blur();assert.equal(mode,'pause');action('home');action('play');assert.equal(seed0,r.seed);assert.equal(r.coins,0);
 console.log('PASS counts, opening, pointer capture/move/up/cancel, pause, checkpoint');
+function grabDrop(i){B.p.x=B.drops[i].x;B.p.y=B.drops[i].y;tick(.016);assert.equal(r.phase,'exit')}
+function leaveDoor(i){let q=doorPlaces(r.n===8?1:r.options.length)[i];B.p.x=q.x;B.p.y=q.y;tick(.016)}
 function runFor(seconds,move=true){
- for(let i=0;i<60*seconds&&mode==='battle';i++){
+ for(let i=0;i<60*seconds&&mode==='battle'&&!B.cleared;i++){
   if(move){
    let a=B.tm*.73,t=nearest(B.p),q=vec({x:720,y:360},a,390);q.y=360+193*Math.sin(a);
    if(t&&[4,7,8,10].includes(r.eq[1])&&dist(t,B.p)>180)q=t;
@@ -32,8 +34,8 @@ function runFor(seconds,move=true){
 }
 r.eq=[-1,6,9,-1];r.hp=maxLife();runFor(80);assert.equal(r.phase,'ground');assert.equal(r.kills,9);
 const offer1=JSON.stringify(r.offers);loadGame();assert.equal(JSON.stringify(r.offers),offer1);
-restoreClearRoom();assert.equal(r.phase,'ground');B.p.x=B.drops[0].x;B.p.y=B.drops[0].y;tick(.016);assert.equal(r.phase,'exit');assert.equal(r.options.length,3);B.p.x=doorPlaces(3)[1].x;B.p.y=doorPlaces(3)[1].y;tick(.016);assert.equal(mode,'puzzle');action('memorize');for(let i of [...r.puzzle.code])action('key',i);assert.equal(mode,'reward');take(0);enter(0);assert.equal(mode,'stitch');
-r.spare=[5];r.loose=[65,66,67];sewing(1,5,'part');sewing(1,65,'add');sewing(1,66,'add');sewing(1,67,'add');assert.equal(r.sockets[1].length,2);loadGame();assert.deepEqual(r.sockets[1],[65,66]);sewing(1,25,'part');assert.equal(r.loose.length,3);r.n=4;route();r.coins=500;enter(0);buy(0);let after=r.coins;buy(0);assert.equal(r.coins,after);loadGame();assert(r.shop[0].sold);assert.equal(r.coins,after);assert.equal(r.shop.length,5);
+restoreClearRoom();assert.equal(r.phase,'ground');B.p.x=B.drops[0].x;B.p.y=B.drops[0].y;tick(.016);assert.equal(r.phase,'exit');assert.equal(r.options.length,3);B.p.x=doorPlaces(3)[1].x;B.p.y=doorPlaces(3)[1].y;tick(.016);assert.equal(mode,'puzzle');action('memorize');for(let i of [...r.puzzle.code])action('key',i);assert.equal(r.phase,'ground');grabDrop(0);leaveDoor(0);assert.equal(mode,'stitch');
+r.spare=[5];r.loose=[65,66,67];sewing(1,5,'part');sewing(1,65,'add');sewing(1,66,'add');sewing(1,67,'add');assert.equal(r.sockets[1].length,2);loadGame();assert.deepEqual(r.sockets[1],[65,66]);sewing(1,25,'part');assert.equal(r.loose.length,3);r.n=4;r.routeChoices=[0,1,0,0];route();r.coins=500;leaveDoor(0);buy(0);let after=r.coins;buy(0);assert.equal(r.coins,after);loadGame();assert(r.shop[0].sold);assert.equal(r.coins,after);assert.equal(r.shop.length,5);
 console.log('PASS automatic wave clear, reward restore, puzzle, stitching, shop persistence and double-purchase guard');
 r.boss=-1;r.room='fight';battle();spawn(0);let enemy=B.en[0];enemy.hp=2000;
 for(let [i,pair] of [[1,2],[3,2],[1,8],[4,6],[5,3],[0,3],[4,2],[5,6]].entries()){
@@ -56,9 +58,10 @@ while(mode!=='ending'&&steps++<220){
  case 'birth':enter(0);break;
  case 'route':enter([0,2,0,0,0,1,0,0][r.n]);break;
  case 'event':action('risk');break;
+ case 'puzzle':action('memorize');{let a=r.puzzle.code.map(v=>(v+[0,0,1,2,3,1][r.s])%4);if([1,4,5].includes(r.s))a.reverse();for(let i of a)action('key',i)}break;
  case 'shop':buy(4);route();break;
  case 'stitch':route();break;
- case 'battle':if(B.cleared){if(r.phase==='ground'){B.p.x=B.drops[0].x;B.p.y=B.drops[0].y;tick(.016)}else if(r.n===8){B.p.y=118;tick(.016)}else {let dest=doorPlaces(r.options.length)[0];B.p.x=dest.x;B.p.y=dest.y;tick(.016)}}else runFor(120);break;
+ case 'battle':if(B.cleared){if(r.phase==='ground')grabDrop(0);else leaveDoor(r.n===8?0:[0,2,0,0,0,1,0,0][r.n])}else runFor(120);break;
  case 'reward':take(0);break;
  case 'rest':action('rest');break;
  case 'memory':assert.equal(r.history.length,8);nextChapter();break;
@@ -78,9 +81,10 @@ for(let seq=0;seq<15;seq++){
   case 'birth':enter(0);break;
   case 'route':enter([0,2,0,1,0,1,0,0][r.n]);break;
   case 'event':action('risk');break;
+ case 'puzzle':action('memorize');{let a=r.puzzle.code.map(v=>(v+[0,0,1,2,3,1][r.s])%4);if([1,4,5].includes(r.s))a.reverse();for(let i of a)action('key',i)}break;
   case 'shop':for(let j of [4,0,1,2])buy(j);route();break;
   case 'stitch':for(let i of r.loose.slice()){for(let k of [1,2,0,3])sewing(k,i,'add')}route();break;
-  case 'battle':runFor(140);if(mode==='battle')throw Error('time limit stage '+r.s+' '+r.n+' '+r.eq);break;
+  case 'battle':if(B.cleared){if(r.phase==='ground')grabDrop(r.offers.length===1||r.eq.includes(-1)?0:1);else leaveDoor(r.n===8?0:[0,2,0,1,0,1,0,0][r.n])}else {runFor(140);if(mode==='battle'&&!B.cleared)throw Error('time limit stage '+r.s+' '+r.n+' '+r.eq)}break;
   case 'reward':take(r.offers.length===1?0:r.eq.includes(-1)?0:1);break;
   case 'rest':action('rest');break;
   case 'memory':nextChapter();break;

@@ -37,10 +37,18 @@ function strip(g,w,h,f){
  line(g,-w*.63,h-4,w*.85,h-4,ivory,1.5);disk(g,0,1,4,'#bd9853',ink,1.8)
 }
 function drawMini(g){
- const x=1123,y=77,w=210,h=61;
- g.fillStyle='#1b1512e8';g.fillRect(x-9,y-9,w+18,h+18);g.strokeStyle='#d8bb88';g.lineWidth=2;g.strokeRect(x-9,y-9,w+18,h+18);
- for(let i=0;i<8;i++){const bx=x+10+i*24;g.fillStyle=i<r.n?'#ad9270':i===r.n-1?'#ad2821':'#3f3024';g.fillRect(bx,y+12,18,18);g.strokeStyle='#e0c9a0';g.strokeRect(bx,y+12,18,18);if(i<7)line(g,bx+18,y+21,bx+24,y+21,'#e0c9a0',1)}
- g.font='17px serif';g.fillStyle='#f2d7aa';g.textAlign='left';g.fillText('0'+(r.s+1)+'  '+chapters[r.s],x+10,y+58)
+ const x=1066,y=72,w=280,h=91,dx=34, glyph={fight:'×',elite:'!',puzzle:'?',event:'◆',stitch:'+',shop:'$',gift:'★',rest:'○',mystery:'?',boss:'♛'};
+ const cells=routePattern.map((row,i)=>row.map((kind,j)=>({x:x+19+i*dx,y:y+30+(j-(row.length-1)/2)*25,kind,j})));
+ const choices=r.routeChoices||r.history.map((t,i)=>Math.max(0,routePattern[i].indexOf(t)));
+ g.fillStyle='#1b1512ed';g.fillRect(x-7,y-5,w+14,h+7);g.strokeStyle='#d8bb88';g.lineWidth=1.5;g.strokeRect(x-7,y-5,w+14,h+7);
+ for(let i=0;i<7;i++)for(let a of cells[i])for(let b of cells[i+1])line(g,a.x,a.y,b.x,b.y,i<r.n-1&&choices[i]===a.j&&choices[i+1]===b.j?'#c3a36c':'#594b3c',1.1);
+ for(let i=0;i<8;i++)for(let a of cells[i]){
+  const chosen=i<r.n&&choices[i]===a.j,active=i===r.n-1&&chosen,next=i===r.n&&r.exitReady;
+  g.fillStyle=active?'#a92b24':chosen?'#9d8155':next?'#73572d':'#312922';g.fillRect(a.x-10,a.y-10,20,20);
+  g.strokeStyle=active?'#ffce98':next?'#ffda8a':'#978166';g.lineWidth=active?2.5:1;g.strokeRect(a.x-10,a.y-10,20,20);
+  g.font='bold 14px system-ui';g.textAlign='center';g.fillStyle=chosen||next?'#fff2ce':'#ae9a7c';g.fillText(glyph[a.kind],a.x,a.y+5);
+ }
+ g.font='16px serif';g.fillStyle='#f2d7aa';g.textAlign='left';g.fillText('0'+(r.s+1)+'  '+chapters[r.s]+'  '+r.n+'/8',x+9,y+82)
 }
 function drawDoor(g,d,i){
  const x=d.x,y=d.y;g.fillStyle='#160d0b';g.beginPath();g.moveTo(x-48,y+54);g.lineTo(x-48,y-18);g.quadraticCurveTo(x,y-93,x+48,y-18);g.lineTo(x+48,y+54);g.closePath();g.fill();g.strokeStyle='#c29b61';g.lineWidth=5;g.stroke();
@@ -51,7 +59,7 @@ function drawDrop(g,d,t){
  disk(g,d.x,d.y+33,52,'#2f1b1155',null,0,14);disk(g,d.x,d.y,51,'#f6ead5aa','#b68b46',3);
  const o=d.o,j=o.p!=null?parts[o.p].art:o.c?15:null;
  if(j!=null)sprite(g,j,d.x,d.y+Math.sin(t*3)*5,72);
- else if(items[o.i]&&itemAtlas.naturalWidth){const cell=itemAtlas.naturalWidth/10;g.save();g.globalCompositeOperation='multiply';g.drawImage(itemAtlas,o.i%10*cell,Math.floor(o.i/10)*cell,cell,cell,d.x-39,d.y-39+Math.sin(t*3)*5,78,78);g.restore()}
+ else if(items[o.i]&&itemAtlas.naturalWidth){const {x,y,size:cell}=itemCrop(o.i);g.save();g.globalCompositeOperation='multiply';g.drawImage(itemAtlas,x-cell/2,y-cell/2,cell,cell,d.x-39,d.y-39+Math.sin(t*3)*5,78,78);g.restore()}
  let label=o.p!=null?parts[o.p].name:o.c?'단추 '+o.c:items[o.i].name;
  letters(g,label,d.x,d.y+79,20,'#651913')
 }
@@ -95,7 +103,7 @@ function draw(){
   let c=h.bad?'#af120e':colors[h.st]||'#563320';
   disk(g,h.x,h.y,h.rad,c+(h.delay>0?'20':'49'),c,3);
   if(h.delay>0){disk(g,h.x,h.y,h.rad*(1-Math.min(1,h.delay)),null,c,3);if(h.bad)letters(g,'!',h.x,h.y+10,34,scarlet)}
-  if(h.art)sprite(g,h.art,h.x,h.y-35*h.delay,47,h.delay*4);
+  if(h.art){let f=h.origin?cap(1-h.delay/h.flight,0,1):1;let ox=h.origin?h.origin.x:h.x,oy=h.origin?h.origin.y:h.y;sprite(g,h.art,ox+(h.x-ox)*f,oy+(h.y-oy)*f-Math.sin(f*PI)*100,54,f*PI*2);}
   if(h.kind==='trap')sprite(g,16,h.x,h.y,40)
  }
  if(B.decoy?.end>t)sprite(g,8,B.decoy.x,B.decoy.y,58);
@@ -130,7 +138,7 @@ function draw(){
  }
  for(let f of B.fx){
   g.globalAlpha=Math.min(1,3*f.left/f.dur);
-  if(f.size)disk(g,f.x,f.y,f.size*(1-.8*f.left/f.dur),f.color+'20',f.color,3);
+  if(f.arc){let q=1-f.left/f.dur;g.beginPath();g.arc(f.x,f.y,f.size*(.7+.3*q),f.a-(f.back?PI:1.74),f.a+(f.back?PI:1.74));g.strokeStyle='#fbe6ba';g.lineWidth=12*(1-q)+2;g.stroke();g.strokeStyle=f.color;g.lineWidth=3;g.stroke()}else if(f.size)disk(g,f.x,f.y,f.size*(1-.8*f.left/f.dur),f.color+'20',f.color,3);
   if(f.label)letters(g,f.label,f.x,f.y-25-63*(1-f.left/f.dur),typeof f.label==='number'?21:27,f.color)
  }
  g.globalAlpha=1;

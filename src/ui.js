@@ -38,8 +38,12 @@ function icon(id){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'
 function btn(act,s,c='btn',disabled=false,aria=''){return '<button data-do="'+act+'" class="'+c+'" '+(disabled?'disabled':'')+(aria?' aria-label="'+aria+'"':'')+'>'+s+'</button>'}
 const row=s=>'<div class="row">'+s+'</div>',tag=s=>'<div class="tag">'+s+'</div>',box=s=>'<div class="wrap">'+s+'</div>',panel=s=>'<div class="panel">'+s+'</div>',title=s=>'<h2>'+s+'</h2>',doll=(c='')=>'<div class="dollbox '+c+'"><canvas id="doll" width="340" height="310"></canvas>'+(c?stamp(29):'')+'</div>';
 const stamp=a=>'<span class="stamp" style="background-position:'+a%6*20+'% '+Math.floor(a/6)*20+'%"></span>',seal=a=>'<span class="seal">'+(a>=100?itemStamp(a-100):stamp(a))+'</span>';
-function itemStamp(id){
+function itemCrop(id){
  const x=[69,196,319,441,565,687,808,935,1061,1186][id%10],y=[78,214,351,482,615,745,874,993,1104,1205][Math.floor(id/10)],size=id<60?122:id<90?113:98;
+ return {x,y,size}
+}
+function itemStamp(id){
+ const {x,y,size}=itemCrop(id);
  return '<span class="stamp item" style="background-size:'+125400/size+'%;background-position:'+(x-size/2)*100/(1254-size)+'% '+(y-size/2)*100/(1254-size)+'%"></span>'
 }
 const stats=()=>'<div class="stats"><span>♥ '+Math.ceil(r.hp)+' / '+maxLife()+'</span><span>'+icon('coin')+' '+r.coins+'</span></div>';
@@ -137,7 +141,7 @@ function updateHud(){
  if(B.tm>=hudTime&&B.tm-hudTime<.07)return;
  hudTime=B.tm;
  $('health').style.width=Math.max(0,100*r.hp/maxLife())+'%';$('healthNum').textContent=Math.ceil(r.hp)+' / '+maxLife();
- $('cash').textContent=r.coins;$('wave').textContent=r.boss>=0?bosses[r.boss]:'무리 '+Math.max(1,B.wave)+' / '+B.waves;
+ $('cash').textContent=r.coins;$('wave').textContent=B.cleared?(r.phase==='ground'?'보상':'문 개방'):r.boss>=0?bosses[r.boss]:'무리 '+Math.max(1,B.wave)+' / '+B.waves;
  if($('hint')&&(B.p.move||B.tm>5))$('hint').hidden=true;
  let e=B.en.find(v=>v.boss>=0);if(e&&$('bossHP'))$('bossHP').style.width=100*e.hp/e.max+'%'
 }
@@ -154,7 +158,7 @@ function action(a,n){
  switch(a){
  case 'sound':meta.sound=!meta.sound;if(meta.sound)audioStart();else music.pause();
   if(B){try{let prev=JSON.parse(localStorage.getItem(key));prev.meta.sound=meta.sound;localStorage.setItem(key,JSON.stringify(prev))}catch{storageOK=false}}else save();render();break;
- case 'play':if(!r){r={page:0};phase('opening')}else if(r.phase==='battle')battle();else if(['ground','exit'].includes(r.phase))restoreClearRoom();else go(r.phase);break;
+ case 'play':if(!r){r={page:0};phase('opening')}else if(r.phase==='battle')battle();else if(['ground','exit'].includes(r.phase))restoreClearRoom();else if(r.phase==='route'){r.phase='exit';r.exitReady=true;save();restoreClearRoom()}else if(r.phase==='reward'){r.phase='ground';save();restoreClearRoom()}else go(r.phase);break;
  case 'page':if(r.page===2)begin();else if(r.page===5){r=null;save();go('home')}else{r.page++;if(r.page===2)sound('storm');save();render()}break;
  case 'skip':case 'revive':begin();break;
  case 'first':enter(0);break;

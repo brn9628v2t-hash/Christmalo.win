@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
-let h=read('index.html').replace(/<link rel="stylesheet" href="(.*?)">/,(_,p)=>'<style>'+read(p).replaceAll('../assets/','assets/')+'</style>').replace(/<script src="(.*?)"><\/script>/g,(_,p)=>'<script>\n'+read(p)+'\n</script>');
+let h=read('index.html').replace(/<link rel="stylesheet" href="(.*?)">/,(_,p)=>'<style>'+read(p.split('?')[0]).replaceAll('../assets/','assets/')+'</style>').replace(/<script src="(.*?)"><\/script>/g,(_,p)=>'<script>\n'+read(p.split('?')[0])+'\n</script>');
 // Reuse embedded CSS images in every view.
 const urls=new Map();
 h=h.replace(/url\('(?:assets\/art\/[\w-]+\.webp)'\)/g,str=>{

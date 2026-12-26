@@ -123,13 +123,13 @@ function attack(k,f,target){
  let back=A(k,80)||chance(.25*N(28));
  for(let rep=0;rep<Math.min(3,1+N(29));rep++){
   if(melee){
-   fx(p,'','#772313',reach,.22);
+   if(B.fx.length<85)B.fx.push({x:p.x,y:p.y,a,arc:true,back:!!back,color:'#772313',size:reach,dur:.22,left:.22});
    for(let e of B.en)if(e.hp>0&&dist(p,e)<reach+e.rad&&(back||Math.cos(angle(p,e)-a)>-.18)){
     hit(e,d*count,k,tags);if(A(k,81)){let t=nearest(e,[e.id]);if(t)hurt(t,d*.5)}
    }
   }else if(f===5||f===0){
    for(let i=0;i<count+(back?1:0);i++){
-    let q=i===count?vec(p,a+PI,110):vec(target,i*PI,i*26);zone(q,117*R,f===5?1:.12,.08,d,-1,false,'bomb');Object.assign(B.haz.at(-1),{k,tags,art:f===5?16:15})
+    let q=i===count?vec(p,a+PI,110):vec(target,i*PI,i*26);zone(q,117*R,f===5?1:.12,.08,d,-1,false,'bomb');Object.assign(B.haz.at(-1),{k,tags,art:f===5?16:15,origin:{x:p.x,y:p.y},flight:f===5?1:.12})
    }
   }else{
    for(let j=0;j<count;j++)shoot(p,a+.19*(j-(count-1)/2),d,k,tags,false,[0,13,18,17,0,0,1,0,0,5,0,7][f]);
@@ -150,7 +150,7 @@ function playerStep(dt){
  if(B.cleared){
   if(r.phase==='ground')for(let i=0;i<B.drops.length;i++)if(!B.drops[i].taken&&dist(p,B.drops[i])<68){collectDrop(i);break}
   if(r.phase==='exit'){
-   if(r.n===8){if(p.y<147){B=null;r.page=0;phase('memory')}return}
+   if(r.n===8){if(dist(p,{x:720,y:119})<75){B=null;r.page=0;phase('memory')}return}
    const doors=doorPlaces(r.options.length);
    for(let i=0;i<doors.length;i++)if(dist(p,doors[i])<75){enterExit(i);return}
   }
@@ -291,7 +291,7 @@ function reap(){
 }
 function tick(dt){
  B.tm+=dt;
- if(B.cleared){playerStep(dt);return}
+ if(B.cleared){B.fx=B.fx.filter(q=>(q.left-=dt)>0);playerStep(dt);return}
  if(!B.en.length&&(B.spawn-=dt)<=0){if(B.wave<B.waves){wave();B.spawn=.94}else return finishBattle()}
  playerStep(dt);for(let e of B.en)enemyStep(e,dt);
  missiles(dt);reap();if(r.hp<=0)return die();if(B.won)return finishBattle();

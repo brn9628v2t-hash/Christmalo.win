@@ -62,18 +62,15 @@ function loot(kind,rank=0,avoid=[]){
  let all=items.filter(x=>x.stage<=meta.level&&x.type===(kind==='부착물'?'부착물':'유물')&&!avoid.some(o=>o.i===x.id)),pool=all.filter(x=>x.g===g);
  return {i:pick(pool.length?pool:all).id}
 }
-function route(){
- if(r.n===8){r.page=0;phase('memory');return}
- const pattern=[['fight'],['fight','puzzle','event'],['stitch','fight'],['elite','fight','mystery'],['shop','event','fight'],['fight','gift','puzzle'],['rest','stitch','elite'],['boss']];
- r.options=pattern[r.n].map((t,j)=>({t,kind:t==='fight'?(r.n===0?'신체':pick(['신체','유물','부착물','단추'])):t==='puzzle'?'부착물':'',j}));
- phase('route')
+const routePattern=[['fight'],['fight','puzzle','event'],['stitch','fight'],['elite','fight','mystery'],['shop','event','fight'],['fight','gift','puzzle'],['rest','stitch','elite'],['boss']];
+function nextOptions(){
+ return r.n===8?[]:routePattern[r.n].map((t,j)=>({t,kind:t==='fight'?(r.n===0?'신체':pick(['신체','유물','부착물','단추'])):t==='puzzle'?'부착물':'',j}))
 }
-function openExit(){
- if(!r.options||!r.options.length)route();
- r.exitReady=true;r.phase='exit';save();go('battle')
+function route(){
+ r.options=nextOptions();r.exitReady=true;r.phase='exit';save();restoreClearRoom()
 }
 function restoreClearRoom(){
- B={start:copy(r),seed:r.seed||1,p:{x:720,y:455,face:1,move:0,inv:0,slow:0},tm:0,wave:1,waves:1,spawn:0,en:[],bul:[],haz:[],fx:[],pets:[],cd:{},kills:0,rx:[],shield:0,rocks:[],seq:0,cleared:true,drops:r.phase==='ground'?(r.offers||[]).map((o,j)=>({o,x:720+(j-(r.offers.length-1)/2)*160,y:310,taken:false})):[]};
+ B={start:copy(r),seed:r.seed||1,p:{x:720,y:455,face:1,move:0,inv:0,slow:0},tm:0,wave:1,waves:1,spawn:0,en:[],bul:[],haz:[],fx:[],pets:[],cd:{},kills:0,rx:[],shield:0,rocks:[],seq:0,cleared:true,drops:r.phase==='ground'?(r.offers||[]).map((o,j)=>({o,x:720+(j-(r.offers.length-1)/2)*160,y:r.dropY||310,taken:false})):[]};
  go('battle')
 }
 function enterExit(idx){
@@ -83,6 +80,7 @@ function enterExit(idx){
 function enter(idx){
  if(!r||!['route','birth'].includes(r.phase))return;
  let o=r.phase==='birth'?{t:'fight',kind:'신체'}:r.options[idx];if(!o)return;
+ if(!r.routeChoices)r.routeChoices=r.history.map((t,i)=>Math.max(0,routePattern[i].indexOf(t)));r.routeChoices.push(idx);
  let t=o.t==='mystery'?pick(['event','gift','puzzle','fight','shop']):o.t;
  r.n++;r.history.push(t);r.room=t;r.kind=o.kind||'유물';r.boss=t==='boss'?(r.s<4?r.s*2+roll(0,1):r.s+4):-1;
  if(['fight','elite','boss'].includes(t)){r.seed=roll(1,2147483646);r.phase='battle';save();battle();return}
@@ -97,6 +95,7 @@ function enter(idx){
   r.puzzle={code,input:[],tries:2,step:0}
  }
  if(t==='gift'){reward(1);return}
+ if(t==='stitch')slot=r.spare.length?r.spare[0]%4:Math.max(0,r.eq.findIndex(f=>f>=0));
  phase(t)
 }
 function buy(i){
@@ -107,8 +106,9 @@ function buy(i){
 function reward(rank){
  r.offers=[];
  for(let j=0;j<(rank?3:1);j++)r.offers.push(loot(rank?['신체','유물',rank===2?'유물':'부착물'][j]:r.kind,rank,r.offers));
- if(B){B.cleared=true;B.bul=[];B.haz=[];B.en=[];B.drops=r.offers.map((o,j)=>({o,x:720+(j-(r.offers.length-1)/2)*160,y:310,taken:false}));r.phase='ground';save();go('battle')}
- else phase('reward')
+ r.dropY=B&&Math.abs(B.p.y-310)<90?470:310;
+ if(B){B.cleared=true;B.bul=[];B.haz=[];B.en=[];B.drops=r.offers.map((o,j)=>({o,x:720+(j-(r.offers.length-1)/2)*160,y:r.dropY,taken:false}));r.phase='ground';save();go('battle')}
+ else {r.phase='ground';save();restoreClearRoom()}
 }
 function collectDrop(i){
  if(!B||!B.cleared||r.phase!=='ground')return;
@@ -116,8 +116,7 @@ function collectDrop(i){
  if(d.o.c)money(d.o.c);else acquire(d.o);
  for(let q of B.drops)q.taken=true;
  r.offers=[];r.phase='exit';r.exitReady=true;
- const pattern=[['fight'],['fight','puzzle','event'],['stitch','fight'],['elite','fight','mystery'],['shop','event','fight'],['fight','gift','puzzle'],['rest','stitch','elite'],['boss']];
- r.options=r.n===8?[]:pattern[r.n].map((t,j)=>({t,kind:t==='fight'?pick(['신체','유물','부착물','단추']):t==='puzzle'?'부착물':'',j}));
+ r.options=nextOptions();
  save();toast('문이 열렸습니다');render()
 }
 function take(i){
@@ -128,7 +127,7 @@ function take(i){
 }
 function nextChapter(){
  if(r.s===5){meta.wins++;r.page=3;phase('ending');return}
- meta.level=Math.max(meta.level,r.s+2);r.s++;r.n=0;r.history=[];r.boss=-1;route();toast('새로운 신체와 아이템 해금')
+ meta.level=Math.max(meta.level,r.s+2);r.s++;r.n=0;r.history=[];r.routeChoices=[];r.boss=-1;route();toast('새로운 신체와 아이템 해금')
 }
 function finishBattle(){
  if(!B||mode!=='battle')return;
