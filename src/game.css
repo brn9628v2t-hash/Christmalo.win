@@ -89,6 +89,7 @@ h1 span{font-size:1.25em;letter-spacing:.013em}
 .road span.now{box-shadow:0 0 0 3px #8b211c,0 0 0 4px #c7a979;background:#8b211c;color:white}
 .road i{width:5vw;height:1px;background:#b2996a}
 #screen:not(.home,.battle){overflow-y:auto;display:flex;align-items:safe center;flex-direction:column;justify-content:safe center}
+.opening#screen{display:block!important;overflow:hidden!important;align-items:initial;justify-content:initial;padding:0;background:#080706}
 #screen>*{flex-shrink:0}
 #screen .wrap{max-height:none}
 .flexbox{display:flex;gap:2vw;align-items:center;justify-content:center}
@@ -132,6 +133,7 @@ h1 span{font-size:1.25em;letter-spacing:.013em}
 .bar{height:.72em;background:#57432e;border:1px solid #dec393;flex:1}
 .bar i{display:block;height:100%;background:#c53227}
 #hint,.bossBar{position:absolute;bottom:max(4.4vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap}
+#clearHint{position:absolute;bottom:max(3vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap}
 .bossBar{width:36%;padding:.3em .7em}
 #savewarn{position:absolute;bottom:4vh;right:4vw;color:white;background:#73221a;padding:.4em}
 @media(hover:hover){button:hover:not(:disabled){filter:brightness(1.14)}.links button:hover{color:white}.card:hover:not(:disabled){box-shadow:inset 0 0 0 4px #dbc397,inset 0 0 0 6px #7a1e17,0 0 18px #d8c39661}}

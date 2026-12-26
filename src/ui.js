@@ -128,7 +128,7 @@ function scene(){
  case 'puzzle':return puzzleUI();
  case 'settings':return box(panel(title('설정과 조작법')+'<p>화면을 누르고 끌거나 방향키 · WASD로 움직이세요.<br>가장 가까운 적을 자동으로 공격합니다. 붉은 예고 범위를 피하세요.</p><p>신체는 빈자리에 바로 붙습니다. 교체와 부착은 봉합실에서 가능합니다.<br>진행은 이 브라우저에 저장됩니다. 전투 중 닫으면 해당 방부터 재시작합니다.</p>'+row(btn('sound','소리 '+(meta.sound?'켜짐':'꺼짐'))+(r?btn('prompt','이번 여정 포기','thin'):'')+btn('home','돌아가기','primary'))));
  case 'confirm':return box(panel(title('이번 여정을 포기할까요?')+'<p>신체와 단추를 잃습니다. 해금 기록은 유지됩니다.</p>'+row(btn('settings','취소','primary')+btn('abandon','포기'))));
- case 'pause':return box(panel(tag(chapters[r.s]+'　·　'+r.n+'/8')+title('잠시 멈춤')+'<p>표지로 돌아가면 다음에 이 구역 처음부터 이어집니다.</p>'+row(btn('resume','계속하기','primary')+btn('bag','신체 수첩')+btn('book','도감')+btn('sound','소리 '+(meta.sound?'켜짐':'꺼짐'))+btn('home','표지로'))));
+ case 'pause':return box(panel(tag(chapters[r.s]+'　·　'+r.n+'/8')+title('잠시 멈춤')+'<p>표지로 돌아가면 '+(r.phase==='battle'?'이 구역 처음부터':'바닥의 보상 또는 열린 문부터')+' 이어집니다.</p>'+row(btn('resume','계속하기','primary')+btn('bag','신체 수첩')+btn('book','도감')+btn('sound','소리 '+(meta.sound?'켜짐':'꺼짐'))+btn('home','표지로'))));
  default:return ''
  }
 }
@@ -146,7 +146,7 @@ function render(){
  hud.hidden=mode!=='battle';screenEl.className=mode;screenEl.innerHTML=scene();screenEl.scrollTop=0;
  if(!storageOK)screenEl.insertAdjacentHTML('beforeend','<div id="savewarn">기기 저장 불가</div>');
  if(mode==='battle'){
-  hudTime=-1;hud.innerHTML='<div class="top"><div class="hudbox hp"><span id="healthNum"></span><div class="bar"><i id="health"></i></div></div><div class="hudbox">'+chapters[r.s]+'　'+r.n+'/8　·　<span id="wave"></span></div>'+row('<div class="hudbox">'+icon('coin')+' <span id="cash"></span></div>'+btn('pause',icon('pause'),'round',false,'일시정지'))+'</div>'+(r.boss>=0?'<div class="hudbox bossBar"><div class="bar"><i id="bossHP"></i></div></div>':r.n===1?'<div class="hudbox" id="hint">드래그로 이동　·　자동 공격</div>':'');updateHud()
+  hudTime=-1;hud.innerHTML='<div class="top"><div class="hudbox hp"><span id="healthNum"></span><div class="bar"><i id="health"></i></div></div><div class="hudbox">'+chapters[r.s]+'　'+r.n+'/8　·　<span id="wave"></span></div>'+row('<div class="hudbox">'+icon('coin')+' <span id="cash"></span></div>'+btn('pause',icon('pause'),'round',false,'일시정지'))+'</div>'+(r.boss>=0&&!B.cleared?'<div class="hudbox bossBar"><div class="bar"><i id="bossHP"></i></div></div>':'')+(B.cleared?'<div class="hudbox" id="clearHint">'+(r.phase==='ground'?'바닥의 아이템으로 이동해 주우세요':'위쪽 문으로 이동해 다음 구역을 고르세요')+'</div>':r.n===1?'<div class="hudbox" id="hint">드래그로 이동　·　자동 공격</div>':'');updateHud()
  }
  if(mode==='dead'){deathTime=performance.now();sound('storm')}
 }
@@ -154,7 +154,7 @@ function action(a,n){
  switch(a){
  case 'sound':meta.sound=!meta.sound;if(meta.sound)audioStart();else music.pause();
   if(B){try{let prev=JSON.parse(localStorage.getItem(key));prev.meta.sound=meta.sound;localStorage.setItem(key,JSON.stringify(prev))}catch{storageOK=false}}else save();render();break;
- case 'play':if(!r){r={page:0};phase('opening')}else if(r.phase==='battle')battle();else go(r.phase);break;
+ case 'play':if(!r){r={page:0};phase('opening')}else if(r.phase==='battle')battle();else if(['ground','exit'].includes(r.phase))restoreClearRoom();else go(r.phase);break;
  case 'page':if(r.page===2)begin();else if(r.page===5){r=null;save();go('home')}else{r.page++;if(r.page===2)sound('storm');save();render()}break;
  case 'skip':case 'revive':begin();break;
  case 'first':enter(0);break;
@@ -163,7 +163,7 @@ function action(a,n){
  case 'buy':buy(n);break;
  case 'leave':route();break;
  case 'chapter':nextChapter();break;
- case 'home':if(B){r=B.start;B=null;save()}go('home');break;
+ case 'home':if(B){if(!B.cleared)r=B.start;B=null;save()}go('home');break;
  case 'rest':heal(maxLife()*.4);route();break;
  case 'risk':r.hp-=maxLife()*.1;r.kind='유물';reward(0);break;
  case 'coins':money(20);route();break;

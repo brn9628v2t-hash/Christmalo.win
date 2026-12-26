@@ -1,11 +1,12 @@
 'use strict';
 const PI=Math.PI,angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const vec=(p,a,d)=>({x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d});
+function doorPlaces(n){return Array.from({length:n},(_,i)=>({x:720+(i-(n-1)/2)*230,y:119}))}
 function clampPos(p){p.x=cap(p.x,85,1355);p.y=cap(p.y,102,630)}
 function rand(){B.seed=B.seed*16807%2147483647;return B.seed/2147483647}
 const chance=n=>n>0&&rand()<n;
 function battle(){
- B={start:copy(r),seed:r.seed,p:{x:720,y:360,face:1,move:0,inv:1,slow:0},tm:0,wave:0,waves:r.boss>=0?1:2+(r.s>=2?1:0)+(r.room==='elite'?1:0),spawn:.6,en:[],bul:[],haz:[],fx:[],pets:[],cd:{},kills:0,rx:[],shield:N(45)+2*T(88)+L(73),rocks:[],seq:0};
+ B={start:copy(r),seed:r.seed,p:{x:720,y:360,face:1,move:0,inv:1,slow:0},tm:0,wave:0,waves:r.boss>=0?1:2+(r.s>=2?1:0)+(r.room==='elite'?1:0),spawn:.6,en:[],bul:[],haz:[],fx:[],pets:[],cd:{},kills:0,rx:[],shield:N(45)+2*T(88)+L(73),rocks:[],seq:0,cleared:false,drops:[]};
  B.luck=chance(.5);B.range=Math.min(2.5,1+.15*N(4)+.25*N(17));
  for(let i=0;i<3;i++)B.rocks.push({x:220+i*456+rand()*75,y:i%2?530:170+rand()*80});
  for(let i=0;i<2*(r.eq[0]===10)+T(74);i++)pet(56);
@@ -146,6 +147,15 @@ function playerStep(dt){
  if(p.slow>0&&l!==0)speed*=L(94)?.92:.6;
  p.x+=m.x*speed*dt;p.y+=m.y*speed*dt;if(m.x)p.face=Math.sign(m.x);
  if(l!==9)for(let q of B.rocks)if(dist(p,q)<37)Object.assign(p,vec(q,angle(q,p),37));clampPos(p);
+ if(B.cleared){
+  if(r.phase==='ground')for(let i=0;i<B.drops.length;i++)if(!B.drops[i].taken&&dist(p,B.drops[i])<68){collectDrop(i);break}
+  if(r.phase==='exit'){
+   if(r.n===8){if(p.y<147){B=null;r.page=0;phase('memory')}return}
+   const doors=doorPlaces(r.options.length);
+   for(let i=0;i<doors.length;i++)if(dist(p,doors[i])<75){enterExit(i);return}
+  }
+  return
+ }
  let target=nearest(p);
  for(let k of [1,2]){p['swing'+k]=(p['swing'+k]||0)-dt;if(r.eq[k]>=0&&target&&!(B.cd['arm'+k]>B.tm))attack(k,r.eq[k],target)}
  if(b===5&&ready('regen',5))heal(maxLife()*.02);
@@ -281,6 +291,7 @@ function reap(){
 }
 function tick(dt){
  B.tm+=dt;
+ if(B.cleared){playerStep(dt);return}
  if(!B.en.length&&(B.spawn-=dt)<=0){if(B.wave<B.waves){wave();B.spawn=.94}else return finishBattle()}
  playerStep(dt);for(let e of B.en)enemyStep(e,dt);
  missiles(dt);reap();if(r.hp<=0)return die();if(B.won)return finishBattle();

@@ -68,6 +68,18 @@ function route(){
  r.options=pattern[r.n].map((t,j)=>({t,kind:t==='fight'?(r.n===0?'신체':pick(['신체','유물','부착물','단추'])):t==='puzzle'?'부착물':'',j}));
  phase('route')
 }
+function openExit(){
+ if(!r.options||!r.options.length)route();
+ r.exitReady=true;r.phase='exit';save();go('battle')
+}
+function restoreClearRoom(){
+ B={start:copy(r),seed:r.seed||1,p:{x:720,y:455,face:1,move:0,inv:0,slow:0},tm:0,wave:1,waves:1,spawn:0,en:[],bul:[],haz:[],fx:[],pets:[],cd:{},kills:0,rx:[],shield:0,rocks:[],seq:0,cleared:true,drops:r.phase==='ground'?(r.offers||[]).map((o,j)=>({o,x:720+(j-(r.offers.length-1)/2)*160,y:310,taken:false})):[]};
+ go('battle')
+}
+function enterExit(idx){
+ if(!B||!B.cleared||!r.exitReady||!r.options[idx])return;
+ B=null;r.exitReady=false;r.phase='route';enter(idx)
+}
 function enter(idx){
  if(!r||!['route','birth'].includes(r.phase))return;
  let o=r.phase==='birth'?{t:'fight',kind:'신체'}:r.options[idx];if(!o)return;
@@ -95,7 +107,18 @@ function buy(i){
 function reward(rank){
  r.offers=[];
  for(let j=0;j<(rank?3:1);j++)r.offers.push(loot(rank?['신체','유물',rank===2?'유물':'부착물'][j]:r.kind,rank,r.offers));
- phase('reward')
+ if(B){B.cleared=true;B.bul=[];B.haz=[];B.en=[];B.drops=r.offers.map((o,j)=>({o,x:720+(j-(r.offers.length-1)/2)*160,y:310,taken:false}));r.phase='ground';save();go('battle')}
+ else phase('reward')
+}
+function collectDrop(i){
+ if(!B||!B.cleared||r.phase!=='ground')return;
+ let d=B.drops[i];if(!d||d.taken)return;
+ if(d.o.c)money(d.o.c);else acquire(d.o);
+ for(let q of B.drops)q.taken=true;
+ r.offers=[];r.phase='exit';r.exitReady=true;
+ const pattern=[['fight'],['fight','puzzle','event'],['stitch','fight'],['elite','fight','mystery'],['shop','event','fight'],['fight','gift','puzzle'],['rest','stitch','elite'],['boss']];
+ r.options=r.n===8?[]:pattern[r.n].map((t,j)=>({t,kind:t==='fight'?pick(['신체','유물','부착물','단추']):t==='puzzle'?'부착물':'',j}));
+ save();toast('문이 열렸습니다');render()
 }
 function take(i){
  if(r.phase!=='reward')return;
@@ -112,7 +135,7 @@ function finishBattle(){
  meta.kills+=B.kills;r.kills+=B.kills;
  for(let i of B.rx)seen('rx',i);
  if(r.boss>=0){seen('boss',r.boss);heal(maxLife()*.2)}
- heal(3*N(41));B=null;reward(r.room==='boss'?2:r.room==='elite'?1:0)
+ heal(3*N(41));reward(r.room==='boss'?2:r.room==='elite'?1:0)
 }
 function die(){
  if(!B||mode!=='battle')return;

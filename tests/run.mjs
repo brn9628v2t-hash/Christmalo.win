@@ -30,9 +30,9 @@ function runFor(seconds,move=true){
   tick(1/60);if(B){assert(Number.isFinite(B.p.x)&&Number.isFinite(r.hp));for(let e of B.en)assert(Number.isFinite(e.hp))}
  }
 }
-r.eq=[-1,6,9,-1];r.hp=maxLife();runFor(80);assert.equal(mode,'reward');assert.equal(r.kills,9);
+r.eq=[-1,6,9,-1];r.hp=maxLife();runFor(80);assert.equal(r.phase,'ground');assert.equal(r.kills,9);
 const offer1=JSON.stringify(r.offers);loadGame();assert.equal(JSON.stringify(r.offers),offer1);
-take(0);assert.equal(r.n,1);assert.equal(r.options.length,3);enter(1);assert.equal(mode,'puzzle');action('memorize');for(let i of [...r.puzzle.code])action('key',i);assert.equal(mode,'reward');take(0);enter(0);assert.equal(mode,'stitch');
+restoreClearRoom();assert.equal(r.phase,'ground');B.p.x=B.drops[0].x;B.p.y=B.drops[0].y;tick(.016);assert.equal(r.phase,'exit');assert.equal(r.options.length,3);B.p.x=doorPlaces(3)[1].x;B.p.y=doorPlaces(3)[1].y;tick(.016);assert.equal(mode,'puzzle');action('memorize');for(let i of [...r.puzzle.code])action('key',i);assert.equal(mode,'reward');take(0);enter(0);assert.equal(mode,'stitch');
 r.spare=[5];r.loose=[65,66,67];sewing(1,5,'part');sewing(1,65,'add');sewing(1,66,'add');sewing(1,67,'add');assert.equal(r.sockets[1].length,2);loadGame();assert.deepEqual(r.sockets[1],[65,66]);sewing(1,25,'part');assert.equal(r.loose.length,3);r.n=4;route();r.coins=500;enter(0);buy(0);let after=r.coins;buy(0);assert.equal(r.coins,after);loadGame();assert(r.shop[0].sold);assert.equal(r.coins,after);assert.equal(r.shop.length,5);
 console.log('PASS automatic wave clear, reward restore, puzzle, stitching, shop persistence and double-purchase guard');
 r.boss=-1;r.room='fight';battle();spawn(0);let enemy=B.en[0];enemy.hp=2000;
@@ -43,11 +43,11 @@ enemy.st={};enemy.immune={};apply(enemy,0,10,true);apply(enemy,0,10,true);assert
 r.hp=1;B.p.inv=0;r.bag={};damage(50);tick(.016);assert.equal(mode,'dead');loadGame();assert.equal(meta.deaths,1);action('revive');assert.equal(r.coins,0);assert.equal(r.n,0);
 console.log('PASS all reactions, frost synergy, death, revive and meta save');
 for(let f=0;f<12;f++){
- begin();r.eq=[f,f,f,f];r.hp=maxLife();r.boss=-1;r.room='fight';r.seed=f+1;battle();runFor(12);assert(['battle','reward','dead'].includes(mode))
+ begin();r.eq=[f,f,f,f];r.hp=maxLife();r.boss=-1;r.room='fight';r.seed=f+1;battle();runFor(12);assert(['battle','dead'].includes(mode))
 }
 for(let i=0;i<100;i++){begin();acquire({i});assert(meta.items.includes(i))}
 for(let i=0;i<10;i++){
- begin();r.s=i<8?Math.floor(i/2):i-4;r.room='boss';r.boss=i;r.n=8;r.eq=[7,2,2,3];r.bag={19:4,1:8,2:10,15:2,5:6};r.hp=maxLife();r.seed=800+i;battle();runFor(100);assert.equal(mode,'reward','boss '+i);assert(meta.boss.includes(i))
+ begin();r.s=i<8?Math.floor(i/2):i-4;r.room='boss';r.boss=i;r.n=8;r.eq=[7,2,2,3];r.bag={19:4,1:8,2:10,15:2,5:6};r.hp=maxLife();r.seed=800+i;battle();runFor(100);assert.equal(r.phase,'ground','boss '+i);assert(meta.boss.includes(i))
 }
 console.log('PASS all families, 100 acquisition paths, 10 boss clears with fixed test equipment');
 meta.level=1;begin();r.eq=[7,6,9,6];r.bag={19:4,1:10,2:10,5:10,29:1,25:1,41:6};r.hp=maxLife();let steps=0;
@@ -58,7 +58,7 @@ while(mode!=='ending'&&steps++<220){
  case 'event':action('risk');break;
  case 'shop':buy(4);route();break;
  case 'stitch':route();break;
- case 'battle':runFor(120);assert.equal(mode,'reward');break;
+ case 'battle':if(B.cleared){if(r.phase==='ground'){B.p.x=B.drops[0].x;B.p.y=B.drops[0].y;tick(.016)}else if(r.n===8){B.p.y=118;tick(.016)}else {let dest=doorPlaces(r.options.length)[0];B.p.x=dest.x;B.p.y=dest.y;tick(.016)}}else runFor(120);break;
  case 'reward':take(0);break;
  case 'rest':action('rest');break;
  case 'memory':assert.equal(r.history.length,8);nextChapter();break;
@@ -98,7 +98,7 @@ for(let f of [6,7,9]){
  let sum=0,win=0,elapsed=0;
  for(let i=0;i<18;i++){
   begin();r.eq=[load===0?7:-1,f,load===2?f:-1,load===1?6:-1];r.hp=maxLife();r.room='fight';r.seed=roll(1,223322);battle();runFor(70);
-  if(mode==='reward'){sum+=r.hp;win++}
+  if(r.phase==='ground'){sum+=r.hp;win++}
  }
  console.log("opening",f,load,win,Math.round(sum/Math.max(win,1)))
  }
