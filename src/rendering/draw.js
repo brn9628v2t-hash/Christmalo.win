@@ -104,11 +104,12 @@ function scenery() {
     c.fill('evenodd')
     c.restore()
   }
+  drawExits()
+  drawStains()
   for (let o of B.obs) {
     soft({ x: o.x, y: o.y + 19 }, 35)
     stamp(c, 'objects', o.id, o.x, o.y - 5, 76)
   }
-  drawExits()
 }
 function monster(e) {
   let w = e.boss
@@ -116,6 +117,7 @@ function monster(e) {
     : e.big
       ? 114
       : [67, 64, 65, 49, 77, 92][e.kind]
+  w *= 1.15
   if (e.boss && e.wind > 0.5) ink(bosses[R.boss], 480, 350, 28)
   if (e.wind > 0) {
     stamp(c, 'fx', 26, e.x, e.y, w, w, clock * 1.6)
@@ -148,6 +150,11 @@ function hud() {
   ink(Math.ceil(R.hp) + ' / ' + stats().max, 139, 31, 15)
   stamp(c, 'ui', 1, 49, 65, 26)
   ink(R.coins + '', 68, 66, 16, '#f2d28b', 'left')
+  if (B.coinUntil > B.time) {
+    const remaining = B.coinUntil - B.time
+    c.globalAlpha = Math.min(1, remaining * 4)
+    ink('+' + B.coinGain, 74 + String(R.coins).length * 11, 59 + remaining * 9, 17, '#ffda74', 'left')
+  }
   c.restore()
   ink(R.s + 1 + '장   ' + chapters[R.s] + '   ·   ' + (R.step + 1) + ' / 8', 480, 24, 20)
   let boss = B.en.find((e) => e.boss)
@@ -167,16 +174,16 @@ function hud() {
   if (R.clear && !B.near)
     ink(
       R.type === 3
-        ? '상품 옆에서 구매하거나 열린 문으로 이동하세요'
+        ? '상품 옆에서 구매하거나 빛나는 길로 이동하세요'
         : R.drops.some((d) => d.choice)
           ? '보상 옆에서 획득을 누르세요'
-          : '열린 문으로 걸어가세요',
+          : '빛나는 길을 따라 이동하세요',
       480,
       49,
       16,
     )
-  if (!R.s && !R.step && !R.clear && B.time < 6)
-    ink('왼쪽 화면을 끌거나 방향키로 이동하세요   ·   공격은 자동입니다', 480, 517 - safe.bottom, 16)
+  if (!R.s && !R.step && !R.clear && B.time < 6 && headOnly())
+    ink('왼쪽을 끌거나 방향키로 이동하세요   ·   혀로 자동 공격합니다', 480, 517 - safe.bottom, 16)
 }
 function drawBattle() {
   scenery()
@@ -190,7 +197,7 @@ function drawBattle() {
   for (let t of B.traps) stamp(c, 'fx', t.id, t.x, t.y, t.id === 21 ? 56 : t.r * 1.8)
   c.globalAlpha = 1
   if (R.type === 5) stamp(c, 'objects', 16, 480, 205, 65)
-  for (let d of B.loot) stamp(c, 'ui', d.coin ? 1 : 0, d.x, d.y, d.coin ? 21 : 28)
+  for (let d of B.loot) stamp(c, 'ui', 0, d.x, d.y, 28)
   for (let d of R.drops) {
     let tint = d.kind === 'part' ? '#ebcd8f' : dyes[items[d.id].g]
     soft({ x: d.x, y: d.y + 23 }, 34)
@@ -209,7 +216,6 @@ function drawBattle() {
     }
   }
   for (let e of B.en) monster(e)
-  soft({ x: p.x, y: p.y + 19 }, 24)
   let face = B.dead
     ? B.dead < 0.38
       ? 6
@@ -228,19 +234,23 @@ function drawBattle() {
                 ? 1
                 : 0
   if (p.inv > 0 && Math.sin(clock * 46) < 0) c.globalAlpha = 0.38
-  puppet(
-    c,
-    R.body,
-    p.x,
-    p.y + 20,
-    R.body[3] < 0 || R.body[0] < 0 ? 1.23 : 1.1,
-    clock,
-    p.walk,
-    B.attack,
-    face,
-    B.dead ? 1 - B.dead / 1.25 : B.assemble > 0 ? B.assemble / 1.65 : 0,
-    p.look,
-  )
+  if (headOnly()) drawHead(p, face)
+  else {
+    soft({ x: p.x, y: p.y + 23 }, 27)
+    puppet(
+      c,
+      R.body,
+      p.x,
+      p.y + 24,
+      R.body[3] < 0 || R.body[0] < 0 ? 1.42 : 1.27,
+      clock,
+      p.walk,
+      B.attack,
+      face,
+      B.dead ? 1 - B.dead / 1.25 : B.assemble > 0 ? B.assemble / 1.65 : 0,
+      p.look,
+    )
+  }
   c.globalAlpha = 1
   if (B.shield > 0) circ(p.x, p.y, 35, '#fce294a1')
   if (family(0) === 6)

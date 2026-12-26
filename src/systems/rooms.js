@@ -24,12 +24,23 @@ function reward() {
   let weights = { 1: [0, 65, 28, 7], 5: [30, 45, 20, 5], 6: [0, 65, 30, 5], 9: [0, 0, 85, 15] }[
     type
   ] || [55, 30, 12, 3]
+  // The tutorial parts are earned in play instead of being present at spawn.
+  if (R.s === 0 && R.step === 0 && type === 0 && headOnly()) {
+    const arm = M.runs === 1 ? 25 : pick(parts.flatMap((p, i) =>
+      p.stage <= M.level && [1, 2].includes(i % 4) && !R.bag.includes(i) ? [i] : []))
+    R.drops.push({ ...itemDrop(arm, 480, 'part'), choice: true })
+    return
+  }
   let chosen = []
   for (let i = 0; i < n; i++) {
     let part =
       type !== 9 && type !== 6 && i === 0 && (rng() < 0.33 || (!R.step && R.body.includes(-1)))
         ? choosePart()
         : undefined
+    if (R.s === 0 && R.step === 1 && i === 0 && R.body[0] < 0) {
+      part = M.runs === 1 ? 24 : pick(parts.flatMap((p, j) =>
+        p.stage <= M.level && j % 4 === 0 && !R.bag.includes(j) ? [j] : []))
+    }
     let id = part ?? chooseItem(null, weights, chosen)
     if (part === undefined) chosen.push(id)
     if (type === 9 && i === 0) {
@@ -175,9 +186,6 @@ function eventChoice(risk) {
 }
 function clearBattle() {
   if (R.type === 9 && R.s < 5 && M.level <= R.s + 1) sound('unlock')
-  R.coins += B.money
-  B.money = 0
-  B.loot = B.loot.filter((x) => !x.coin)
   R.hearts = B.loot.map(({ x, y }) => ({ x, y }))
   heal(count(41) * 3 + (R.type === 9 ? stats().max * 0.2 : 0))
   if (R.type === 9) {
@@ -190,7 +198,6 @@ function clearBattle() {
   B.traps = []
   B.queue = []
   finishRoom(true)
-  sound('door')
 }
 function tailor(k) {
   let name = (i) => (i < 0 ? '빈 자리' : parts[i].name)

@@ -28,7 +28,7 @@ module.exports = (fn) =>
  if(policy&&e){
  let a=angle(p,e),d=dist(p,e)-e.r
  let melee=[1,2].every(k=>family(k)<0||[4,7,8,10].includes(family(k)))
- let desired=melee?50:policy===1?162:208
+ let desired=headOnly()?155:melee?50:policy===1?162:208
  let drift=clamp((d-desired)/55,-1.3,1)
  let factor=policy===2?.96:.52
  x=Math.cos(a)*drift-Math.sin(a)*factor;y=Math.sin(a)*drift+Math.cos(a)*factor

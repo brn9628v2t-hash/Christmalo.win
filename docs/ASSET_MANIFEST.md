@@ -51,6 +51,7 @@
 | logo | assets/ui/logo.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | objects | assets/ui/objects.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | runes | assets/ui/runes.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
+| traces | assets/ui/traces.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | ui | assets/ui/ui.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | parts0 | art_source/pending/parts0.webp | 배경 또는 스프라이트 시트 | 시안 · 검수 빌드 |
 | parts1 | art_source/pending/parts1.webp | 배경 또는 스프라이트 시트 | 시안 · 검수 빌드 |
@@ -281,6 +282,9 @@
 | V27 | assets/story/events1.webp #12 | 그림자 | 생성 · 빌드 연결 |
 | V28 | assets/story/events1.webp #13 | 가시 왕관 | 생성 · 빌드 연결 |
 | V29 | assets/story/events1.webp #14 | 마지막 계약 | 생성 · 빌드 연결 |
+| traces-0 | assets/ui/traces.webp #0 | 늘어나는혀 | 생성 · 연결 |
+| traces-1 | assets/ui/traces.webp #1 | 착지핏자국 | 생성 · 연결 |
+| traces-2 | assets/ui/traces.webp #2 | 입구돌길 | 생성 · 연결 |
 | heads-0 | assets/characters/heads.webp #0 | 기본 | 생성 · 연결 |
 | heads-1 | assets/characters/heads.webp #1 | 이동 | 생성 · 연결 |
 | heads-2 | assets/characters/heads.webp #2 | 공격 | 생성 · 연결 |
@@ -318,14 +322,14 @@
 | ui-25 | assets/ui/ui.webp #25 | 설정 | 생성 · 연결 |
 | ui-26 | assets/ui/ui.webp #26 | 정지 | 생성 · 연결 |
 | ui-27 | assets/ui/ui.webp #27 | 도감 | 생성 · 연결 |
-| ui-28 | assets/ui/ui.webp #28 | 잠금 | 생성 · 연결 |
+| ui-28 | assets/ui/ui.webp #28 | 잠금 | 시트 수록 · 일부 예비 |
 | ui-29 | assets/ui/ui.webp #29 | 방향 | 시트 수록 · 일부 예비 |
 | ui-30 | assets/ui/ui.webp #30 | 음향 | 생성 · 연결 |
 | ui-31 | assets/ui/ui.webp #31 | 나침반 | 생성 · 연결 |
-| ui-32 | assets/ui/ui.webp #32 | 열린문 | 생성 · 연결 |
-| ui-33 | assets/ui/ui.webp #33 | 닫힌문 | 생성 · 연결 |
+| ui-32 | assets/ui/ui.webp #32 | 열린문 | 시트 수록 · 일부 예비 |
+| ui-33 | assets/ui/ui.webp #33 | 닫힌문 | 시트 수록 · 일부 예비 |
 | ui-34 | assets/ui/ui.webp #34 | 장식 | 시트 수록 · 일부 예비 |
-| ui-35 | assets/ui/ui.webp #35 | 별 | 시트 수록 · 일부 예비 |
+| ui-35 | assets/ui/ui.webp #35 | 별 | 생성 · 연결 |
 | objects-0 | assets/ui/objects.webp #0 | 묘비 | 생성 · 연결 |
 | objects-1 | assets/ui/objects.webp #1 | 호박 | 생성 · 연결 |
 | objects-2 | assets/ui/objects.webp #2 | 과자집 | 생성 · 연결 |
@@ -441,5 +445,5 @@
 | rune28 | assets/ui/runes.webp #28 | 퍼즐 조작물 | 생성 · 빌드 연결 |
 | rune29 | assets/ui/runes.webp #29 | 퍼즐 조작물 | 생성 · 빌드 연결 |
 
-## 검수판 3 동작 및 지도
-E0~E46의 분할 기준은 src/animation/monsters.js의 monsterRig에 있다. ui-28은 미니맵의 잠금, ui-29는 열린 방향, ui-32와 ui-33은 문의 개방과 잠금, ui-35는 장 종료 표시다. 원화 파일은 유지했다.
+## 검수판 4 동작 및 지도
+E0~E46의 분할 기준은 src/animation/monsters.js의 monsterRig에 있다. traces-0은 혀 공격, traces-1은 착지 자국, traces-2는 돌길에 사용한다. ui-35는 길의 빛과 장 종료에 사용한다. 구형 문과 자물쇠 그림은 필드에 표시하지 않는다.

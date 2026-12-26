@@ -92,6 +92,9 @@ const pick = (a) => a[Math.floor(rng() * a.length)],
 const count = (i) => num(R.items, i),
   bolt = (k, i) => num(R.links[k], i),
   family = (k) => R.body[k] >> 2
+function headOnly() {
+  return R.body.every((id) => id === -1)
+}
 function log(key, id) {
   if (!M[key].includes(id)) M[key].push(id)
 }

@@ -78,3 +78,6 @@ node tools/build.mjs
 node tools/manifest.cjs
 ```
 원본/게임 파일 분리와 파일명 규칙을 지킨다. 검수 승인 이후에만 부위 WebP와 메타데이터, 빌드 도구의 참조 경로를 함께 정식 경로로 바꾼다.
+
+## 검수판 4 추가 원화
+art_source/originals/traces.png는 투명 1254×1254 원본이다. 위에서부터 혀, 착지 자국, 돌길을 1열 3행으로 구성했다. node tools/cut.cjs traces로 assets/ui/traces.webp와 art_source/metadata/traces.json을 재생성한다. 혀의 뿌리는 왼쪽이며 입에서 적까지 굽어진 선을 따라 여러 구간으로 그린다. 돌길은 안쪽 경계를 부드럽게 처리하고 입구 방향에 맞춰 회전한다.

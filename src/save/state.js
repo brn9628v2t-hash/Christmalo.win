@@ -63,7 +63,7 @@ function valid(x) {
         typeof r.dice === 'object' &&
         r.body?.length === 4 &&
         r.body.every((id, k) => id === -1 || (id >= 0 && id < 48 && id % 4 === k)) &&
-        (r.body[1] >= 0 || r.body[2] >= 0) &&
+        (r.body[1] >= 0 || r.body[2] >= 0 || r.body.every((id) => id === -1)) &&
         r.links?.length === 4 &&
         r.links.every(
           (x, k) =>
@@ -133,7 +133,6 @@ function save(checkpoint = true) {
   }
 }
 function startRun() {
-  let first = !M.runs
   M.runs++
   R = {
     seed: Math.floor(Math.random() * 4294967296),
@@ -147,13 +146,6 @@ function startRun() {
     hp: 50,
     dice: {},
     drops: [],
-  }
-  let pool = F.map((a, i) => (a[0] <= M.level || i === 6 ? i : -1)).filter((x) => x >= 0)
-  let arm = first ? 1 : pick([1, 2]),
-    other = first ? 0 : pick([0, 1, 2, 3].filter((x) => x !== arm))
-  for (let k of [arm, other]) {
-    R.body[k] = pick(pool) * 4 + k
-    log('parts', R.body[k])
   }
   R.hp = stats().max
   stage(0)
@@ -171,7 +163,6 @@ function enter(index) {
   let step = R.path.length,
     type = R.map[step][index]
   R.path.push(index)
-  sound('close')
   if (type === 8) type = pick([0, 1, 3, 4, 5, 6, 7])
   Object.assign(R, {
     step,
@@ -223,7 +214,7 @@ function resumeRoom(newRoom = false) {
   )
 }
 function passDoor(i) {
-  sound('door')
+  sound('page')
   if (R.step < 7) return enter(i)
   log('stories', R.s)
   R.memory = true

@@ -311,7 +311,7 @@ require('./engine.cjs')(() => {
             B.en = [e]
             kill()
           }
-          approx(B.money, id === 9 ? 23 : 26)
+          approx(R.coins, id === 9 ? 23 : 26)
           break
         case 10:
           heal(10)
@@ -332,7 +332,7 @@ require('./engine.cjs')(() => {
           R.body[0] = 24
           rng = () => 0.05
           kill()
-          assert(B.loot.some((q) => !q.coin))
+          assert.equal(B.loot.length, 1)
           break
         case 15:
           e.boss = true
@@ -571,8 +571,9 @@ require('./engine.cjs')(() => {
       }
     }
   init()
+  R.body = [24, 25, -1, -1]
   R.hp = 50
-  B.loot = [{ x: 410, y: 290, coin: 0 }]
+  B.loot = [{ x: 410, y: 290 }]
   clearBattle()
   load()
   resumeRoom()

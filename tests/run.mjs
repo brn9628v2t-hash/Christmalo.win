@@ -26,16 +26,20 @@ require('./engine.cjs')(() => {
   assert.equal(parts.length, 48)
   assert.equal(items.length, 100)
   assert.equal(items.filter((i) => i.stage === 1).length, 55)
-  assert.deepEqual(R.body, [24, 25, -1, -1])
+  assert.deepEqual(R.body, [-1, -1, -1, -1])
   assert.equal(events.length, 30)
   assert.equal(foeNames.length, 47)
   for (let i = 0; i < 100; i++) {
     init()
     startRun()
-    assert.equal(R.body.filter((x) => x >= 0).length, 2)
-    assert(R.body[1] >= 0 || R.body[2] >= 0)
+    assert(headOnly())
+    reward()
+    const d = R.drops[0]
+    assert(d.kind === 'part' && [1, 2].includes(d.id % 4))
+    assert(parts[d.id].stage <= M.level)
   }
   init()
+  R.body = [24, 25, -1, -1]
   swap(0, -1)
   assert.equal(stats().max, 50)
   swap(1, -1)
@@ -139,7 +143,7 @@ require('./engine.cjs')(() => {
   R.hp = 5
   save(false)
   load()
-  assert.equal(R.hp, 100)
+  assert.equal(R.hp, 50)
   take(900, B.en[0])
   load()
   assert.equal(R, null)

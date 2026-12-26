@@ -144,7 +144,7 @@ function play() {
   // Hold the combat clock until monsters, warnings and player sprites are visible.
   roomArt = [scene, ...Object.keys(atlas)]
   img(scene)
-  waitingForArt = true
+  waitingForArt = !roomArt.every((n) => images[n].complete && images[n].naturalWidth)
   for (const n of Object.keys(images)) {
     if (/^(field|lair)/.test(n) && n !== scene && n !== 'field' + R.s) delete images[n]
   }
@@ -189,6 +189,7 @@ function pause() {
         s.max +
         ' · 속도 ' +
         Math.round(s.speed) +
+        (headOnly() ? '<br>혀 공격 · 피해 17 · 0.8초 간격' : '') +
         '<br>공격력 ×' +
         power().toFixed(2) +
         ' · 공속 ×' +

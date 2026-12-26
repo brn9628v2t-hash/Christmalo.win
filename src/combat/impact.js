@@ -205,10 +205,12 @@ function kills() {
       const bonus = (R.coinFraction || 0) + base * (15 * count(9) + 30 * count(62))
       const coins = base + Math.floor(bonus / 100)
       R.coinFraction = bonus % 100
-      B.money += coins
-      B.loot.push({ x: e.x, y: e.y, coin: coins })
+      R.coins += coins
+      B.coinGain = (B.coinUntil > B.time ? B.coinGain : 0) + coins
+      B.coinUntil = B.time + 0.85
+      sound('coin')
       if (rng() < 0.035 + (family(0) === 0 ? 0.08 : 0) + 0.03 * count(14))
-        B.loot.push({ x: e.x + 12, y: e.y, coin: 0 })
+        B.loot.push({ x: e.x + 12, y: e.y })
       if (rng() < 0.03 * count(40) + 0.2 * bolt(0, 87)) heal(2)
       if (rng() < 0.2 * count(26)) {
         area(e, 76, 18)

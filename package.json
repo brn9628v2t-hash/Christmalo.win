@@ -1,10 +1,10 @@
 {
   "name": "christmas-in-pieces",
-  "version": "2.0.0-review.3",
+  "version": "2.0.0-review.4",
   "private": true,
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node tests/run.mjs && node tests/effects.cjs && node tests/routes.cjs && node tests/campaign.cjs --walk",
+    "test": "node tests/run.mjs && node tests/effects.cjs && node tests/head.cjs && node tests/routes.cjs && node tests/campaign.cjs --walk",
     "balance": "node tests/balance.cjs && node tests/campaign.cjs && node tools/balance-report.cjs",
     "review": "node tools/review.cjs",
     "browser": "node tests/browser.cjs && node tests/browser.cjs --webkit"

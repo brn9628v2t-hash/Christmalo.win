@@ -1,23 +1,68 @@
+// Merge the inner edge of each path into the room floor once, not every frame.
+let roadInk
+function pathTexture() {
+  if (roadInk) return roadInk
+  const a = tile('traces', 2)
+  if (!a) return
+  const surface = document.createElement('canvas')
+  surface.width = 400
+  surface.height = 168
+  const pen = surface.getContext('2d')
+  pen.drawImage(...a, 0, 0, 400, 168)
+  pen.globalCompositeOperation = 'destination-in'
+  const fade = pen.createLinearGradient(0, 0, 186, 0)
+  fade.addColorStop(0, '#0000')
+  fade.addColorStop(1, '#000')
+  pen.fillStyle = fade
+  pen.fillRect(0, 0, 400, 168)
+  const edge = pen.createLinearGradient(0, 0, 0, 168)
+  edge.addColorStop(0, '#0000')
+  edge.addColorStop(.17, '#000')
+  edge.addColorStop(.83, '#000')
+  edge.addColorStop(1, '#0000')
+  pen.fillStyle = edge
+  pen.fillRect(0, 0, 400, 168)
+  roadInk = surface
+  return surface
+}
 function drawExits() {
-  const open = R.clear
+  const road = pathTexture()
+  if (!road) return
+  const lit = R.clear ? clamp((B.time - B.opened) / .52, 0, 1) : 0
   for (const g of B.route.exits) {
     const { dx, dy } = cardinal[g.dir]
-    const x = g.x, y = g.y - 5
+    const turn = Math.atan2(dy, dx)
+    const pulse = .5 + .5 * Math.sin(B.time * 3.4 + g.dir)
+    const width = dx ? 97 : 114
     c.save()
-    if (open) {
-      const glow = c.createRadialGradient(x, y, 6, x, y, 56)
-      glow.addColorStop(0, '#ffcd79c0')
-      glow.addColorStop(1, '#ffc46b00')
-      c.fillStyle = glow
-      c.fillRect(x - 56, y - 56, 112, 112)
-    } else c.globalAlpha = 0.82
-    stamp(c, 'ui', open ? 32 : 33, x, y, 72, 74)
-    if (open) {
-      stamp(c, 'ui', R.step === 7 ? 35 : 7 + g.type, x, y, 33)
-      const distance = 46 + 2 * Math.sin(5 * B.time)
-      stamp(c, 'ui', 29, x + dx * distance, y + dy * distance, 20, 20, Math.atan2(dy, dx))
-      ink(R.step === 7 ? '기억' : rooms[g.type], x, y + (dy === 1 ? -46 : 46), 17, '#ffe3a2')
+    c.translate(g.x, g.y)
+    c.rotate(turn)
+    c.globalAlpha = .28 + lit * .65
+    c.drawImage(road, -66, -width / 2, 204, width)
+    if (lit > 0) {
+      c.globalCompositeOperation = 'lighter'
+      c.globalAlpha = lit * (.34 + .12 * pulse)
+      const light = c.createRadialGradient(8, 0, 3, 8, 0, 88)
+      light.addColorStop(0, '#ffd27d')
+      light.addColorStop(1, '#ff9a3500')
+      c.fillStyle = light
+      c.fillRect(-80, -88, 176, 176)
+      for (let i = 0; i < 16; i++) {
+        const t = (B.time * .62 + i * .382) % 1
+        c.globalAlpha = lit * Math.sin(t * Math.PI)
+        const offset = (i % 2 ? 1 : -1) * (24 + 11 * Math.sin(7 * t + i))
+        stamp(c, 'ui', 35, 129 * t - 45, offset, i % 3 ? 5 : 9)
+      }
     }
+    c.restore()
+    if (!lit) continue
+    c.save()
+    c.globalAlpha = lit
+    const lift = 3 * pulse
+    c.shadowColor = '#271305'
+    c.shadowBlur = 6
+    stamp(c, 'ui', R.step === 7 ? 35 : 7 + g.type, g.x, g.y - 10 - lift, 36)
+    ink(R.step === 7 ? '기억' : rooms[g.type], g.x, g.y + 22, 17, '#fff2c5')
     c.restore()
   }
 }
@@ -63,7 +108,7 @@ function miniMap() {
   }
   for (const g of exits) {
     if (R.clear) node(g, r, '#ffc467', '#2b1811', R.step === 7 ? 35 : 7 + g.type)
-    else node(g, r * 0.67, '#958672', '#201914', 28)
+    else node(g, r * 0.5, '#998368', '#211b15')
   }
   node(current, r, '#fff2c9', '#9e3022', 7 + R.type)
   circ(x(current), y(current), r + 2.7, '#fff1c3')

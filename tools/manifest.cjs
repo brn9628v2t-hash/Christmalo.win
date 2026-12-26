@@ -38,6 +38,7 @@ rules.items.forEach(({ name }, i) => add('I' + i, 'items' + ((i / 25) | 0), name
 foeNames.forEach((n, i) => add('E' + i, i < 36 ? 'foes' : 'boss', n, i < 36 ? i : i - 36))
 events.forEach(([n], i) => add('V' + i, 'events' + ((i / 15) | 0), n, i % 15))
 for (let [sheet, list] of Object.entries({
+  traces: '늘어나는혀 착지핏자국 입구돌길',
   heads: '기본 이동 공격 피격 분노 사망 혀 부활 출토',
   ui: '체력 단추 몸통 왼팔 오른팔 다리 부착물 전투 정예 봉합실 상점 휴식 보물 퍼즐 사건 미확인 보스 둔화 빙결 화상 중독 속박 공포 밀치기 유인 설정 정지 도감 잠금 방향 음향 나침반 열린문 닫힌문 장식 별',
   objects:
@@ -57,12 +58,12 @@ for (let [sheet, list] of Object.entries({
         sheet,
         n,
         i,
-        (sheet === 'objects' && i >= 12) || (sheet === 'ui' && [2, 3, 4, 5, 6, 29, 34, 35].includes(i))
+        (sheet === 'objects' && i >= 12) || (sheet === 'ui' && [2, 3, 4, 5, 6, 28, 29, 32, 33, 34].includes(i))
           ? '시트 수록 · 일부 예비'
           : '생성 · 연결',
       ),
     )
 }
 if (media.runes) for (let j = 0; j < 30; j++) add('rune' + j, 'runes', '퍼즐 조작물', j)
-text += '\n## 검수판 3 동작 및 지도\nE0~E46의 분할 기준은 src/animation/monsters.js의 monsterRig에 있다. ui-28은 미니맵의 잠금, ui-29는 열린 방향, ui-32와 ui-33은 문의 개방과 잠금, ui-35는 장 종료 표시다. 원화 파일은 유지했다.\n'
+text += '\n## 검수판 4 동작 및 지도\nE0~E46의 분할 기준은 src/animation/monsters.js의 monsterRig에 있다. traces-0은 혀 공격, traces-1은 착지 자국, traces-2는 돌길에 사용한다. ui-35는 길의 빛과 장 종료에 사용한다. 구형 문과 자물쇠 그림은 필드에 표시하지 않는다.\n'
 fs.writeFileSync('docs/ASSET_MANIFEST.md', text)

@@ -48,8 +48,13 @@ function resetBoard() {
     queue: [],
     warn: [],
     traps: [],
-    loot: R.clear ? (R.hearts || []).map((h) => ({ ...h, coin: 0 })) : [],
-    money: 0,
+    loot: R.clear ? (R.hearts || []).map((h) => ({ ...h })) : [],
+    coinGain: 0,
+    coinUntil: 0,
+    tongue: null,
+    stains: [],
+    hop: 0,
+    landing: 0,
     wave: 0,
     hitAt: 0,
     opened: 0,
@@ -323,17 +328,12 @@ function move(h, x, y) {
     if (l !== 9) obstacles(p, 12)
     constrain(p)
   }
+  hopHead(h)
   for (let q of B.loot)
     if (dist(p, q) < 29) {
-      if (q.coin) {
-        B.money -= q.coin
-        R.coins += q.coin
-        sound('coin')
-      } else {
-        heal(stats().max * 0.05)
-        sound('heal')
-        fx(p, 24)
-      }
+      heal(stats().max * 0.05)
+      sound('heal')
+      fx(p, 24)
       q.taken = true
     }
   if (B.loot.some((x) => x.taken)) {
@@ -342,6 +342,25 @@ function move(h, x, y) {
       R.hearts = B.loot.map(({ x, y }) => ({ x, y }))
       save()
     }
+  }
+}
+// Complete the current arc even if the player releases the stick in mid-air.
+function hopHead(h) {
+  B.landing = Math.max(0, B.landing - h)
+  while (B.stains.length && B.time - B.stains[0].at > 12) B.stains.shift()
+  if (!headOnly()) {
+    B.hop = 0
+    return
+  }
+  if (!B.p.walk && !B.hop) return
+  B.hop += h / 0.39
+  if (B.hop < 1) return
+  B.hop = B.p.walk ? B.hop - 1 : 0
+  B.landing = 0.085
+  const previous = B.stains.at(-1)
+  if (!previous || dist(previous, B.p) > 8) {
+    B.stains.push({ x: B.p.x, y: B.p.y, at: B.time, rot: .24 * Math.sin(13 * B.time) })
+    if (B.stains.length > 24) B.stains.shift()
   }
 }
 function stepBoard(h, x, y) {
@@ -360,6 +379,7 @@ function stepBoard(h, x, y) {
   for (let f of B.fx) f.life -= h
   B.fx = B.fx.filter((f) => f.life > 0)
   move(h, x, y)
+  if (B.tongue || headOnly()) tongueAttack(h)
   if (R.clear) return travel()
   if (B.gap > 0) {
     if ((B.gap -= h) <= 0) wave()

@@ -46,6 +46,7 @@
   "logo": "assets/ui/logo.webp",
   "objects": "assets/ui/objects.webp",
   "runes": "assets/ui/runes.webp",
+  "traces": "assets/ui/traces.webp",
   "ui": "assets/ui/ui.webp",
   "parts0": "art_source/pending/parts0.webp",
   "parts1": "art_source/pending/parts1.webp",

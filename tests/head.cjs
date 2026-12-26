@@ -1,0 +1,65 @@
+require('./engine.cjs')(() => {
+  init()
+  assert(headOnly())
+  assert.equal(R.hp, 50)
+  load()
+  resumeRoom()
+  assert(headOnly())
+  const p = B.p, dt = 1 / 60
+  B.en = []
+  enemy(2, false, false, {x:p.x+162, y:p.y})
+  const e = B.en[0]
+  e.wind = 0
+  e.speed = 0
+  e.cd = 10
+  for (let i=0;i<8;i++) stepBoard(dt, 0, 0)
+  assert.equal(B.tongue.target, e)
+  assert.equal(e.hp, e.max)
+  for (let i=0;i<20;i++) stepBoard(dt, 0, 0)
+  assert.equal(B.tongue, null)
+  assert.equal(e.hp, e.max - 17)
+  assert.equal(B.stains.length, 0)
+  // Releasing input mid-jump still leaves exactly one landing print.
+  for(let i=0;i<10;i++) stepBoard(dt, -1, 0)
+  assert(B.hop > 0)
+  for(let i=0;i<15;i++) stepBoard(dt, 0, 0)
+  assert.equal(B.stains.length, 1)
+  assert.equal(B.hop, 0)
+  assert.equal(B.stains[0].x,p.x)
+  e.hp = 0
+  assert(dist(p,e) > 90)
+  kills()
+  const earned = R.coins
+  assert(earned > 0)
+  assert.equal(B.coinGain,earned)
+  assert(!B.loot.some((q) => q.coin))
+  kills()
+  clearBattle()
+  assert.equal(R.coins,earned)
+  assert.equal(R.drops.length,1)
+  assert.equal(R.drops[0].id,25)
+  load()
+  resumeRoom()
+  assert.equal(R.coins,earned)
+  assert(headOnly())
+  const part = R.drops[0]
+  Object.assign(B.p, {x:part.x, y:part.y})
+  B.near = part
+  buy()
+  load()
+  resumeRoom()
+  assert.deepEqual(R.body, [-1,25,-1,-1])
+  assert.equal(R.coins,earned)
+  assert.equal(R.drops.length,0)
+  passDoor(0)
+  clearBattle()
+  assert.equal(R.drops[0].id, 24)
+  receive(R.drops[0])
+  save()
+  load()
+  assert.deepEqual(R.body,[24,25,-1,-1])
+  startRun()
+  assert(headOnly())
+  assert.equal(R.coins,0)
+  console.log('Head-only start/revival, tongue timing, landing, instant coins, arm & torso, reload OK')
+})

@@ -40,6 +40,7 @@ const pw = require('playwright'),
   await tap('new')
   for (let i = 0; i < 10; i++) await page.touchscreen.tap(380, 150)
   await page.waitForFunction(() => mode === 'play' && B.assemble <= 0 && !!source)
+  assert(await Ev(() => headOnly() && images.traces.naturalWidth > 0 && R.coins === 0))
   let start = await Ev(() => B.p.x)
   if (!w) {
     let cd = await page.context().newCDPSession(page)
@@ -80,7 +81,7 @@ const pw = require('playwright'),
   await tap('home')
   await page.reload()
   await tap('continue')
-  assert.equal(await Ev(() => R.hp), 100)
+  assert.deepEqual(await Ev(() => [R.hp, ...R.body]), [50, -1, -1, -1, -1])
   await page.setViewportSize({ width: 1280, height: 720 })
   await Ev(async () => {
     await Promise.all(
@@ -172,6 +173,7 @@ const pw = require('playwright'),
   await page.waitForFunction(() => mode === 'story')
   for (let i = 0; i < 5; i++) await page.touchscreen.tap(460, 160)
   assert.equal(await Ev(() => M.deaths), 1)
+  assert(await Ev(() => headOnly() && R.hp === 50))
   let crossed = await Ev(() => {
     let rooms = 0
     while (mode !== 'story' && rooms < 49) {

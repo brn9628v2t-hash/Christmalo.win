@@ -4,6 +4,7 @@ const scripts = [
   'core/content',
   'save/state',
   'animation/puppet',
+  'animation/head',
   'animation/monsters',
   'audio/sound',
   'systems/routes',

@@ -270,3 +270,39 @@ function passive(h) {
       }
     })
 }
+
+// The tip follows the nearest enemy during extension. Resolve damage once when
+// it reaches full length, then draw the return stroke even after the last kill.
+function tongueAttack(h) {
+  const p = B.p
+  if (!headOnly()) {
+    B.tongue = null
+    return
+  }
+  B.cd[0] -= h
+  if (!B.tongue && !R.clear && B.cd[0] <= 0) {
+    const target = nearest(p, 230)
+    if (!target) return
+    B.tongue = { target, t: 0, x: target.x, y: target.y }
+    B.cd[0] = 0.8
+    sound('a8')
+  }
+  const lash = B.tongue
+  if (!lash) return
+  lash.t += h
+  const target = lash.target
+  if (target) {
+    const reach = dist(p, target)
+    const a = angle(p, target)
+    Object.assign(lash, vec(p, a, Math.min(250, reach)))
+    // Hit at the ground radius, but aim the art at the ink, above the shadow.
+    const drift = Math.sin(target.motionTime * 4.3 + target.seq)
+    lash.y -= [15, 20 + 5 * drift, 16, 19 + 5 * drift, 26 + 5 * drift, 31][target.kind]
+    if (lash.t >= 0.15) {
+      if (!R.clear && target.hp > 0 && reach <= 250 + target.r)
+        hit(target, 17 * power(), -1, -1, a)
+      lash.target = null
+    }
+  }
+  if (lash.t >= 0.4) B.tongue = null
+}
