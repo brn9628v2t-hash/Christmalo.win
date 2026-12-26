@@ -19,13 +19,13 @@ require('./engine.cjs')(() => {
   assert.equal(B.tongue, null)
   assert.equal(e.hp, e.max - 17)
   assert.equal(B.stains.length, 0)
-  // Releasing input mid-jump still leaves exactly one landing print.
+  // Idle bouncing continues after release.
   for(let i=0;i<10;i++) stepBoard(dt, -1, 0)
   assert(B.hop > 0)
   for(let i=0;i<15;i++) stepBoard(dt, 0, 0)
   assert.equal(B.stains.length, 1)
-  assert.equal(B.hop, 0)
-  assert.equal(B.stains[0].x,p.x)
+  assert(B.hop > 0)
+  assert(B.stains[0].x >= p.x)
   e.hp = 0
   assert(dist(p,e) > 90)
   kills()
@@ -62,4 +62,43 @@ require('./engine.cjs')(() => {
   assert(headOnly())
   assert.equal(R.coins,0)
   console.log('Head-only start/revival, tongue timing, landing, instant coins, arm & torso, reload OK')
+})
+
+require('./engine.cjs')(() => {
+  init()
+  B.en = []
+  for (let i = 0; i < 34; i++) hopHead(1/60)
+  assert.equal(B.stains.length, 1)
+  assert(B.landing > 0)
+  function dummy(dx,dy=0) {
+    enemy(2,false,false,{x:B.p.x+dx,y:B.p.y+dy})
+    const e = B.en.at(-1)
+    Object.assign(e,{wind:0,hp:100})
+    return e
+  }
+  const front = dummy(300), back = dummy(380), side = dummy(320,90)
+  tongueAttack(.22)
+  assert.equal(B.tongue.type,'beam')
+  assert.equal(front.hp,100)
+  tongueAttack(.04)
+  tongueAttack(.16)
+  assert.deepEqual(B.en.map(e=>e.hp),[86,86,100])
+  B.cd[0] = 0
+  const close = dummy(25)
+  R.hp = 30
+  tongueAttack(.16)
+  assert.equal(B.tongue.type,'bite')
+  assert.equal(close.hp,77)
+  assert.equal(R.hp,31)
+  tongueAttack(.25)
+  B.cd[0] = 0
+  B.en = []
+  R.body[1] = 1
+  const left = dummy(110), right = dummy(115,25), behind = dummy(-150)
+  tongueAttack(.16)
+  assert.equal(B.tongue.type,'lash')
+  assert(left.hp < 100 && left.hp > 83 && right.hp === left.hp)
+  assert.equal(behind.hp,100)
+  assert(left.x > B.p.x+110)
+  console.log('Idle bounce, piercing beam, bite recovery and armed cone lash OK')
 })

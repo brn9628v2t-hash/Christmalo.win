@@ -125,6 +125,13 @@ function puppet(
   }
   c.translate(0, (bare ? -17 : -37) - Math.sin(t * 3) * 1.25 - breakup * 36)
   c.scale(look, 1)
-  stamp(c, 'heads', face, 0, 0, 42, 42, 0.045 * Math.sin(t * 3.5) - step * 0.09 + breakup * 3)
+  const tilt = .045 * Math.sin(t * 3.5) - step * .09 + breakup * 3
+  const active = attacks === B?.attack
+  stamp(c, 'heads', active ? combatFace(face) : face, 0, 0, 42, 42, tilt)
+  const transform = active && B.tongue ? c.getTransform() : null
   c.restore()
+  if (transform) {
+    const local = c.getTransform().inverse().multiply(transform)
+    drawHeadStrike(local.e,local.f,42*scale,Math.atan2(local.b*look,local.a*look)+tilt*look)
+  }
 }

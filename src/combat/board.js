@@ -353,13 +353,13 @@ function hopHead(h) {
     B.hop = 0
     return
   }
-  if (!B.p.walk && !B.hop) return
-  B.hop += h / 0.39
+  if (B.dead) return
+  B.hop += h / 0.55
   if (B.hop < 1) return
-  B.hop = B.p.walk ? B.hop - 1 : 0
+  B.hop -= 1
   B.landing = 0.085
   const previous = B.stains.at(-1)
-  if (!previous || dist(previous, B.p) > 8) {
+  if (!previous || dist(previous, B.p) > 8 || B.time - previous.at > .45) {
     B.stains.push({ x: B.p.x, y: B.p.y, at: B.time, rot: .24 * Math.sin(13 * B.time) })
     if (B.stains.length > 24) B.stains.shift()
   }
@@ -380,7 +380,7 @@ function stepBoard(h, x, y) {
   for (let f of B.fx) f.life -= h
   B.fx = B.fx.filter((f) => f.life > 0)
   move(h, x, y)
-  if (B.tongue || headOnly()) tongueAttack(h)
+  tongueAttack(h)
   if (R.clear) return travel()
   if (B.gap > 0) {
     if ((B.gap -= h) <= 0) wave()

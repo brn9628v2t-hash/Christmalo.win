@@ -271,38 +271,58 @@ function passive(h) {
     })
 }
 
-// The tip follows the nearest enemy during extension. Resolve damage once when
-// it reaches full length, then draw the return stroke even after the last kill.
+// One face, one attack at a time. Equipped arms keep their own timers.
 function tongueAttack(h) {
   const p = B.p
-  if (!headOnly()) {
-    B.tongue = null
-    return
-  }
   B.cd[0] -= h
   if (!B.tongue && !R.clear && B.cd[0] <= 0) {
-    const target = nearest(p, 230)
+    const target = nearest(p, 470)
     if (!target) return
-    B.tongue = { target, t: 0, x: target.x, y: target.y }
-    B.cd[0] = 0.8
-    sound('a8')
+    const gap = dist(p, target) - target.r
+    const type = gap < 36 ? 'bite' : gap < 230 ? 'lash' : 'beam'
+    const armed = family(1) >= 0 || family(2) >= 0
+    B.tongue = { target, type, t: 0, x: target.x, y: target.y, strength: armed ? .45 : 1 }
+    B.cd[0] = (type === 'beam' ? 1.35 : .8) * (armed ? 2 : 1)
+    sound(type === 'beam' ? 'a9' : 'a8')
   }
-  const lash = B.tongue
-  if (!lash) return
-  lash.t += h
-  const target = lash.target
+  const move = B.tongue
+  if (!move) return
+  move.t += h
+  const { target, type } = move
   if (target) {
-    const reach = dist(p, target)
     const a = angle(p, target)
-    Object.assign(lash, vec(p, a, Math.min(250, reach)))
-    // Hit at the ground radius, but aim the art at the ink, above the shadow.
-    const drift = Math.sin(target.motionTime * 4.3 + target.seq)
-    lash.y -= [15, 20 + 5 * drift, 16, 19 + 5 * drift, 26 + 5 * drift, 31][target.kind]
-    if (lash.t >= 0.15) {
-      if (!R.clear && target.hp > 0 && reach <= 250 + target.r)
-        hit(target, 17 * power(), -1, -1, a)
-      lash.target = null
+    const reach = dist(p, target)
+    const range = type === 'beam' ? 510 : type === 'bite' ? 53 : 250
+    Object.assign(move, vec(p, a, Math.min(range + target.r, reach)))
+    move.y -= 18
+    if (move.t >= (type === 'beam' ? .24 : .15)) {
+      move.target = null
+      const damage = power() * move.strength
+      if (type === 'beam') {
+        Object.assign(move, vec(p, a, range))
+        move.y -= 18
+      }
+      for (const e of B.en) {
+        if (R.clear || e.wind > 0 || e.hp <= 0) continue
+        const d = dist(p, e), delta = angle(p, e) - a
+        if (type === 'beam') {
+          const along = d * Math.cos(delta)
+          if (along > 0 && along <= range + e.r && Math.abs(d * Math.sin(delta)) <= e.r + 8)
+            hit(e, 14 * damage, -1, -1, a)
+        } else if (type === 'bite') {
+          if (e === target && d <= range + e.r) {
+            hit(e, 23 * damage, -1, -1, a)
+            heal(move.strength)
+          }
+        } else if (d <= Math.min(range, reach + 22) + e.r && Math.cos(delta) >= .82) {
+          hit(e, 17 * damage, -1, -1, a)
+          if (!e.boss) {
+            place(e, angle(p, e), 18)
+            constrain(e)
+          }
+        }
+      }
     }
   }
-  if (lash.t >= 0.4) B.tongue = null
+  if (move.t >= .4) B.tongue = null
 }

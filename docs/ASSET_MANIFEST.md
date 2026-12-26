@@ -295,15 +295,15 @@
 | cuts-1 | assets/ui/cuts.webp #1 | 숲가로길 | 생성 · 연결 |
 | cuts-2 | assets/ui/cuts.webp #2 | 설원가로길 | 생성 · 연결 |
 | cuts-3 | assets/ui/cuts.webp #3 | 하단계단 | 생성 · 연결 |
-| heads-0 | assets/characters/heads.webp #0 | 기본 | 생성 · 연결 |
-| heads-1 | assets/characters/heads.webp #1 | 이동 | 생성 · 연결 |
-| heads-2 | assets/characters/heads.webp #2 | 공격 | 생성 · 연결 |
-| heads-3 | assets/characters/heads.webp #3 | 피격 | 생성 · 연결 |
-| heads-4 | assets/characters/heads.webp #4 | 분노 | 생성 · 연결 |
-| heads-5 | assets/characters/heads.webp #5 | 사망 | 생성 · 연결 |
-| heads-6 | assets/characters/heads.webp #6 | 혀 | 생성 · 연결 |
-| heads-7 | assets/characters/heads.webp #7 | 부활 | 생성 · 연결 |
-| heads-8 | assets/characters/heads.webp #8 | 출토 | 생성 · 연결 |
+| heads-0 | assets/characters/heads.webp #0 | 미소 | 생성 · 연결 |
+| heads-1 | assets/characters/heads.webp #1 | 착지 | 생성 · 연결 |
+| heads-2 | assets/characters/heads.webp #2 | 압축 | 생성 · 연결 |
+| heads-3 | assets/characters/heads.webp #3 | 채찍 | 생성 · 연결 |
+| heads-4 | assets/characters/heads.webp #4 | 물기 | 생성 · 연결 |
+| heads-5 | assets/characters/heads.webp #5 | 광선 | 생성 · 연결 |
+| heads-6 | assets/characters/heads.webp #6 | 피격 | 생성 · 연결 |
+| heads-7 | assets/characters/heads.webp #7 | 사망 | 생성 · 연결 |
+| heads-8 | assets/characters/heads.webp #8 | 부활 | 생성 · 연결 |
 | ui-0 | assets/ui/ui.webp #0 | 체력 | 생성 · 연결 |
 | ui-1 | assets/ui/ui.webp #1 | 단추 | 생성 · 연결 |
 | ui-2 | assets/ui/ui.webp #2 | 몸통 | 시트 수록 · 일부 예비 |

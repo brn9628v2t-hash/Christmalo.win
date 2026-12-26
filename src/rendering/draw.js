@@ -207,23 +207,7 @@ function drawBattle() {
     }
   }
   for (let e of B.en) monster(e)
-  let face = B.dead
-    ? B.dead < 0.38
-      ? 6
-      : 5
-    : B.assemble > 1
-      ? 8
-      : B.assemble > 0
-        ? 7
-        : p.inv > 0.44
-          ? 3
-          : R.hp < stats().max * 0.2
-            ? 4
-            : Math.max(...B.attack) > 0.3
-              ? 2
-              : p.walk
-                ? 1
-                : 0
+  const face = B.dead ? 7 : B.assemble > 0 ? 8 : p.inv > .44 ? 6 : 0
   if (p.inv > 0 && Math.sin(clock * 46) < 0) c.globalAlpha = 0.38
   if (headOnly()) drawHead(p, face)
   else {
