@@ -163,7 +163,7 @@ function hud() {
     bar(296, line, 368, 13, boss.hp / boss.max)
     ink(bosses[R.boss], 480, line - 19, 18)
   } else if (!R.clear && [0, 1].includes(R.type))
-    ink(rooms[R.type] + '   ' + B.wave + ' / ' + R.waves, 480, 49, 14)
+    ink(B.wave + ' / ' + R.waves, 480, 49, 15)
   miniMap()
   if (pointer) {
     let { x, y, u, v } = pointer
@@ -171,17 +171,8 @@ function hud() {
     circ(x, y, 48, '#eedab39a')
     circ(x + u * 32, y + v * 32, 20, '#f7dcb5b0', true)
   }
-  if (R.clear && !B.near)
-    ink(
-      R.type === 3
-        ? '상품 옆에서 구매하거나 빛나는 길로 이동하세요'
-        : R.drops.some((d) => d.choice)
-          ? '보상 옆에서 획득을 누르세요'
-          : '빛나는 길을 따라 이동하세요',
-      480,
-      49,
-      16,
-    )
+  if (R.clear && !B.near && R.drops.some((d) => d.choice))
+    ink('보상 옆에서 획득을 누르세요', 480, 49, 16)
   if (!R.s && !R.step && !R.clear && B.time < 6 && headOnly())
     ink('왼쪽을 끌거나 방향키로 이동하세요   ·   혀로 자동 공격합니다', 480, 517 - safe.bottom, 16)
 }

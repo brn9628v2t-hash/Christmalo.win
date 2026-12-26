@@ -120,9 +120,9 @@ function travel() {
     B.near = d
     promptDrop()
   }
-  if (B.time > B.opened + 0.55)
+  if (passageProgress() === 1 && B.p.walk)
     for (let g of gates())
-      if (dist(B.p, g) < 37 && B.p.walk) {
+      if (crossedPassage(g)) {
         if (R.drops.some((d) => d.choice)) return tell('먼저 바닥의 보상을 골라 주세요')
         passDoor(g.i)
         break

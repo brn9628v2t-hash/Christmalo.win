@@ -1,5 +1,5 @@
 // Capture the real canvas at deterministic timestamps with a staged first wave.
-// The jump to the cleared state is for comparing the two door configurations.
+// The jump to the cleared state is for comparing the sealed and open passages.
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -31,7 +31,7 @@ const fs = require('node:fs')
     render()
   })
   const snap = (name) => page.screenshot({ path: 'docs/screens/' + name + '.png' })
-  await snap('doors-closed')
+  await snap('passage-closed')
   const dir = process.argv[2]
   if (dir) fs.mkdirSync(dir, { recursive: true })
   async function record(frames, walking) {
@@ -40,7 +40,7 @@ const fs = require('node:fs')
         if (mode !== 'play') return
         for (let s = 0; s < 3; s++) {
           clock += 1 / 60
-          let moving = walking && R.step === 1 && i > 24
+          let moving = walking && R.step === 1 && i > 46
           let angleToDoor = moving ? angle(B.p, gates().find((g) => g.dir === 3)) : 0
           stepBoard(1 / 60, moving ? Math.cos(angleToDoor) : 0, moving ? Math.sin(angleToDoor) : 0)
           if (mode !== 'play') break
@@ -48,6 +48,8 @@ const fs = require('node:fs')
         render()
         if (capture && mode === 'play') return cv.toDataURL('image/jpeg', .96).split(',')[1]
       }, {walking, i, capture: !!dir})
+      if (walking && i === 7) await snap('passage-mid')
+      if (walking && i === 32) await snap('passage-open')
       if (dir) {
         const dest = dir + '/' + (i + (walking ? 78 : 0)) + '.jpg'
         if (img) fs.writeFileSync(dest, Buffer.from(img, 'base64'))
@@ -69,11 +71,10 @@ const fs = require('node:fs')
     roomReady()
     render()
   })
-  await snap('doors-open')
   const route = await page.evaluate(() => B.route)
   console.log('Directions', route.exits.map((g) => [g.dir, g.type]))
   const target = route.exits.find((g) => g.dir === 3)
-  await record(120, true)
+  await record(136, true)
   const outcome = await page.evaluate(() => [R.step, R.type, B.route.entry])
   assert.deepEqual(outcome, [2, target.type, 1])
   await browser.close()

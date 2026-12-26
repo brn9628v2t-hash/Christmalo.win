@@ -58,13 +58,26 @@ require('./engine.cjs')(() => {
       const door = gates()[0]
       const start = { x: door.x - 100 * dx, y: door.y - 100 * dy }
       Object.assign(B.p, start)
-      move(1 / 60, dx, dy)
+      for (let n = 0; n < 110; n++) move(1 / 60, dx, dy)
+      const depth = () => (B.p.x - door.x) * dx + (B.p.y - door.y) * dy
+      assert.equal(depth(), -22, 'solid thorn bank during battle')
+      assert.equal(passageProgress(), 0)
       assert(!R.clear)
       assert.equal(R.step, 0)
-      R.clear = true
+      finishRoom()
+      assert.equal(passageProgress(), 0)
+      for (let n = 0; n < 15; n++) stepBoard(1 / 60, dx, dy)
+      assert(passageProgress() > 0 && passageProgress() < 1)
+      assert.equal(R.step, 0, 'not yet open')
       R.drops = [{ ...itemDrop(0, 480), choice: true }]
       for (let n = 0; n < 100; n++) stepBoard(1 / 60, dx, dy)
       assert.equal(R.step, 0, 'uncollected choice must block exit')
+      assert.equal(passageProgress(), 1)
+      assert(depth() > 0, 'physical opening is passable')
+      const shoulder = { x: door.x + 52 * dy, y: door.y - 52 * dx }
+      constrain(shoulder)
+      assert(crossedPassage(door))
+      assert.equal((shoulder.x - door.x) * dx + (shoulder.y - door.y) * dy, -22)
       Object.assign(B.p, start)
       R.drops = []
       for (let n = 0; n < 100 && B === room; n++) stepBoard(1 / 60, dx, dy)

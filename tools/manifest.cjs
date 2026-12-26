@@ -38,7 +38,9 @@ rules.items.forEach(({ name }, i) => add('I' + i, 'items' + ((i / 25) | 0), name
 foeNames.forEach((n, i) => add('E' + i, i < 36 ? 'foes' : 'boss', n, i < 36 ? i : i - 36))
 events.forEach(([n], i) => add('V' + i, 'events' + ((i / 15) | 0), n, i % 15))
 for (let [sheet, list] of Object.entries({
-  traces: '늘어나는혀 착지핏자국 입구돌길',
+  traces: '늘어나는혀 착지핏자국 구형돌길',
+  passages: '묘지계단 가시덤불 설원계단 뿌리계단',
+  cuts: '묘지가로길 숲가로길 설원가로길 하단계단',
   heads: '기본 이동 공격 피격 분노 사망 혀 부활 출토',
   ui: '체력 단추 몸통 왼팔 오른팔 다리 부착물 전투 정예 봉합실 상점 휴식 보물 퍼즐 사건 미확인 보스 둔화 빙결 화상 중독 속박 공포 밀치기 유인 설정 정지 도감 잠금 방향 음향 나침반 열린문 닫힌문 장식 별',
   objects:
@@ -58,12 +60,12 @@ for (let [sheet, list] of Object.entries({
         sheet,
         n,
         i,
-        (sheet === 'objects' && i >= 12) || (sheet === 'ui' && [2, 3, 4, 5, 6, 28, 29, 32, 33, 34].includes(i))
+        (sheet === 'traces' && i === 2) || (sheet === 'objects' && i >= 12) || (sheet === 'ui' && [2, 3, 4, 5, 6, 28, 29, 32, 33, 34].includes(i))
           ? '시트 수록 · 일부 예비'
           : '생성 · 연결',
       ),
     )
 }
 if (media.runes) for (let j = 0; j < 30; j++) add('rune' + j, 'runes', '퍼즐 조작물', j)
-text += '\n## 검수판 4 동작 및 지도\nE0~E46의 분할 기준은 src/animation/monsters.js의 monsterRig에 있다. traces-0은 혀 공격, traces-1은 착지 자국, traces-2는 돌길에 사용한다. ui-35는 길의 빛과 장 종료에 사용한다. 구형 문과 자물쇠 그림은 필드에 표시하지 않는다.\n'
+text += '\n## 검수판 5 동작 및 지도\nE0~E46의 분할 기준은 src/animation/monsters.js의 monsterRig에 있다. traces-0은 혀 공격, traces-1은 착지 자국에 사용한다. passages와 cuts는 지형과 가시덤불에 사용한다. ui-35는 길의 빛과 장 종료에 사용한다. 구형 문과 자물쇠 그림은 필드에 표시하지 않는다.\n'
 fs.writeFileSync('docs/ASSET_MANIFEST.md', text)

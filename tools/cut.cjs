@@ -6,6 +6,8 @@ const out = 'art_source/pending/',
 const spec = {
   heads: [3, 3, 180],
   traces: [1, 3, 384],
+  passages: [2, 2, 384],
+  cuts: [2, 2, 384],
   parts: [4, 3, 216],
   foes: [6, 6, 160],
   boss: [4, 3, 256],

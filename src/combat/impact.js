@@ -180,7 +180,10 @@ function take(d, e, ranged = false, hazard = false) {
   p.inv = 0.7
   sound('hurt')
   fx(p, 25, 56)
-  if (e && family(3) !== 2) place(p, angle(e, p), 16)
+  if (e && family(3) !== 2) {
+    place(p, angle(e, p), 16)
+    confinePassages(p)
+  }
   if (e && e.art % 5 === 1 && family(3) !== 0) p.slow = 1.6
   if (ranged) wound(e, 15 * count(43))
   if (count(44) || bolt(0, 69)) area(p, 93, 16 * (count(44) + bolt(0, 69)))

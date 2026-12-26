@@ -112,6 +112,39 @@ const pw = require('playwright'),
     return n
   })
   assert.equal(changed, 47)
+  const signs = await Ev(() => {
+    const originalStamp = stamp, originalInk = ink
+    const labels = [], markers = []
+    try {
+      stamp = (ctx, sheet, id, x, y, size, ...args) => {
+        if (sheet === 'ui' && [28, 29, 32, 33].includes(id)) throw Error('old door/lock graphics')
+        if (sheet === 'ui' && size >= 60) markers.push(id)
+        return originalStamp(ctx, sheet, id, x, y, size, ...args)
+      }
+      ink = (label, ...args) => {
+        if (rooms.some((name) => label.startsWith(name))) labels.push(label)
+        originalInk(label, ...args)
+      }
+      for (const type of [0, 1]) {
+        R.type = type
+        hud()
+      }
+      R.type = 0
+      R.clear = true
+      B.time = 2
+      for (let type = 0; type < 10; type++) {
+        B.route.exits = [{ ...cardinal[0], dir: 0, type }]
+        drawExits()
+      }
+      stage(0)
+      return [labels, markers]
+    } finally {
+      stamp = originalStamp
+      ink = originalInk
+    }
+  })
+  assert.deepEqual(signs, [[], [7,8,9,10,11,12,13,14,15,16]])
+  console.log('All ten destinations are image-only, without door or lock sprites')
   for (const [dir, key] of ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].entries()) {
     await page.evaluate((dir) => {
       stage(0)

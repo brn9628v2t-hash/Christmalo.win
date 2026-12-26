@@ -57,7 +57,7 @@ function resetBoard() {
     landing: 0,
     wave: 0,
     hitAt: 0,
-    opened: 0,
+    opened: R.clear ? -passageTime : 0,
     p: {
       x,
       y,
@@ -219,6 +219,7 @@ function enemyAction(e) {
 }
 // The field boundary is shared by locomotion, knockback and spawning.
 function constrain(p) {
+  confinePassages(p)
   if (![0, 1].includes(R.type)) return
   if (R.shape === 1) {
     let rx = (p.x - 480) / 453,

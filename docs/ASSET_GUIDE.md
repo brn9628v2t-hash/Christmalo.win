@@ -81,3 +81,6 @@ node tools/manifest.cjs
 
 ## 검수판 4 추가 원화
 art_source/originals/traces.png는 투명 1254×1254 원본이다. 위에서부터 혀, 착지 자국, 돌길을 1열 3행으로 구성했다. node tools/cut.cjs traces로 assets/ui/traces.webp와 art_source/metadata/traces.json을 재생성한다. 혀의 뿌리는 왼쪽이며 입에서 적까지 굽어진 선을 따라 여러 구간으로 그린다. 돌길은 안쪽 경계를 부드럽게 처리하고 입구 방향에 맞춰 회전한다.
+
+## 검수판 5 통로 원화
+art_source/originals/passages.png와 cuts.png는 1254×1254 투명 PNG 원본이다. 각각 2열 2행이며 node tools/cut.cjs passages cuts로 WebP와 셀 메타데이터를 다시 만든다. 북쪽 계단과 가시덤불은 passages, 좌우 길과 남쪽 계단은 cuts를 사용한다. 촛불과 묘비가 거꾸로 보이지 않도록 가로길은 좌우로만 반전한다. 바깥쪽은 화면 끝까지 이어지고 안쪽은 원래 바닥으로 부드럽게 이어진다. traces의 세 번째 셀은 이전 판의 자료로 보관한다.

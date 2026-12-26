@@ -5,6 +5,14 @@ require('./engine.cjs')(() => {
     awards = 0,
     exits = 0
   function walkTo(goal, door) {
+    // Select a route through the banks only once they have retracted.
+    if (door) {
+      for (let n = 0; n < 60 && passageProgress() < 1; n++) {
+        stepBoard(h, 0, 0)
+        traveled++
+      }
+      assert.equal(passageProgress(), 1)
+    }
     // Breadth-first search for a corridor, then send only movement vectors.
     const room = B,
       queue = [{ x: B.p.x, y: B.p.y }],

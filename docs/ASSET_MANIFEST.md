@@ -47,9 +47,11 @@
 | graveyard | assets/story/graveyard.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | prologue | assets/story/prologue.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | puzzles | assets/story/puzzles.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
+| cuts | assets/ui/cuts.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | fx | assets/ui/fx.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | logo | assets/ui/logo.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | objects | assets/ui/objects.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
+| passages | assets/ui/passages.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | runes | assets/ui/runes.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | traces | assets/ui/traces.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | ui | assets/ui/ui.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
@@ -284,7 +286,15 @@
 | V29 | assets/story/events1.webp #14 | 마지막 계약 | 생성 · 빌드 연결 |
 | traces-0 | assets/ui/traces.webp #0 | 늘어나는혀 | 생성 · 연결 |
 | traces-1 | assets/ui/traces.webp #1 | 착지핏자국 | 생성 · 연결 |
-| traces-2 | assets/ui/traces.webp #2 | 입구돌길 | 생성 · 연결 |
+| traces-2 | assets/ui/traces.webp #2 | 구형돌길 | 시트 수록 · 일부 예비 |
+| passages-0 | assets/ui/passages.webp #0 | 묘지계단 | 생성 · 연결 |
+| passages-1 | assets/ui/passages.webp #1 | 가시덤불 | 생성 · 연결 |
+| passages-2 | assets/ui/passages.webp #2 | 설원계단 | 생성 · 연결 |
+| passages-3 | assets/ui/passages.webp #3 | 뿌리계단 | 생성 · 연결 |
+| cuts-0 | assets/ui/cuts.webp #0 | 묘지가로길 | 생성 · 연결 |
+| cuts-1 | assets/ui/cuts.webp #1 | 숲가로길 | 생성 · 연결 |
+| cuts-2 | assets/ui/cuts.webp #2 | 설원가로길 | 생성 · 연결 |
+| cuts-3 | assets/ui/cuts.webp #3 | 하단계단 | 생성 · 연결 |
 | heads-0 | assets/characters/heads.webp #0 | 기본 | 생성 · 연결 |
 | heads-1 | assets/characters/heads.webp #1 | 이동 | 생성 · 연결 |
 | heads-2 | assets/characters/heads.webp #2 | 공격 | 생성 · 연결 |
@@ -445,5 +455,5 @@
 | rune28 | assets/ui/runes.webp #28 | 퍼즐 조작물 | 생성 · 빌드 연결 |
 | rune29 | assets/ui/runes.webp #29 | 퍼즐 조작물 | 생성 · 빌드 연결 |
 
-## 검수판 4 동작 및 지도
-E0~E46의 분할 기준은 src/animation/monsters.js의 monsterRig에 있다. traces-0은 혀 공격, traces-1은 착지 자국, traces-2는 돌길에 사용한다. ui-35는 길의 빛과 장 종료에 사용한다. 구형 문과 자물쇠 그림은 필드에 표시하지 않는다.
+## 검수판 5 동작 및 지도
+E0~E46의 분할 기준은 src/animation/monsters.js의 monsterRig에 있다. traces-0은 혀 공격, traces-1은 착지 자국에 사용한다. passages와 cuts는 지형과 가시덤불에 사용한다. ui-35는 길의 빛과 장 종료에 사용한다. 구형 문과 자물쇠 그림은 필드에 표시하지 않는다.

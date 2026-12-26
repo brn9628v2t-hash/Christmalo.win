@@ -1,6 +1,6 @@
 {
   "name": "christmas-in-pieces",
-  "version": "2.0.0-review.4",
+  "version": "2.0.0-review.5",
   "private": true,
   "scripts": {
     "build": "node tools/build.mjs",

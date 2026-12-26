@@ -59,3 +59,36 @@ function chartRoute(run) {
 function gates() {
   return B.route.exits.slice()
 }
+
+// Gate-local depth increases toward the outside of the map. The same aperture
+// controls the two thorn banks, body collision and passage to the next room.
+const passageTime = 0.78
+const passageRadius = 38
+function passageProgress() {
+  if (!R.clear) return 0
+  const t = clamp((B.time - B.opened) / passageTime, 0, 1)
+  return t * t * (3 - 2 * t)
+}
+function confinePassages(p) {
+  if (p.x > 130 && p.x < 830 && p.y > 165 && p.y < 420) return
+  const opening = passageProgress()
+  for (const g of B.route.exits) {
+    const { dx, dy } = cardinal[g.dir]
+    const lateral = Math.abs((p.x - g.x) * dy - (p.y - g.y) * dx)
+    if (lateral >= 90) continue
+    const depth = (p.x - g.x) * dx + (p.y - g.y) * dy
+    // Smooth outer slopes let a player slide along a bank without catching.
+    let limit = -22 + Math.max(0, lateral - 57) * 1.8
+    if (opening && lateral < passageRadius * opening)
+      limit += Math.min(62, (passageRadius * opening - lateral) * 6)
+    if (depth > limit) {
+      p.x -= (depth - limit) * dx
+      p.y -= (depth - limit) * dy
+    }
+  }
+}
+function crossedPassage(g) {
+  const { dx, dy } = cardinal[g.dir]
+  const x = B.p.x - g.x, y = B.p.y - g.y
+  return x * dx + y * dy >= -3 && Math.abs(x * dy - y * dx) <= passageRadius
+}
