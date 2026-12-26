@@ -1,0 +1,1 @@
+Remove background, preserve the exact grid of the twelve isolated cutouts.
