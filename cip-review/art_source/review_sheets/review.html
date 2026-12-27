@@ -2048,8 +2048,20 @@ function show(p,t){
  c.font='bold '+(p===6||p===4?15:20)+'px serif';c.fillStyle='#291e19';c.fillText(label,x,y+h-16,w-8)
  }
 }
-let page=location.hash==='#monsters'?5:location.hash==='#santa'?3:1
-pages.forEach(([label],i)=>{let el=document.createElement('button');el.textContent=label;el.onclick=()=>page=i;document.querySelector('nav').append(el)})
+const sections=['parts','families','mixed','santa','scale','monsters','items']
+let page=1
+function selectSection() {
+  const index=sections.indexOf(location.hash.slice(1))
+  page=index<0?1:index
+}
+selectSection()
+window.addEventListener('hashchange',selectSection)
+pages.forEach(([label],i)=>{
+  const el=document.createElement('button')
+  el.textContent=label
+  el.onclick=()=>{location.hash=sections[i]}
+  document.querySelector('nav').append(el)
+})
 Promise.all(Object.entries(files).map(([n,src])=>{let a=images[n]=new Image;a.src=src;return a.decode()})).then(()=>{
  window.ready=true
  let previous=-1
