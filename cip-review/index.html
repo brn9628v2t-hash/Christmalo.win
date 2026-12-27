@@ -29,6 +29,7 @@ html {
   inset: 0;
   height: 100%;
   height: 100dvh;
+  container-type: size;
   isolation: isolate;
   display: grid;
   place-items: center;
@@ -45,6 +46,8 @@ html {
   z-index: -1;
 }
 #ui {
+  --vh: 1vh;
+  font-size: clamp(13px, calc(2.5 * var(--vh)), 22px);
   position: absolute;
   inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
@@ -52,6 +55,10 @@ html {
   align-items: center;
   justify-content: center;
   pointer-events: none;
+}
+/* The browser toolbar can change the stage without changing the large viewport. */
+@supports (height: 1cqh) {
+  #ui { --vh: 1cqh; }
 }
 button,
 input,
@@ -65,7 +72,7 @@ button {
   gap: 0.5em;
   align-items: center;
   justify-content: center;
-  min-height: max(40px, 6.7vh);
+  min-height: max(40px, calc(6.7 * var(--vh)));
   font: inherit;
   font-weight: 700;
   color: inherit;
@@ -105,20 +112,21 @@ button:disabled {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 1.1vh;
+  gap: calc(1.1 * var(--vh));
   text-align: center;
 }
 #logo {
+  min-height: 0;
   width: 94%;
-  height: 41vh;
+  height: calc(41 * var(--vh));
   object-fit: contain;
-  margin-bottom: 3.5vh;
+  margin-bottom: calc(3.5 * var(--vh));
   filter: drop-shadow(1px 5px 5px #000);
 }
 #home > button {
-  font-size: clamp(16px, 3.1vh, 32px);
+  font-size: clamp(16px, calc(3.1 * var(--vh)), 32px);
   letter-spacing: 0.23em;
-  min-height: 8.4vh;
+  min-height: calc(8.4 * var(--vh));
   width: 69%;
   margin: 0;
   padding: 0.22em 1em;
@@ -143,7 +151,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 1.5vh;
+  margin-top: calc(1.5 * var(--vh));
   width: 110%;
 }
 .links button,
@@ -155,7 +163,7 @@ button:disabled {
   letter-spacing: 0.035em;
   white-space: nowrap;
   margin: 0;
-  font-size: max(13px, 2.42vh);
+  font-size: max(13px, calc(2.42 * var(--vh)));
   gap: 0.28em;
 }
 .links button:hover,
@@ -172,20 +180,20 @@ button:disabled {
 }
 #sound {
   position: absolute;
-  top: 3vh;
+  top: calc(3 * var(--vh));
   right: 2vw;
   border-radius: 50%;
   min-width: 42px;
   min-height: 42px;
-  height: 7vh;
-  width: 7vh;
+  height: calc(7 * var(--vh));
+  width: calc(7 * var(--vh));
   padding: 0;
 }
 .panel {
   max-width: 91vw;
   min-width: min(62vw, 780px);
   max-height: 93%;
-  padding: 2.5vh 3vw;
+  padding: calc(2.5 * var(--vh)) 3vw;
   overflow: auto;
   touch-action: pan-y;
   text-align: center;
@@ -243,7 +251,7 @@ blockquote {
   max-width: 53vw;
 }
 .ill {
-  height: min(43vh, 27vw);
+  height: min(calc(43 * var(--vh)), 27vw);
   aspect-ratio: 1;
   flex-shrink: 0;
   background-repeat: no-repeat;
@@ -274,7 +282,7 @@ input {
 #pause {
   position: absolute;
   right: 1vw;
-  top: 1vh;
+  top: calc(1 * var(--vh));
   padding: 0.2em;
   min-height: 42px;
   min-width: 42px;
@@ -283,12 +291,12 @@ input {
   border: 0;
 }
 #pause .ico {
-  width: max(32px, 5.6vh);
-  height: max(32px, 5.6vh);
+  width: max(32px, calc(5.6 * var(--vh)));
+  height: max(32px, calc(5.6 * var(--vh)));
 }
 #prompt {
   position: absolute;
-  bottom: 2vh;
+  bottom: calc(2 * var(--vh));
   max-width: 74vw;
 }
 #prompt button {
@@ -298,14 +306,14 @@ input {
   flex-wrap: wrap;
 }
 .scroll {
-  height: 48vh;
+  height: calc(48 * var(--vh));
   width: 80vw;
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   overflow: auto;
   align-content: start;
   touch-action: pan-y;
-  margin: 1vh 0;
+  margin: calc(1 * var(--vh)) 0;
 }
 .scroll button {
   flex-direction: column;
@@ -333,7 +341,7 @@ input {
 }
 .tailor {
   width: 80vw;
-  min-height: 48vh;
+  min-height: calc(48 * var(--vh));
 }
 .tailor > div:nth-child(1) {
   width: 30%;
@@ -350,13 +358,13 @@ input {
 }
 .options {
   width: 43%;
-  max-height: 52vh;
+  max-height: calc(52 * var(--vh));
   overflow: auto;
   touch-action: pan-y;
 }
 #doll {
   max-width: 98%;
-  height: 33vh;
+  height: calc(33 * var(--vh));
   object-fit: contain;
 }
 #toast {
@@ -389,12 +397,12 @@ input {
 }
 @media (max-height: 500px) {
   #logo {
-    height: 38vh;
-    margin-bottom: 2vh;
+    height: calc(38 * var(--vh));
+    margin-bottom: calc(2 * var(--vh));
   }
   #home > button {
     width: 76%;
-    min-height: 10vh;
+    min-height: calc(10 * var(--vh));
   }
   .links button {
     padding: 0.26em 0.52em;
@@ -403,7 +411,7 @@ input {
     grid-template-columns: repeat(6, 1fr);
   }
   .panel {
-    padding: 1.8vh 2.1vw;
+    padding: calc(1.8 * var(--vh)) 2.1vw;
   }
   h1 {
     font-size: 1.32em;
@@ -8412,7 +8420,7 @@ function roomBackdrop() {
 }
 function roomView() {
   const b = roomBounds()
-  const ratio = clamp(cv.width / cv.height, 1, 2.8)
+  const ratio = screenWidth / 540
   const w = Math.min(560 * ratio, b.right - b.left + 2 * verge.x)
   const h = w / (ratio * groundScale)
   const x = clamp(B.focus.x, B.p.x - 40, B.p.x + 40)
@@ -8465,12 +8473,12 @@ function drawGround(a, special, variant) {
 function edgeHints(view) {
   const shown = []
   function hint(target, name, id, size, opacity) {
-    const x = (target.x - view.x) * 960 / view.w
+    const x = (target.x - view.x) * screenWidth / view.w
     const y = (target.y - view.y) * 540 / view.h
-    const distance = Math.max(-x, x - 960, -y, y - 540)
+    const distance = Math.max(-x, x - screenWidth, -y, y - 540)
     if (distance <= 0) return
-    const left = 32 + safe.left, right = 928 - safe.right
-    const top = x > 660 - safe.right ? 146 : 95
+    const left = 32 + safe.left, right = screenWidth - 32 - safe.right
+    const top = safe.top + (x > right - safe.pause - 216 ? 146 : 95)
     const px = clamp(x, left, right), py = clamp(y, top, 505 - safe.bottom)
     if (shown.some(q => Math.hypot(px - q.x, py - q.y) < 46)) return
     shown.push({ x: px, y: py })
@@ -8601,8 +8609,8 @@ function miniMap(view) {
   const countX = Math.max(...cols) - left + 1, countY = Math.max(...rows) - top + 1
   const unit = Math.min(30, Math.floor(190 / countX), Math.floor(106 / countY))
   const panel = {
-    x: 901 - safe.right - countX * unit - 14,
-    y: 8,
+    x: screenWidth - safe.pause - safe.right - countX * unit - 14,
+    y: safe.top + 8,
     w: countX * unit + 14,
     h: countY * unit + 14,
   }
@@ -8616,7 +8624,7 @@ function miniMap(view) {
   const at = new Map(cells.map((g) => [g.col + ',' + g.row, g]))
   c.save()
   // Keep Santa visible when walking along the north-east edge of the field.
-  const px = (B.p.x - view.x) * 960 / view.w
+  const px = (B.p.x - view.x) * screenWidth / view.w
   const py = (B.p.y - view.y - 135 / groundScale) * 540 / view.h
   const gap = Math.max(panel.x - px, px - panel.x - panel.w, py - panel.y - panel.h)
   c.globalAlpha *= .25 + .75 * ease(gap / 36)
@@ -8812,8 +8820,8 @@ function drawSceneDepth() {
 }
 function darkenCorners() {
   c.save()
-  c.translate(480, 270)
-  c.scale(480, 270)
+  c.translate(screenWidth / 2, 270)
+  c.scale(screenWidth / 2, 270)
   const vignette = c.createRadialGradient(0, 0, .36, 0, 0, 1.41)
   vignette.addColorStop(0, '#0d071d00')
   vignette.addColorStop(.46, '#1007210e')
@@ -8860,7 +8868,7 @@ function snow(n, rain = false) {
     let y = (i * 157 + clock * (rain ? 430 : 18 + (i % 23))) % 553
     c.globalAlpha = 0.22 + 0.12 * (i % 5)
     c.fillRect(
-      (i * 233 + Math.sin(clock * 0.64 + i) * 13) % 960,
+      (i * 233 % 960) * screenWidth / 960 + Math.sin(clock * 0.64 + i) * 13,
       y,
       1 + (i % 2),
       rain ? 11 : 1 + (i % 2),
@@ -8944,8 +8952,9 @@ function bar(x, y, w, h, t) {
   c.fillRect(x, y, filled, rim)
 }
 function hud(view = roomView()) {
+  const center = screenWidth / 2
   c.save()
-  c.translate(safe.left, 0)
+  c.translate(safe.left, safe.top)
   bar(33, 20, 171, 23, R.hp / stats().max)
   stamp(c, 'props', 8, 30, 31, 51)
   ink(Math.ceil(R.hp) + ' / ' + stats().max, 128, 32, 19)
@@ -8959,27 +8968,26 @@ function hud(view = roomView()) {
   c.restore()
   let boss = B.en.find((e) => e.boss)
   if (boss) {
-    if (boss.wind > .5) ink(bosses[R.boss], 480, 350, 28)
-    const line = B.route.exits[0].dir === 2 ? 69 : 509 - safe.bottom
-    bar(296, line, 368, 13, boss.hp / boss.max)
-    ink(bosses[R.boss], 480, line - 19, 18)
+    if (boss.wind > .5) ink(bosses[R.boss], center, 350, 28)
+    const line = B.route.exits[0].dir === 2 ? safe.top + 69 : 509 - safe.bottom
+    bar(center - 184, line, 368, 13, boss.hp / boss.max)
+    ink(bosses[R.boss], center, line - 19, 18)
   } else if (!R.clear && [0, 1].includes(R.type))
-    ink(B.wave + ' / ' + R.waves, 480, 49, 15)
+    ink(B.wave + ' / ' + R.waves, center, safe.top + 49, 15)
   miniMap(view)
   if (pointer) {
     let { x, y, u, v } = pointer
     circ(x, y, 50, '#100d0b65', true)
     circ(x, y, 48, '#eedab39a')
-    const stickScale = (cv.height / 540) / (cv.width / 960)
-    circ(x + u * 32 * stickScale, y + v * 32, 20, '#f7dcb5b0', true)
+    circ(x + u * 32, y + v * 32, 20, '#f7dcb5b0', true)
   }
   if (R.clear && !B.near && R.drops.some((d) => d.choice))
-    ink('보상 옆에서 획득을 누르세요', 480, 49, 16)
+    ink('보상 옆에서 획득을 누르세요', center, safe.top + 49, 16)
 }
 function drawBattle() {
   const view = roomView()
   c.save()
-  c.scale(960 / view.w, 540 / view.h)
+  c.scale(screenWidth / view.w, 540 / view.h)
   c.translate(-view.x, -view.y)
   scenery()
   let p = B.p
@@ -9055,10 +9063,12 @@ function drawCombatEffects(p) {
     const bob = Math.sin(phase) * 3
     const orbit = ease(B.time / .32)
     const x = p.x + (q.x - p.x) * orbit, y = p.y + (q.y - p.y) * orbit + bob
-    if (q.f === 1 || q.f === 2) {
-      animateMonster({ art: q.f === 1 ? 13 : 20, x, st: [], cd: 1, swing: 0,
-        stride: B.time * 8, pace: .45 + .5 * p.pace, motionTime: B.time, seq: i, facing: 1 }, 32, y + 16)
-    } else stamp(c, 'fx', q.f, x, y, 32, 32, .11 * Math.cos(phase))
+    upright(y, () => {
+      if (q.f === 1 || q.f === 2) {
+        animateMonster({ art: q.f === 1 ? 13 : 20, x, st: [], cd: 1, swing: 0,
+          stride: B.time * 8, pace: .45 + .5 * p.pace, motionTime: B.time, seq: i, facing: 1 }, 32, y + 16)
+      } else stamp(c, 'fx', q.f, x, y, 32, 32, .11 * Math.cos(phase))
+    })
   }
   for (let q of B.queue)
     if (q.bomb) {
@@ -9094,8 +9104,8 @@ function chapterTitle() {
     c.save()
     c.globalAlpha = opacity
     c.fillStyle = '#100b0abb'
-    c.fillRect(246, 219, 468, 64)
-    ink('1장 이름 없는 묘지', 480, 251, 33)
+    c.fillRect(screenWidth / 2 - 234, 219, 468, 64)
+    ink('1장 이름 없는 묘지', screenWidth / 2, 251, 33)
     c.restore()
   } else if (elapsed >= 3.4) B.titleIntro = false
 }
@@ -9115,38 +9125,42 @@ function drawStory() {
     h * (i >> 1) + 4,
     w - 8,
     h - 8,
-    480 - size / 2,
+    screenWidth / 2 - size / 2,
     270 - size / 2,
     size,
     size,
   )
-  let gradient = c.createRadialGradient(480, 270, 180, 480, 270, 269)
+  let gradient = c.createRadialGradient(screenWidth / 2, 270, 180, screenWidth / 2, 270, 269)
   gradient.addColorStop(0, '#0000')
   gradient.addColorStop(1, '#000')
   c.fillStyle = gradient
-  c.fillRect(0, 0, 960, 540)
+  c.fillRect(0, 0, screenWidth, 540)
   if (name === 'graveyard' || (name === 'prologue' && i === 5)) {
     snow(55, true)
     if (t < 0.12 && i === 5) {
       c.fillStyle = '#fffff570'
-      c.fillRect(0, 0, 960, 540)
+      c.fillRect(0, 0, screenWidth, 540)
     }
   }
   c.globalAlpha = 1
 }
 function render() {
-  c.setTransform(cv.width / 960, 0, 0, cv.height / 540, 0, 0)
+  c.setTransform(cv.width / screenWidth, 0, 0, cv.height / 540, 0, 0)
   c.fillStyle = '#000'
-  c.fillRect(0, 0, 960, 540)
+  c.fillRect(0, 0, screenWidth, 540)
   if (mode === 'play' && waitingForArt) {
-    ink('삽화를 불러오는 중', 480, 260, 19)
-    ink(roomArt.filter((n) => images[n]?.naturalWidth).length + ' / ' + roomArt.length, 480, 296, 15)
+    ink('삽화를 불러오는 중', screenWidth / 2, 260, 19)
+    ink(roomArt.filter((n) => images[n]?.naturalWidth).length + ' / ' + roomArt.length, screenWidth / 2, 296, 15)
   } else if (mode === 'story') drawStory()
   else if (R && B && ['play', 'tailor', 'rest', 'pause', 'puzzle', 'event', 'memory'].includes(mode))
     drawBattle()
   else {
     let a = img('cover')
-    if (a.naturalWidth) c.drawImage(a, 0, 0, 960, 540)
+    if (a.naturalWidth) {
+      const scale = Math.max(screenWidth / a.width, 540 / a.height)
+      const w = a.width * scale, h = a.height * scale
+      c.drawImage(a, (screenWidth - w) / 2, (540 - h) / 2, w, h)
+    }
     snow(86)
   }
   let doll = document.getElementById('doll')
@@ -9594,18 +9608,35 @@ function act(id) {
   if (mode === 'tailor') modify(a, i)
 }
 
-const safe = { left: 0, right: 0, bottom: 0 }
+// The canvas can change size without a window resize (notably 100dvh in
+// mobile web views). Use its CSS box for the camera, HUD and touch coordinates.
+// The height is always 540 logical units. The width follows the visible area.
+let screenWidth = 960
+const safe = { left: 0, right: 0, top: 0, bottom: 0, pause: 0 }
 function resize() {
+  const box = cv.getBoundingClientRect()
+  if (!box.width || !box.height) return
+  const units = 540 / box.height
+  screenWidth = box.width * units
   const rect = ui.getBoundingClientRect()
-  safe.left = (960 * rect.left) / innerWidth
-  safe.right = (960 * (innerWidth - rect.right)) / innerWidth
-  safe.bottom = (540 * Math.max(0, innerHeight - rect.bottom)) / innerHeight
-  let scale = Math.min(2, devicePixelRatio, 1800 / innerWidth)
-  cv.width = Math.round(innerWidth * scale)
-  cv.height = Math.round(innerHeight * scale)
+  safe.left = Math.max(0, rect.left - box.left) * units
+  safe.right = Math.max(0, box.right - rect.right) * units
+  safe.top = Math.max(0, rect.top - box.top) * units
+  safe.bottom = Math.max(0, box.bottom - rect.bottom) * units
+  // Reserve the pause button's minimum touch area even on short screens.
+  safe.pause = Math.max(59, 50 * units + screenWidth * .01)
+  const scale = Math.min(2, devicePixelRatio, 1800 / box.width)
+  const width = Math.round(box.width * scale), height = Math.round(box.height * scale)
+  const changed = cv.width !== width || cv.height !== height
+  if (cv.width !== width) cv.width = width
+  if (cv.height !== height) cv.height = height
   c.imageSmoothingEnabled = false
-  resetInput()
-  if (innerHeight > innerWidth && mode === 'play') pause()
+  // Keep the stick centred on the original contact while the toolbar moves.
+  if (pointer) Object.assign(pointer, coords(pointer))
+  if (box.height > box.width && mode === 'play') pause()
+  // ResizeObserver runs after animation frames. Redraw the cleared buffer
+  // before paint instead of flashing an empty frame during toolbar motion.
+  if (changed && prev) render()
 }
 function background() {
   resetInput()
@@ -9615,6 +9646,13 @@ function background() {
   if (ctx) ctx.suspend().catch(() => {})
 }
 window.addEventListener('resize', resize)
+window.visualViewport?.addEventListener('resize', resize)
+window.addEventListener('pageshow', resize)
+if (typeof ResizeObserver !== 'undefined') {
+  const observer = new ResizeObserver(resize)
+  observer.observe(cv)
+  observer.observe(ui)
+}
 window.addEventListener('orientationchange', () => {
   resetInput()
   if (mode === 'play') pause()
@@ -9626,10 +9664,11 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', background)
 document.addEventListener('contextmenu', (e) => e.preventDefault())
 function coords(e) {
-  let rect = cv.getBoundingClientRect()
+  const rect = cv.getBoundingClientRect()
+  const units = 540 / rect.height
   return {
-    x: ((e.clientX - rect.left) * 960) / rect.width,
-    y: ((e.clientY - rect.top) * 540) / rect.height,
+    x: (e.clientX - rect.left) * units,
+    y: (e.clientY - rect.top) * units,
   }
 }
 document.addEventListener('pointerdown', (e) => {
@@ -9640,16 +9679,15 @@ document.addEventListener('pointerdown', (e) => {
     return turn()
   }
   let p = coords(e)
-  if (mode === 'play' && p.x <= 520 && !pointer) {
-    pointer = { ...p, id: e.pointerId, u: 0, v: 0 }
+  if (mode === 'play' && p.x <= screenWidth * 13 / 24 && !pointer) {
+    pointer = { ...p, id: e.pointerId, clientX: e.clientX, clientY: e.clientY, u: 0, v: 0 }
     if (e.isTrusted) cv.setPointerCapture(e.pointerId)
   }
 })
 document.addEventListener('pointermove', (e) => {
   if (pointer?.id !== e.pointerId) return
   const q = coords(e)
-  // The stick is drawn in HUD units but points into a square-pixel world.
-  const dx = (q.x - pointer.x) * (cv.width / 960) / (cv.height / 540)
+  const dx = q.x - pointer.x
   const dy = q.y - pointer.y
   const n = Math.max(38, Math.hypot(dx, dy))
   pointer.u = dx / n
