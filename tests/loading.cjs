@@ -24,7 +24,7 @@ const pw = require('playwright'),
     for (let i = 0; i < 10; i++) await page.touchscreen.tap(380, 140)
     await page.waitForFunction(() => mode === 'missing')
     await page.waitForTimeout(400)
-    assert.deepEqual(await page.evaluate(() => [R.hp, B.time]), [50, 0])
+    assert.deepEqual(await page.evaluate(() => [R.hp, B.time]), [30, 0])
     await page.tap('[data-do=retry]')
     await page.waitForFunction(() => mode === 'play' && !waitingForArt && B.time > 0)
     assert.equal(await page.evaluate(() => images.foes.naturalWidth > 0), true)

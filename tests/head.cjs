@@ -1,7 +1,8 @@
 require('./engine.cjs')(() => {
   init()
   assert(headOnly())
-  assert.equal(R.hp, 50)
+  assert.equal(R.hp, 30)
+  assert(B.titleIntro)
   load()
   resumeRoom()
   assert(headOnly())

@@ -2,6 +2,13 @@ require('./engine.cjs')(() => {
   const dirs = new Set()
   let completed = 0
   init()
+  const newLayouts = new Set()
+  for (let i = 0; i < 16; i++) {
+    startRun()
+    assert.equal(R.hp, 30)
+    newLayouts.add(B.route.exits.map((g) => g.dir).join(','))
+  }
+  assert(newLayouts.size > 1, 'a new run should generate a different map layout')
   const before = R.seed
   function inspect(path, parent, chosen) {
     const step = path.length - 1

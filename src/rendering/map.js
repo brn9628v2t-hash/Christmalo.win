@@ -88,44 +88,58 @@ function miniMap() {
   const cells = trail.concat(exits)
   const cols = cells.map((g) => g.col), rows = cells.map((g) => g.row)
   const left = Math.min(...cols), top = Math.min(...rows)
-  const width = Math.max(...cols) - left, height = Math.max(...rows) - top
-  // Equal scale on both axes keeps a turn on the map aligned with a door in the room.
-  const unit = Math.min(36, 160 / (width || 1), 110 / (height || 1))
-  const x = (g) => 782 - safe.right + (g.col - left - width / 2) * unit
-  const y = (g) => Math.max(39, 20 + height * unit / 2) + (g.row - top - height / 2) * unit
-  const r = Math.min(14, unit * 0.44)
+  const countX = Math.max(...cols) - left + 1, countY = Math.max(...rows) - top + 1
+  const unit = Math.min(30, Math.floor(190 / countX), Math.floor(106 / countY))
+  const panel = {
+    x: 901 - safe.right - countX * unit - 14,
+    y: 8,
+    w: countX * unit + 14,
+    h: countY * unit + 14,
+  }
+  const originX = panel.x + 7, originY = panel.y + 7
+  const x = (g) => originX + (g.col - left) * unit
+  const y = (g) => originY + (g.row - top) * unit
+  const key = (a, b) => [a.col + ',' + a.row, b.col + ',' + b.row].sort().join('|')
+  const open = new Set()
+  for (let i = 1; i < trail.length; i++) open.add(key(trail[i - 1], trail[i]))
+  if (revealed) for (const g of exits) open.add(key(current, g))
+  const at = new Map(cells.map((g) => [g.col + ',' + g.row, g]))
   c.save()
-  c.lineCap = 'round'
-  function link(a, b, color, dashed) {
+  c.fillStyle = '#100c0bd9'
+  c.fillRect(panel.x, panel.y, panel.w, panel.h)
+  c.strokeStyle = '#a68e67'
+  c.lineWidth = 1
+  c.strokeRect(panel.x + .5, panel.y + .5, panel.w - 1, panel.h - 1)
+  for (const g of cells) {
+    c.fillStyle = g === current ? '#943b31' : trail.includes(g) ? '#65503d' : '#050505'
+    c.fillRect(x(g), y(g), unit, unit)
+  }
+  function edge(ax, ay, bx, by, passage) {
+    const midX = (ax + bx) / 2, midY = (ay + by) / 2
+    const gap = Math.min(8, unit * .31)
     c.beginPath()
-    c.moveTo(x(a), y(a))
-    c.lineTo(x(b), y(b))
-    c.lineWidth = 4
-    c.strokeStyle = '#130d09b0'
+    c.moveTo(ax, ay)
+    if (passage) {
+      c.lineTo(midX - (by === ay ? gap : 0), midY - (bx === ax ? gap : 0))
+      c.moveTo(midX + (by === ay ? gap : 0), midY + (bx === ax ? gap : 0))
+    }
+    c.lineTo(bx, by)
     c.stroke()
-    if (dashed) c.setLineDash([3, 4])
-    c.lineWidth = 2
-    c.strokeStyle = color
-    c.stroke()
-    c.setLineDash([])
   }
-  for (let i = 1; i < trail.length; i++) link(trail[i - 1], trail[i], '#b19a70')
-  for (const g of exits) link(current, g, revealed ? '#ffd283' : '#c1ac88', !revealed)
-  function node(g, size, outline, bg, icon) {
-    circ(x(g), y(g), size + 1, '#100a08', true)
-    circ(x(g), y(g), size, bg, true)
-    if (icon !== undefined) stamp(c, 'ui', icon, x(g), y(g), size * 1.82)
-    c.lineWidth = 1.4
-    circ(x(g), y(g), size, outline)
+  c.strokeStyle = '#e6d5b8'
+  c.lineWidth = 1.6
+  for (const g of cells) {
+    const px = x(g), py = y(g)
+    for (const [dir, { dx, dy }] of cardinal.entries()) {
+      const other = at.get(g.col + dx + ',' + (g.row + dy))
+      const passage = other && open.has(key(g, other))
+      if (dir === 0) edge(px, py, px + unit, py, passage)
+      if (dir === 1) edge(px + unit, py, px + unit, py + unit, passage)
+      if (dir === 2) edge(px, py + unit, px + unit, py + unit, passage)
+      if (dir === 3) edge(px, py, px, py + unit, passage)
+    }
   }
-  for (const g of trail) {
-    if (g !== current) node(g, r * 0.56, '#b6a374', '#584531')
-  }
-  for (const g of exits) {
-    if (revealed) node(g, r, '#ffc467', '#2b1811', R.step === 7 ? 35 : 7 + g.type)
-    else node(g, r * 0.5, '#998368', '#211b15')
-  }
-  node(current, r, '#fff2c9', '#9e3022', 7 + R.type)
-  circ(x(current), y(current), r + 2.7, '#fff1c3')
+  for (const g of exits) ink('?', x(g) + unit / 2, y(g) + unit / 2, unit * .65, '#fff')
+  stamp(c, 'heads', 0, x(current) + unit / 2, y(current) + unit / 2, unit * .79)
   c.restore()
 }

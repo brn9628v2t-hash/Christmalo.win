@@ -143,7 +143,6 @@ function hud() {
     ink('+' + B.coinGain, 74 + String(R.coins).length * 11, 59 + remaining * 9, 17, '#ffda74', 'left')
   }
   c.restore()
-  ink(R.s + 1 + '장   ' + chapters[R.s] + '   ·   ' + (R.step + 1) + ' / 8', 480, 24, 20)
   let boss = B.en.find((e) => e.boss)
   if (boss) {
     const line = B.route.exits[0].dir === 2 ? 69 : 509 - safe.bottom
@@ -160,8 +159,6 @@ function hud() {
   }
   if (R.clear && !B.near && R.drops.some((d) => d.choice))
     ink('보상 옆에서 획득을 누르세요', 480, 49, 16)
-  if (!R.s && !R.step && !R.clear && B.time < 6 && headOnly())
-    ink('왼쪽을 끌거나 방향키로 이동하세요   ·   혀로 자동 공격합니다', 480, 517 - safe.bottom, 16)
 }
 function drawBattle() {
   scenery()
@@ -252,6 +249,19 @@ function drawBattle() {
   if (!R.s) snow(46, true)
   else if ([2, 4].includes(R.s)) snow(60)
   hud()
+  if (B.titleIntro && mode === 'play') {
+    if (B.titleAt === undefined) B.titleAt = B.time
+    const elapsed = B.time - B.titleAt
+    const opacity = clamp((3.4 - elapsed) / 1.8, 0, 1)
+    if (opacity > 0) {
+      c.save()
+      c.globalAlpha = opacity
+      c.fillStyle = '#100b0abb'
+      c.fillRect(246, 219, 468, 64)
+      ink('1장 이름 없는 묘지', 480, 251, 33)
+      c.restore()
+    } else if (elapsed >= 3.4) B.titleIntro = false
+  }
 }
 function drawStory() {
   let f = film,

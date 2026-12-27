@@ -143,11 +143,11 @@ function startRun() {
     bag: [],
     coins: 0,
     s: 0,
-    hp: 50,
+    hp: 30,
     dice: {},
     drops: [],
   }
-  R.hp = stats().max
+  R.hp = Math.min(30, stats().max)
   stage(0)
 }
 function stage(s) {
@@ -194,6 +194,7 @@ function enter(index) {
 }
 function resumeRoom(newRoom = false) {
   resetBoard()
+  if (newRoom && R.s === 0 && R.step === 0) B.titleIntro = true
   if (!R.clear && [0, 1, 9].includes(R.type)) {
     if (newRoom && R.s === 0 && !R.step) {
       B.assemble = 1.65

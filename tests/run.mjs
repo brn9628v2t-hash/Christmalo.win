@@ -143,7 +143,7 @@ require('./engine.cjs')(() => {
   R.hp = 5
   save(false)
   load()
-  assert.equal(R.hp, 50)
+  assert.equal(R.hp, 30)
   take(900, B.en[0])
   load()
   assert.equal(R, null)

@@ -41,6 +41,39 @@ const pw = require('playwright'),
   for (let i = 0; i < 10; i++) await page.touchscreen.tap(380, 150)
   await page.waitForFunction(() => mode === 'play' && B.assemble <= 0 && !!source)
   assert(await Ev(() => headOnly() && images.traces.naturalWidth > 0 && R.coins === 0))
+  assert.equal(await Ev(() => R.hp), 30)
+  const mapUi = await Ev(() => {
+    const originalInk = ink, originalFill = c.fillRect
+    const labels = [], squares = []
+    try {
+      ink = (label, ...args) => { labels.push(label); originalInk(label, ...args) }
+      c.fillRect = (x, y, w, h) => {
+        if (w === h && ['#050505', '#943b31', '#65503d'].includes(c.fillStyle))
+          squares.push([c.fillStyle, w, h])
+        return originalFill.call(c, x, y, w, h)
+      }
+      B.titleIntro = true
+      B.titleAt = B.time
+      drawBattle()
+      const visible = labels.slice()
+      const mapSquares = squares.slice()
+      const time = B.time
+      B.time += 3.5
+      labels.length = 0
+      drawBattle()
+      B.time = time
+      return { labels: visible, faded: !labels.includes('1장 이름 없는 묘지'), squares: mapSquares, exits: B.route.exits.length }
+    } finally {
+      ink = originalInk
+      c.fillRect = originalFill
+    }
+  })
+  assert(mapUi.labels.includes('1장 이름 없는 묘지'))
+  assert(mapUi.faded)
+  assert(!mapUi.labels.some((s) => s.includes('1 / 8') || s.includes('방향키') || s.includes('공격')))
+  assert.equal(mapUi.squares.filter(([color]) => color === '#050505').length, mapUi.exits)
+  assert.equal(mapUi.squares.filter(([color]) => color === '#943b31').length, 1)
+  assert(mapUi.squares.every(([, w, h]) => w === h))
   let start = await Ev(() => B.p.x)
   if (!w) {
     let cd = await page.context().newCDPSession(page)
@@ -81,7 +114,7 @@ const pw = require('playwright'),
   await tap('home')
   await page.reload()
   await tap('continue')
-  assert.deepEqual(await Ev(() => [R.hp, ...R.body]), [50, -1, -1, -1, -1])
+  assert.deepEqual(await Ev(() => [R.hp, ...R.body]), [30, -1, -1, -1, -1])
   await page.setViewportSize({ width: 1280, height: 720 })
   await Ev(async () => {
     await Promise.all(
@@ -207,7 +240,7 @@ const pw = require('playwright'),
   await page.waitForFunction(() => mode === 'story')
   for (let i = 0; i < 5; i++) await page.touchscreen.tap(460, 160)
   assert.equal(await Ev(() => M.deaths), 1)
-  assert(await Ev(() => headOnly() && R.hp === 50))
+  assert(await Ev(() => headOnly() && R.hp === 30))
   let crossed = await Ev(() => {
     let rooms = 0
     while (mode !== 'story' && rooms < 49) {
