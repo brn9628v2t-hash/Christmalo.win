@@ -499,6 +499,9 @@
 | rune28 | assets/ui/runes.webp #28 | 퍼즐 조작물 | 생성 · 빌드 연결 |
 | rune29 | assets/ui/runes.webp #29 | 퍼즐 조작물 | 생성 · 빌드 연결 |
 
+## 모바일 화면 비율
+게임용 그림과 오디오 59개를 그대로 사용한다. 화면 비율에 맞춰 cover의 중앙을 기준으로 바깥쪽을 잘라 표시한다. 이야기 삽화는 정사각형으로 유지하고, 동료를 포함한 캐릭터의 세로 비율을 바닥과 분리한다. 검증용 [수정 전](screens/viewport-before.png)과 [수정 후](screens/viewport-after.png)는 같은 배치의 전투 화면을 캡처한 자료다.
+
 ## 전투 효과
 원본 `strikes.png`는 1254×1254, `reactions.png`는 1774×887이다. `node tools/cut.cjs strikes reactions`로 재생성한다. 기존 반응 번호 28~35는 전투와 도감에서 `reactions`의 0~7번을 가리킨다. 타격과 적탄은 `strikes`의 0번과 9번을 사용한다.
 

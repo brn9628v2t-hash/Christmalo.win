@@ -36,6 +36,23 @@ const pw = require('playwright'),
   fs.mkdirSync('docs/screens', { recursive: true })
   await page.goto(base)
   await page.waitForFunction(() => images.cover.complete && document.querySelector('#logo').complete)
+  // A mobile toolbar can shrink the game's CSS height without resizing the
+  // window. The title, controls and backing buffer should follow this change.
+  const setHeight = async (height) => {
+    await page.evaluate(h => { document.querySelector('#stage').style.height = h }, height)
+    await page.waitForFunction(() => {
+      const box = cv.getBoundingClientRect()
+      const scale = Math.min(2, devicePixelRatio, 1800 / box.width)
+      return cv.height === Math.round(box.height * scale) && cv.width === Math.round(box.width * scale)
+    })
+  }
+  await setHeight('320px')
+  assert(await Ev(() => {
+    const box = cv.getBoundingClientRect()
+    return document.querySelector('#logo').getBoundingClientRect().top >= box.top &&
+      document.querySelector('#home .links').getBoundingClientRect().bottom <= box.bottom
+  }))
+  await setHeight('')
   await shot('title')
   await tap('new')
   for (let i = 0; i < 10; i++) await page.touchscreen.tap(380, 150)
@@ -250,6 +267,42 @@ const pw = require('playwright'),
   })
   assert.deepEqual(perspective, [true, true, true, true])
   console.log('Nearest-neighbour pixels, depth order, aspect and foreground visibility OK')
+  // Measure the actual display scale, including the browser's final stretch
+  // of the backing buffer. Checking just the canvas matrix misses that step.
+  for (const height of ['509px', '396px', '509px', '']) {
+    await setHeight(height)
+    const visible = await Ev(() => {
+      const box = cv.getBoundingClientRect()
+      const santa = drawSanta, prop = drawSetting, foe = monster, map = miniMap
+      const results = {}
+      function measure(name) {
+        const m = c.getTransform()
+        const x = m.a * box.width / cv.width
+        const y = m.d * box.height / cv.height
+        results[name] = Math.abs(x / y - 1) < .001
+      }
+      try {
+        B.en = [{x: 320, y: 320, r: 18}]
+        drawSanta = () => measure('santa')
+        drawSetting = () => measure('props')
+        monster = () => measure('foes')
+        miniMap = () => measure('map')
+        render()
+        const from = coords({clientX: 100, clientY: 100})
+        const to = coords({clientX: 130, clientY: 130})
+        results.touch = Math.abs(to.x - from.x - to.y + from.y) < .001
+        return results
+      } finally {
+        drawSanta = santa
+        drawSetting = prop
+        monster = foe
+        miniMap = map
+        stage(0)
+      }
+    })
+    assert.deepEqual(visible, { santa: true, props: true, foes: true, map: true, touch: true })
+  }
+  console.log('CSS toolbar changes, wide screens, visible pixel aspect and touch alignment OK')
   const signs = await Ev(() => {
     const originalStamp = stamp, originalInk = ink
     const labels = [], markers = []

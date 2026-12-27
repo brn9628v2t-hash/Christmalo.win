@@ -34,7 +34,7 @@ function snow(n, rain = false) {
     let y = (i * 157 + clock * (rain ? 430 : 18 + (i % 23))) % 553
     c.globalAlpha = 0.22 + 0.12 * (i % 5)
     c.fillRect(
-      (i * 233 + Math.sin(clock * 0.64 + i) * 13) % 960,
+      (i * 233 % 960) * screenWidth / 960 + Math.sin(clock * 0.64 + i) * 13,
       y,
       1 + (i % 2),
       rain ? 11 : 1 + (i % 2),
@@ -118,8 +118,9 @@ function bar(x, y, w, h, t) {
   c.fillRect(x, y, filled, rim)
 }
 function hud(view = roomView()) {
+  const center = screenWidth / 2
   c.save()
-  c.translate(safe.left, 0)
+  c.translate(safe.left, safe.top)
   bar(33, 20, 171, 23, R.hp / stats().max)
   stamp(c, 'props', 8, 30, 31, 51)
   ink(Math.ceil(R.hp) + ' / ' + stats().max, 128, 32, 19)
@@ -133,27 +134,26 @@ function hud(view = roomView()) {
   c.restore()
   let boss = B.en.find((e) => e.boss)
   if (boss) {
-    if (boss.wind > .5) ink(bosses[R.boss], 480, 350, 28)
-    const line = B.route.exits[0].dir === 2 ? 69 : 509 - safe.bottom
-    bar(296, line, 368, 13, boss.hp / boss.max)
-    ink(bosses[R.boss], 480, line - 19, 18)
+    if (boss.wind > .5) ink(bosses[R.boss], center, 350, 28)
+    const line = B.route.exits[0].dir === 2 ? safe.top + 69 : 509 - safe.bottom
+    bar(center - 184, line, 368, 13, boss.hp / boss.max)
+    ink(bosses[R.boss], center, line - 19, 18)
   } else if (!R.clear && [0, 1].includes(R.type))
-    ink(B.wave + ' / ' + R.waves, 480, 49, 15)
+    ink(B.wave + ' / ' + R.waves, center, safe.top + 49, 15)
   miniMap(view)
   if (pointer) {
     let { x, y, u, v } = pointer
     circ(x, y, 50, '#100d0b65', true)
     circ(x, y, 48, '#eedab39a')
-    const stickScale = (cv.height / 540) / (cv.width / 960)
-    circ(x + u * 32 * stickScale, y + v * 32, 20, '#f7dcb5b0', true)
+    circ(x + u * 32, y + v * 32, 20, '#f7dcb5b0', true)
   }
   if (R.clear && !B.near && R.drops.some((d) => d.choice))
-    ink('보상 옆에서 획득을 누르세요', 480, 49, 16)
+    ink('보상 옆에서 획득을 누르세요', center, safe.top + 49, 16)
 }
 function drawBattle() {
   const view = roomView()
   c.save()
-  c.scale(960 / view.w, 540 / view.h)
+  c.scale(screenWidth / view.w, 540 / view.h)
   c.translate(-view.x, -view.y)
   scenery()
   let p = B.p
@@ -229,10 +229,12 @@ function drawCombatEffects(p) {
     const bob = Math.sin(phase) * 3
     const orbit = ease(B.time / .32)
     const x = p.x + (q.x - p.x) * orbit, y = p.y + (q.y - p.y) * orbit + bob
-    if (q.f === 1 || q.f === 2) {
-      animateMonster({ art: q.f === 1 ? 13 : 20, x, st: [], cd: 1, swing: 0,
-        stride: B.time * 8, pace: .45 + .5 * p.pace, motionTime: B.time, seq: i, facing: 1 }, 32, y + 16)
-    } else stamp(c, 'fx', q.f, x, y, 32, 32, .11 * Math.cos(phase))
+    upright(y, () => {
+      if (q.f === 1 || q.f === 2) {
+        animateMonster({ art: q.f === 1 ? 13 : 20, x, st: [], cd: 1, swing: 0,
+          stride: B.time * 8, pace: .45 + .5 * p.pace, motionTime: B.time, seq: i, facing: 1 }, 32, y + 16)
+      } else stamp(c, 'fx', q.f, x, y, 32, 32, .11 * Math.cos(phase))
+    })
   }
   for (let q of B.queue)
     if (q.bomb) {
@@ -268,8 +270,8 @@ function chapterTitle() {
     c.save()
     c.globalAlpha = opacity
     c.fillStyle = '#100b0abb'
-    c.fillRect(246, 219, 468, 64)
-    ink('1장 이름 없는 묘지', 480, 251, 33)
+    c.fillRect(screenWidth / 2 - 234, 219, 468, 64)
+    ink('1장 이름 없는 묘지', screenWidth / 2, 251, 33)
     c.restore()
   } else if (elapsed >= 3.4) B.titleIntro = false
 }
@@ -289,38 +291,42 @@ function drawStory() {
     h * (i >> 1) + 4,
     w - 8,
     h - 8,
-    480 - size / 2,
+    screenWidth / 2 - size / 2,
     270 - size / 2,
     size,
     size,
   )
-  let gradient = c.createRadialGradient(480, 270, 180, 480, 270, 269)
+  let gradient = c.createRadialGradient(screenWidth / 2, 270, 180, screenWidth / 2, 270, 269)
   gradient.addColorStop(0, '#0000')
   gradient.addColorStop(1, '#000')
   c.fillStyle = gradient
-  c.fillRect(0, 0, 960, 540)
+  c.fillRect(0, 0, screenWidth, 540)
   if (name === 'graveyard' || (name === 'prologue' && i === 5)) {
     snow(55, true)
     if (t < 0.12 && i === 5) {
       c.fillStyle = '#fffff570'
-      c.fillRect(0, 0, 960, 540)
+      c.fillRect(0, 0, screenWidth, 540)
     }
   }
   c.globalAlpha = 1
 }
 function render() {
-  c.setTransform(cv.width / 960, 0, 0, cv.height / 540, 0, 0)
+  c.setTransform(cv.width / screenWidth, 0, 0, cv.height / 540, 0, 0)
   c.fillStyle = '#000'
-  c.fillRect(0, 0, 960, 540)
+  c.fillRect(0, 0, screenWidth, 540)
   if (mode === 'play' && waitingForArt) {
-    ink('삽화를 불러오는 중', 480, 260, 19)
-    ink(roomArt.filter((n) => images[n]?.naturalWidth).length + ' / ' + roomArt.length, 480, 296, 15)
+    ink('삽화를 불러오는 중', screenWidth / 2, 260, 19)
+    ink(roomArt.filter((n) => images[n]?.naturalWidth).length + ' / ' + roomArt.length, screenWidth / 2, 296, 15)
   } else if (mode === 'story') drawStory()
   else if (R && B && ['play', 'tailor', 'rest', 'pause', 'puzzle', 'event', 'memory'].includes(mode))
     drawBattle()
   else {
     let a = img('cover')
-    if (a.naturalWidth) c.drawImage(a, 0, 0, 960, 540)
+    if (a.naturalWidth) {
+      const scale = Math.max(screenWidth / a.width, 540 / a.height)
+      const w = a.width * scale, h = a.height * scale
+      c.drawImage(a, (screenWidth - w) / 2, (540 - h) / 2, w, h)
+    }
     snow(86)
   }
   let doll = document.getElementById('doll')

@@ -29,6 +29,7 @@ html {
   inset: 0;
   height: 100%;
   height: 100dvh;
+  container-type: size;
   isolation: isolate;
   display: grid;
   place-items: center;
@@ -45,6 +46,8 @@ html {
   z-index: -1;
 }
 #ui {
+  --vh: 1vh;
+  font-size: clamp(13px, calc(2.5 * var(--vh)), 22px);
   position: absolute;
   inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
@@ -52,6 +55,10 @@ html {
   align-items: center;
   justify-content: center;
   pointer-events: none;
+}
+/* The browser toolbar can change the stage without changing the large viewport. */
+@supports (height: 1cqh) {
+  #ui { --vh: 1cqh; }
 }
 button,
 input,
@@ -65,7 +72,7 @@ button {
   gap: 0.5em;
   align-items: center;
   justify-content: center;
-  min-height: max(40px, 6.7vh);
+  min-height: max(40px, calc(6.7 * var(--vh)));
   font: inherit;
   font-weight: 700;
   color: inherit;
@@ -105,20 +112,21 @@ button:disabled {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 1.1vh;
+  gap: calc(1.1 * var(--vh));
   text-align: center;
 }
 #logo {
+  min-height: 0;
   width: 94%;
-  height: 41vh;
+  height: calc(41 * var(--vh));
   object-fit: contain;
-  margin-bottom: 3.5vh;
+  margin-bottom: calc(3.5 * var(--vh));
   filter: drop-shadow(1px 5px 5px #000);
 }
 #home > button {
-  font-size: clamp(16px, 3.1vh, 32px);
+  font-size: clamp(16px, calc(3.1 * var(--vh)), 32px);
   letter-spacing: 0.23em;
-  min-height: 8.4vh;
+  min-height: calc(8.4 * var(--vh));
   width: 69%;
   margin: 0;
   padding: 0.22em 1em;
@@ -143,7 +151,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 1.5vh;
+  margin-top: calc(1.5 * var(--vh));
   width: 110%;
 }
 .links button,
@@ -155,7 +163,7 @@ button:disabled {
   letter-spacing: 0.035em;
   white-space: nowrap;
   margin: 0;
-  font-size: max(13px, 2.42vh);
+  font-size: max(13px, calc(2.42 * var(--vh)));
   gap: 0.28em;
 }
 .links button:hover,
@@ -172,20 +180,20 @@ button:disabled {
 }
 #sound {
   position: absolute;
-  top: 3vh;
+  top: calc(3 * var(--vh));
   right: 2vw;
   border-radius: 50%;
   min-width: 42px;
   min-height: 42px;
-  height: 7vh;
-  width: 7vh;
+  height: calc(7 * var(--vh));
+  width: calc(7 * var(--vh));
   padding: 0;
 }
 .panel {
   max-width: 91vw;
   min-width: min(62vw, 780px);
   max-height: 93%;
-  padding: 2.5vh 3vw;
+  padding: calc(2.5 * var(--vh)) 3vw;
   overflow: auto;
   touch-action: pan-y;
   text-align: center;
@@ -243,7 +251,7 @@ blockquote {
   max-width: 53vw;
 }
 .ill {
-  height: min(43vh, 27vw);
+  height: min(calc(43 * var(--vh)), 27vw);
   aspect-ratio: 1;
   flex-shrink: 0;
   background-repeat: no-repeat;
@@ -274,7 +282,7 @@ input {
 #pause {
   position: absolute;
   right: 1vw;
-  top: 1vh;
+  top: calc(1 * var(--vh));
   padding: 0.2em;
   min-height: 42px;
   min-width: 42px;
@@ -283,12 +291,12 @@ input {
   border: 0;
 }
 #pause .ico {
-  width: max(32px, 5.6vh);
-  height: max(32px, 5.6vh);
+  width: max(32px, calc(5.6 * var(--vh)));
+  height: max(32px, calc(5.6 * var(--vh)));
 }
 #prompt {
   position: absolute;
-  bottom: 2vh;
+  bottom: calc(2 * var(--vh));
   max-width: 74vw;
 }
 #prompt button {
@@ -298,14 +306,14 @@ input {
   flex-wrap: wrap;
 }
 .scroll {
-  height: 48vh;
+  height: calc(48 * var(--vh));
   width: 80vw;
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   overflow: auto;
   align-content: start;
   touch-action: pan-y;
-  margin: 1vh 0;
+  margin: calc(1 * var(--vh)) 0;
 }
 .scroll button {
   flex-direction: column;
@@ -333,7 +341,7 @@ input {
 }
 .tailor {
   width: 80vw;
-  min-height: 48vh;
+  min-height: calc(48 * var(--vh));
 }
 .tailor > div:nth-child(1) {
   width: 30%;
@@ -350,13 +358,13 @@ input {
 }
 .options {
   width: 43%;
-  max-height: 52vh;
+  max-height: calc(52 * var(--vh));
   overflow: auto;
   touch-action: pan-y;
 }
 #doll {
   max-width: 98%;
-  height: 33vh;
+  height: calc(33 * var(--vh));
   object-fit: contain;
 }
 #toast {
@@ -389,12 +397,12 @@ input {
 }
 @media (max-height: 500px) {
   #logo {
-    height: 38vh;
-    margin-bottom: 2vh;
+    height: calc(38 * var(--vh));
+    margin-bottom: calc(2 * var(--vh));
   }
   #home > button {
     width: 76%;
-    min-height: 10vh;
+    min-height: calc(10 * var(--vh));
   }
   .links button {
     padding: 0.26em 0.52em;
@@ -403,7 +411,7 @@ input {
     grid-template-columns: repeat(6, 1fr);
   }
   .panel {
-    padding: 1.8vh 2.1vw;
+    padding: calc(1.8 * var(--vh)) 2.1vw;
   }
   h1 {
     font-size: 1.32em;

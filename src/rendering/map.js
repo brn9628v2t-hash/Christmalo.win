@@ -9,7 +9,7 @@ function roomBackdrop() {
 }
 function roomView() {
   const b = roomBounds()
-  const ratio = clamp(cv.width / cv.height, 1, 2.8)
+  const ratio = screenWidth / 540
   const w = Math.min(560 * ratio, b.right - b.left + 2 * verge.x)
   const h = w / (ratio * groundScale)
   const x = clamp(B.focus.x, B.p.x - 40, B.p.x + 40)
@@ -62,12 +62,12 @@ function drawGround(a, special, variant) {
 function edgeHints(view) {
   const shown = []
   function hint(target, name, id, size, opacity) {
-    const x = (target.x - view.x) * 960 / view.w
+    const x = (target.x - view.x) * screenWidth / view.w
     const y = (target.y - view.y) * 540 / view.h
-    const distance = Math.max(-x, x - 960, -y, y - 540)
+    const distance = Math.max(-x, x - screenWidth, -y, y - 540)
     if (distance <= 0) return
-    const left = 32 + safe.left, right = 928 - safe.right
-    const top = x > 660 - safe.right ? 146 : 95
+    const left = 32 + safe.left, right = screenWidth - 32 - safe.right
+    const top = safe.top + (x > right - safe.pause - 216 ? 146 : 95)
     const px = clamp(x, left, right), py = clamp(y, top, 505 - safe.bottom)
     if (shown.some(q => Math.hypot(px - q.x, py - q.y) < 46)) return
     shown.push({ x: px, y: py })
@@ -198,8 +198,8 @@ function miniMap(view) {
   const countX = Math.max(...cols) - left + 1, countY = Math.max(...rows) - top + 1
   const unit = Math.min(30, Math.floor(190 / countX), Math.floor(106 / countY))
   const panel = {
-    x: 901 - safe.right - countX * unit - 14,
-    y: 8,
+    x: screenWidth - safe.pause - safe.right - countX * unit - 14,
+    y: safe.top + 8,
     w: countX * unit + 14,
     h: countY * unit + 14,
   }
@@ -213,7 +213,7 @@ function miniMap(view) {
   const at = new Map(cells.map((g) => [g.col + ',' + g.row, g]))
   c.save()
   // Keep Santa visible when walking along the north-east edge of the field.
-  const px = (B.p.x - view.x) * 960 / view.w
+  const px = (B.p.x - view.x) * screenWidth / view.w
   const py = (B.p.y - view.y - 135 / groundScale) * 540 / view.h
   const gap = Math.max(panel.x - px, px - panel.x - panel.w, py - panel.y - panel.h)
   c.globalAlpha *= .25 + .75 * ease(gap / 36)

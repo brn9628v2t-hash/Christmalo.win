@@ -1,15 +1,32 @@
-const safe = { left: 0, right: 0, bottom: 0 }
+// The canvas can change size without a window resize (notably 100dvh in
+// mobile web views). Use its CSS box for the camera, HUD and touch coordinates.
+// The height is always 540 logical units. The width follows the visible area.
+let screenWidth = 960
+const safe = { left: 0, right: 0, top: 0, bottom: 0, pause: 0 }
 function resize() {
+  const box = cv.getBoundingClientRect()
+  if (!box.width || !box.height) return
+  const units = 540 / box.height
+  screenWidth = box.width * units
   const rect = ui.getBoundingClientRect()
-  safe.left = (960 * rect.left) / innerWidth
-  safe.right = (960 * (innerWidth - rect.right)) / innerWidth
-  safe.bottom = (540 * Math.max(0, innerHeight - rect.bottom)) / innerHeight
-  let scale = Math.min(2, devicePixelRatio, 1800 / innerWidth)
-  cv.width = Math.round(innerWidth * scale)
-  cv.height = Math.round(innerHeight * scale)
+  safe.left = Math.max(0, rect.left - box.left) * units
+  safe.right = Math.max(0, box.right - rect.right) * units
+  safe.top = Math.max(0, rect.top - box.top) * units
+  safe.bottom = Math.max(0, box.bottom - rect.bottom) * units
+  // Reserve the pause button's minimum touch area even on short screens.
+  safe.pause = Math.max(59, 50 * units + screenWidth * .01)
+  const scale = Math.min(2, devicePixelRatio, 1800 / box.width)
+  const width = Math.round(box.width * scale), height = Math.round(box.height * scale)
+  const changed = cv.width !== width || cv.height !== height
+  if (cv.width !== width) cv.width = width
+  if (cv.height !== height) cv.height = height
   c.imageSmoothingEnabled = false
-  resetInput()
-  if (innerHeight > innerWidth && mode === 'play') pause()
+  // Keep the stick centred on the original contact while the toolbar moves.
+  if (pointer) Object.assign(pointer, coords(pointer))
+  if (box.height > box.width && mode === 'play') pause()
+  // ResizeObserver runs after animation frames. Redraw the cleared buffer
+  // before paint instead of flashing an empty frame during toolbar motion.
+  if (changed && prev) render()
 }
 function background() {
   resetInput()
@@ -19,6 +36,13 @@ function background() {
   if (ctx) ctx.suspend().catch(() => {})
 }
 window.addEventListener('resize', resize)
+window.visualViewport?.addEventListener('resize', resize)
+window.addEventListener('pageshow', resize)
+if (typeof ResizeObserver !== 'undefined') {
+  const observer = new ResizeObserver(resize)
+  observer.observe(cv)
+  observer.observe(ui)
+}
 window.addEventListener('orientationchange', () => {
   resetInput()
   if (mode === 'play') pause()
@@ -30,10 +54,11 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', background)
 document.addEventListener('contextmenu', (e) => e.preventDefault())
 function coords(e) {
-  let rect = cv.getBoundingClientRect()
+  const rect = cv.getBoundingClientRect()
+  const units = 540 / rect.height
   return {
-    x: ((e.clientX - rect.left) * 960) / rect.width,
-    y: ((e.clientY - rect.top) * 540) / rect.height,
+    x: (e.clientX - rect.left) * units,
+    y: (e.clientY - rect.top) * units,
   }
 }
 document.addEventListener('pointerdown', (e) => {
@@ -44,16 +69,15 @@ document.addEventListener('pointerdown', (e) => {
     return turn()
   }
   let p = coords(e)
-  if (mode === 'play' && p.x <= 520 && !pointer) {
-    pointer = { ...p, id: e.pointerId, u: 0, v: 0 }
+  if (mode === 'play' && p.x <= screenWidth * 13 / 24 && !pointer) {
+    pointer = { ...p, id: e.pointerId, clientX: e.clientX, clientY: e.clientY, u: 0, v: 0 }
     if (e.isTrusted) cv.setPointerCapture(e.pointerId)
   }
 })
 document.addEventListener('pointermove', (e) => {
   if (pointer?.id !== e.pointerId) return
   const q = coords(e)
-  // The stick is drawn in HUD units but points into a square-pixel world.
-  const dx = (q.x - pointer.x) * (cv.width / 960) / (cv.height / 540)
+  const dx = q.x - pointer.x
   const dy = q.y - pointer.y
   const n = Math.max(38, Math.hypot(dx, dy))
   pointer.u = dx / n

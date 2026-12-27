@@ -2,7 +2,7 @@
 
 가로 화면에서 즐기는 한국어 자동 전투 로그라이트. 크리스마스 이브, 이름 없는 묘지에 버려진 산타가 자신의 몸을 다시 꿰맨다.
 
-[픽셀아트 검수판 바로 시작](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/?v=a7ce5fa) · [첫 전투 영상](docs/screens/pixel-combat.mp4)
+[픽셀아트 검수판 바로 시작](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/?v=0118320) · [모바일 가로 화면](docs/screens/viewport-after.png) · [첫 전투 영상](docs/screens/pixel-combat.mp4)
 
 ![타이틀](docs/screens/title.png)
 

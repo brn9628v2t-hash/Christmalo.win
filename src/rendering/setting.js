@@ -154,8 +154,8 @@ function drawSceneDepth() {
 }
 function darkenCorners() {
   c.save()
-  c.translate(480, 270)
-  c.scale(480, 270)
+  c.translate(screenWidth / 2, 270)
+  c.scale(screenWidth / 2, 270)
   const vignette = c.createRadialGradient(0, 0, .36, 0, 0, 1.41)
   vignette.addColorStop(0, '#0d071d00')
   vignette.addColorStop(.46, '#1007210e')
