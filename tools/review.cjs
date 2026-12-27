@@ -14,6 +14,7 @@ for (let f of fs.readdirSync(art + 'metadata'))
       .find((x) => fs.existsSync(x))
     files[n] = 'data:image/webp;base64,' + fs.readFileSync(path).toString('base64')
   }
+files.field0 = 'data:image/webp;base64,' + fs.readFileSync('assets/backgrounds/field0.webp').toString('base64')
 let rig = Array.from({ length: 48 }, (_, id) => {
   let k = id % 4,
     f = id >> 2,
@@ -66,16 +67,21 @@ let script =
   '\n' +
   read('src/animation/puppet.js') +
   '\n' +
-  read('src/animation/monsters.js')
+  read('src/animation/monsters.js') + '\n' +
+  read('src/animation/effects.js') + '\n' +
+  read('src/animation/head.js') + '\n' +
+  read('tools/effects-preview.js')
 let layout = `
 const c=document.querySelector('canvas').getContext('2d')
 const pages=[
  ['신체 원화  ·  48',4,48,360,212],['동일 계열 조립',4,12,360,340],['교차 조립',4,12,360,340],['부분 조립',4,4,360,340],['전투 크기  ·  화면 높이 540',6,24,240,146],['몬스터와 보스',6,47,240,210],['아이템 원화',10,100,175,162]]
+pages.push(['전투 효과'])
 function combo(i){
  let base=i%12*4
  return i>=24?[[ -1,25,14,7],[-1,17,34,-1],[-1,-1,-1,43],[-1,-1,-1,-1]][i-24]:[base,(base+(i>=12?5:1))%48,(base+(i>=12?18:2))%48,(base+(i>=12?31:3))%48]
 }
 function show(p,t){
+ if(p===7)return showEffects(t)
  let [title,cols,n,w,h]=pages[p]
  let cv=c.canvas
  if(cv.width!==cols*w||cv.height!==Math.ceil(n/cols)*h+106){cv.width=cols*w;cv.height=Math.ceil(n/cols)*h+106}
@@ -101,25 +107,29 @@ function show(p,t){
  c.font='bold '+(p===6||p===4?15:20)+'px serif';c.fillStyle='#291e19';c.fillText(label,x,y+h-16,w-8)
  }
 }
-const sections=['parts','families','mixed','santa','scale','monsters','items']
+const sections=['parts','families','mixed','santa','scale','monsters','items','effects']
 let page=1
 function selectSection() {
   const index=sections.indexOf(location.hash.slice(1))
   page=index<0?1:index
+  const buttons=document.querySelectorAll('nav button')
+  buttons.forEach((el,i)=>el.setAttribute('aria-pressed',String(page===i)))
+  buttons[page].scrollIntoView({block:'nearest',inline:'center'})
 }
-selectSection()
 window.addEventListener('hashchange',selectSection)
+window.addEventListener('resize',selectSection)
 pages.forEach(([label],i)=>{
   const el=document.createElement('button')
   el.textContent=label
   el.onclick=()=>{location.hash=sections[i]}
   document.querySelector('nav').append(el)
 })
+selectSection()
 Promise.all(Object.entries(files).map(([n,src])=>{let a=images[n]=new Image;a.src=src;return a.decode()})).then(()=>{
  window.ready=true
  let previous=-1
  function frame(now) {
-   if(previous!==page || (page>0 && page<6)) show(page,now/1000)
+   if(previous!==page || (page>0 && page<6) || page===7) show(page,now/1000)
    previous=page
    requestAnimationFrame(frame)
  }
@@ -127,7 +137,7 @@ Promise.all(Object.entries(files).map(([n,src])=>{let a=images[n]=new Image;a.sr
 })
 `
 let html =
-  '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Christmas in Pieces · 원화 검수</title><style>body{background:#151410;color:wheat;margin:auto;max-width:1440px;text-align:center}nav{position:sticky;top:0;background:#151410}button{font:16px serif;padding:12px;background:#362724;color:wheat;border:1px solid #876}canvas{width:100%}</style><nav></nav><canvas></canvas><script>' +
+  '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Christmas in Pieces · 원화 검수</title><style>body{background:#151410;color:wheat;margin:auto;max-width:1440px;text-align:center}nav{position:sticky;top:0;background:#151410;white-space:nowrap;overflow-x:auto}button{font:16px serif;padding:12px;background:#362724;color:wheat;border:1px solid #876}button[aria-pressed=true]{background:#77392c;color:#fff5d9}canvas{width:100%}@media(max-width:950px){button{font-size:14px;padding:10px}}</style><nav></nav><canvas></canvas><script>' +
   script +
   '\n' +
   layout +

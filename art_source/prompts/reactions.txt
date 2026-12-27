@@ -1,0 +1,14 @@
+A professional TWO-ROW BY FOUR-COLUMN sprite atlas, wide landscape 2:1 canvas. Eight original isolated battle effects for a dark Christmas fairy-tale action game. Perfect grid of FOUR equal columns and TWO equal rows. STRICTLY EIGHT, one centered inside each square with generous transparent padding, equally sized. No overlaps or touching. Each is a unique floating burst with its own strong organic silhouette, specifically not a coin, badge, medallion, button or a boxed icon. Absolutely transparent background, including gutters, no ground, no borders, no labels, no cast shadows, no text whatsoever. The art is a playful yet creepy old illustrated Christmas chapbook: hand engraved, rough black ink keylines, blocky warm ivory highlights, restrained muted crimson, ochre, grey blue and sickly moss-green. A few etched hatch marks in the shade. Very clear simple shapes readable at 48px. Antique spot color printing, no glow, no gradients, no modern smooth vector or glossy rendering.
+
+Order, left to right, TOP ROW OF FOUR:
+1. Thermal shock: A single block of jagged duck-egg blue ICE SPLITTING OPEN from the inside with tongues of deep orange and yellow FIRE exploding powerfully out of the middle. Very clear hot against cold.
+2. Toxic explosion: Dynamic SPLASH of dark bright moss-green viscous bubbling potion, with round bubbles and little green droplets flying off the sides, cream edges, lively angular splash.
+3. Shatter: Five jagged, angular blue-white CRYSTAL ICE SHARDS flying apart radially from a small negative space at the center. Arctic cuts of frosty blue and ivory ink.
+4. Rupture: A dry twisted brown thorn vine SNAPPING IN HALF at its center, jagged red and ivory splinters flying out of the middle in a bright graphic crack. No fire.
+BOTTOM ROW OF FOUR:
+5. Plague fright: A single ivory skull with horrified black empty round eye sockets rising out of a curling wreath of swamp green plague smoke.
+6. Frost poison: A single detailed six-armed frosty pale blue snow crystal with viscous olive-green poison dripping in large drops from its lower branches.
+7. Immolation: Two criss-crossed spiky black THORN BRANCHES engulfed in tall orange-crimson curls of rising FIRE and a few bright ivory cinders.
+8. Nightmare: A screaming frightened ivory GHOST face with a wide open black mouth and round black eyes erupting out of a sharp spiky black ink splash with jagged red rays.
+
+FOUR columns, TWO rows, EXACTLY eight motifs. Each completely inside its cell. Generous clear transparent gutter between cells and around outer edges of the sheet.

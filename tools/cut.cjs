@@ -14,6 +14,8 @@ const spec = {
   items: [5, 5, 128],
   ui: [6, 6, 120],
   fx: [6, 6, 120],
+  strikes: [4, 4, 160],
+  reactions: [4, 2, 144],
   objects: [5, 4, 156],
   runes: [5, 6, 140],
 }

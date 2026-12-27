@@ -111,7 +111,11 @@ function monster(e) {
   w *= 1.15
   if (e.boss && e.wind > 0.5) ink(bosses[R.boss], 480, 350, 28)
   if (e.wind > 0) {
-    stamp(c, 'fx', 26, e.x, e.y, w, w, clock * 1.6)
+    c.save()
+    c.globalAlpha *= ease(e.wind / .42)
+    stamp(c, 'fx', 26, e.x, e.y, w, w, B.time * .8)
+    mark(marks.smoke, e.x, e.y - 18 * (1 - e.wind), .72 * w, -.2 * e.wind, .57)
+    c.restore()
     if (e.wind > 0.48) return
     c.globalAlpha = ease(1 - e.wind * 2)
   }
@@ -120,6 +124,14 @@ function monster(e) {
   followImpact(e)
   if (e.gone) c.globalAlpha *= 1 - ease((B.time - e.fellAt) / .26)
   soft({ x: e.x, y }, w * 0.35)
+  if (e.rush > .05 && !e.gone) {
+    c.save()
+    c.translate(e.x, e.y)
+    c.rotate(e.a)
+    c.globalAlpha *= e.rush * .7
+    stamp(c, 'strikes', marks.streak, -w * .52, 0, w * .85, 18, 0, true)
+    c.restore()
+  }
   animateMonster(e, w, y)
   if (!e.gone && e.cd < 0.55 && !e.st[1] && !e.st[5]) ink('!', e.x, y - w * 0.88, 22, '#ff7057')
   if (!e.gone && !e.boss && e.hp < e.max) bar(e.x - 19, y + 4, 38, 4, e.hp / e.max)
@@ -171,14 +183,8 @@ function hud() {
 function drawBattle() {
   scenery()
   let p = B.p
-  for (let w of B.warn) {
-    circ(w.x, w.y, w.r, '#a8000044', true)
-    stamp(c, 'fx', 26, w.x, w.y, 2 * w.r, 2 * w.r, w.t)
-    circ(w.x, w.y, w.r * (1 - w.t / 1.2), '#e58263')
-  }
-  c.globalAlpha = 0.56
-  for (let t of B.traps) stamp(c, 'fx', t.id, t.x, t.y, t.id === 21 ? 56 : t.r * 1.8)
-  c.globalAlpha = 1
+  for (const trap of B.traps) drawTrap(trap, B.time)
+  for (const w of B.warn) drawWarning(w)
   if (R.type === 5) stamp(c, 'objects', 16, 480, 205, 65)
   for (let d of B.loot) stamp(c, 'ui', 0, d.x, d.y, 28)
   for (let d of R.drops) {
@@ -203,6 +209,7 @@ function drawBattle() {
   const face = B.dead ? 7 : B.assemble > 0 ? 8 : p.inv > .44 ? 6 : 0
   c.save()
   followImpact(p)
+  if (B.shield > 0) drawWard(p.x, p.y - 10, B.time)
   if (p.inv > 0 && !B.dead) c.globalAlpha = 1 - .46 * Math.sin(p.inv * 18) ** 2
   if (headOnly()) drawHead(p, face)
   else {
@@ -224,11 +231,10 @@ function drawBattle() {
     )
   }
   c.restore()
-  if (B.shield > 0) circ(p.x, p.y, 35, '#fce294a1')
   if (family(0) === 6)
     for (let j = 0; j < 3; j++) {
       let q = vec(p, B.time * 2.2 + (tau * j) / 3, 58)
-      stamp(c, 'fx', 6, q.x, q.y, 28, 28, clock * 4)
+      stamp(c, 'fx', 6, q.x, q.y, 28, 28, B.time * 4)
     }
   for (const [i, q] of B.pets.entries()) {
     const phase = B.time * 4 + tau * i / B.pets.length
@@ -254,17 +260,17 @@ function drawBattle() {
         t * 7,
       )
     }
-  for (let q of B.shots) {
-    if (q.enemy) circ(q.x, q.y, 9, '#ff3825a5', true)
-    stamp(c, 'fx', q.f, q.x, q.y, q.r * 3.6, q.r * 3.6, q.f === 6 ? clock * 9 : q.a + 1.57)
-  }
-  for (let f of B.fx) {
-    let t = 1 - f.life / f.ttl
-    c.globalAlpha = 1 - t
-    stamp(c, 'fx', f.id, f.x, f.y, f.size * (0.55 + t), f.size * (0.55 + t), f.a + t * 0.4)
-    if (f.text) ink(f.text, f.x, f.y - 37 - t * 25, 18)
+  for (const q of B.shots) if (!q.enemy) drawProjectile(q, B.time)
+  for (const f of B.fx) drawEffect(f)
+  for (const f of B.fx) {
+    if (!f.text) continue
+    const t = 1 - f.life / f.ttl
+    c.globalAlpha = ease((1 - t) / .36)
+    ink(f.text, f.x, Math.max(84, f.y - 56 - 21 * ease(t)), 17)
   }
   c.globalAlpha = 1
+  // Hostile shots remain readable through explosions and reaction labels.
+  for (const q of B.shots) if (q.enemy) drawProjectile(q, B.time)
   if (!R.s) snow(46, true)
   else if ([2, 4].includes(R.s)) snow(60)
   hud()

@@ -1,5 +1,6 @@
-function fx(p, id, size = 38, life = 0.36, text = '', a = 0) {
-  if (B.fx.length < 96) B.fx.push({ x: p.x, y: p.y, id, size, life, ttl: life, text, a })
+function fx(p, id, size = 38, life = 0.36, text = '', a = 0, kind = '') {
+  if (B.fx.length < 96)
+    B.fx.push({ x: p.x, y: p.y, id, size, life, ttl: life, text, a, kind, light: B.fx.length >= 12 })
 }
 function nearest(p, range = 999, omit = []) {
   let winner = null
@@ -145,7 +146,7 @@ function hit(e, d, k, f, a) {
     (e.st[4] ? 0.3 * count(37) : 0) +
     0.1 * count(38) * e.st.filter(Boolean).length
   wound(e, d)
-  fx(e, 25, 29, 0.18, '', a)
+  fx(e, 25, 36, .23, '', a, k === -1 && f === -1 ? B.tongue?.type : '')
   if (f === 1 || at(65) || at(75)) status(e, 0, d, f === 1 && !!at(65))
   if (f === 7 || at(66) || rng() < 0.15 * count(31)) status(e, 3, d)
   if (at(67) || rng() < 0.15 * count(30)) status(e, 2, d)
@@ -173,7 +174,7 @@ function take(d, e, ranged = false, hazard = false) {
   if (B.shield > 0) {
     B.shield--
     p.inv = 0.7
-    fx(p, 14)
+    fx(p, 14, 85, .34, '', 0, 'block')
     return
   }
   if (rng() < Math.min(0.65, (b === 9 ? 0.15 : 0) + 0.1 * bolt(0, 73))) {
@@ -191,7 +192,7 @@ function take(d, e, ranged = false, hazard = false) {
   R.hp -= d * (1 - Math.min(0.8, reduce))
   p.inv = 0.7
   sound('hurt')
-  fx(p, 25, 56)
+  fx(p, 25, 54, .32, '', e ? angle(e, p) : 0, 'hurt')
   if (e && family(3) !== 2) knockback(p, angle(e, p), 16, confinePassages)
   if (e && e.art % 5 === 1 && family(3) !== 0) p.slow = 1.6
   if (ranged) wound(e, 15 * count(43))
@@ -213,7 +214,7 @@ function kills() {
       B.fallen.push(e)
       M.kills++
       sound('kill')
-      fx(e, e.boss ? 12 : 25, e.big ? 128 : 52, 0.48)
+      fx(e, e.boss ? 12 : 25, e.big ? 128 : 60, .48, '', 0, 'fall')
       // Carry fractional bonuses as hundredths between kills and rooms.
       const base = e.boss ? int(40, 60) : e.big ? int(15, 25) : e.kind === 4 ? int(3, 5) : int(1, 2)
       const bonus = (R.coinFraction || 0) + base * (15 * count(9) + 30 * count(62))

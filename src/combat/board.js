@@ -156,7 +156,7 @@ function enemyAction(e) {
   const ring = (n, center = a, width = tau) => {
     for (let j = 0; j < n; j++) shot(e, center + ((j - (n - 1) / 2) * width) / n, d, 27, -1, [], e)
   }
-  const warn = (v, r = 52) => B.warn.push({ x: v.x, y: v.y, r, t: 1.18, e })
+  const warn = (v, r = 52) => B.warn.push({ x: v.x, y: v.y, r, t: warningDuration, e })
   const rush = () => {
     e.dash = 0.55
     e.a = a

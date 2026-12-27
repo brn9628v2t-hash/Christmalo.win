@@ -226,8 +226,8 @@ function book(tab = 0, active = -1) {
       let id = tab === 2 && i === 36 ? 46 : tab === 3 ? 36 + i : i
       let known =
         M[['parts', 'items', 'foes', 'foes', 'status', 'reactions', 'stories'][tab]].includes(id)
-      let n = ['part', 'item', 'foes', 'foes', 'ui', 'fx', 'ui'][tab],
-        j = tab === 4 ? 17 + i : tab === 5 ? 28 + i : tab === 6 ? 27 : id
+      let n = ['part', 'item', 'foes', 'foes', 'ui', 'reactions', 'ui'][tab],
+        j = tab === 4 ? 17 + i : tab === 6 ? 27 : id
       let name = tab === 6 ? chapters[i] : tab === 5 ? o[0] : o.name || o
       let desc =
         tab === 4

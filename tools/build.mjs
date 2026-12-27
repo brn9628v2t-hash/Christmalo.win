@@ -7,6 +7,7 @@ const scripts = [
   'animation/puppet',
   'animation/head',
   'animation/monsters',
+  'animation/effects',
   'audio/sound',
   'systems/routes',
   'systems/rooms',

@@ -52,7 +52,9 @@
 | logo | assets/ui/logo.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | objects | assets/ui/objects.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | passages | assets/ui/passages.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
+| reactions | assets/ui/reactions.webp | 특수 반응 8종 · 전투와 도감 공용 | 생성 · 빌드 연결 |
 | runes | assets/ui/runes.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
+| strikes | assets/ui/strikes.webp | 전투 효과 16종 | 생성 · 빌드 연결 |
 | traces | assets/ui/traces.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | ui | assets/ui/ui.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | parts0 | art_source/pending/parts0.webp | 배경 또는 스프라이트 시트 | 시안 · 검수 빌드 |
@@ -304,6 +306,30 @@
 | heads-6 | assets/characters/heads.webp #6 | 피격 | 생성 · 연결 |
 | heads-7 | assets/characters/heads.webp #7 | 사망 | 생성 · 연결 |
 | heads-8 | assets/characters/heads.webp #8 | 부활 | 생성 · 연결 |
+| strikes-0 | assets/ui/strikes.webp #0 | 타격광 | 생성 · 연결 |
+| strikes-1 | assets/ui/strikes.webp #1 | 잉크방울 | 생성 · 연결 |
+| strikes-2 | assets/ui/strikes.webp #2 | 리본 | 생성 · 연결 |
+| strikes-3 | assets/ui/strikes.webp #3 | 포장지 | 생성 · 연결 |
+| strikes-4 | assets/ui/strikes.webp #4 | 속도선 | 생성 · 연결 |
+| strikes-5 | assets/ui/strikes.webp #5 | 베기 | 생성 · 연결 |
+| strikes-6 | assets/ui/strikes.webp #6 | 발톱자국 | 생성 · 연결 |
+| strikes-7 | assets/ui/strikes.webp #7 | 눈광선 | 생성 · 연결 |
+| strikes-8 | assets/ui/strikes.webp #8 | 가시고리 | 생성 · 연결 |
+| strikes-9 | assets/ui/strikes.webp #9 | 적탄 | 생성 · 연결 |
+| strikes-10 | assets/ui/strikes.webp #10 | 보호막 | 생성 · 연결 |
+| strikes-11 | assets/ui/strikes.webp #11 | 별빛 | 생성 · 연결 |
+| strikes-12 | assets/ui/strikes.webp #12 | 눈결정 | 생성 · 연결 |
+| strikes-13 | assets/ui/strikes.webp #13 | 깃털 | 생성 · 연결 |
+| strikes-14 | assets/ui/strikes.webp #14 | 연기 | 생성 · 연결 |
+| strikes-15 | assets/ui/strikes.webp #15 | 물기 | 생성 · 연결 |
+| reactions-0 | assets/ui/reactions.webp #0 | 열충격 | 생성 · 연결 |
+| reactions-1 | assets/ui/reactions.webp #1 | 독성폭발 | 생성 · 연결 |
+| reactions-2 | assets/ui/reactions.webp #2 | 산산조각 | 생성 · 연결 |
+| reactions-3 | assets/ui/reactions.webp #3 | 파열 | 생성 · 연결 |
+| reactions-4 | assets/ui/reactions.webp #4 | 역병의공포 | 생성 · 연결 |
+| reactions-5 | assets/ui/reactions.webp #5 | 냉독 | 생성 · 연결 |
+| reactions-6 | assets/ui/reactions.webp #6 | 화형 | 생성 · 연결 |
+| reactions-7 | assets/ui/reactions.webp #7 | 악몽의충격 | 생성 · 연결 |
 | ui-0 | assets/ui/ui.webp #0 | 체력 | 생성 · 연결 |
 | ui-1 | assets/ui/ui.webp #1 | 단추 | 생성 · 연결 |
 | ui-2 | assets/ui/ui.webp #2 | 몸통 | 시트 수록 · 일부 예비 |
@@ -385,17 +411,17 @@
 | fx-22 | assets/ui/fx.webp #22 | 불꽃 | 생성 · 연결 |
 | fx-23 | assets/ui/fx.webp #23 | 공포 | 생성 · 연결 |
 | fx-24 | assets/ui/fx.webp #24 | 회복 | 생성 · 연결 |
-| fx-25 | assets/ui/fx.webp #25 | 타격 | 생성 · 연결 |
+| fx-25 | assets/ui/fx.webp #25 | 타격 | 시트 수록 · 일부 예비 |
 | fx-26 | assets/ui/fx.webp #26 | 예고 | 생성 · 연결 |
-| fx-27 | assets/ui/fx.webp #27 | 적탄 | 생성 · 연결 |
-| fx-28 | assets/ui/fx.webp #28 | 열충격 | 생성 · 연결 |
-| fx-29 | assets/ui/fx.webp #29 | 독성폭발 | 생성 · 연결 |
-| fx-30 | assets/ui/fx.webp #30 | 산산조각 | 생성 · 연결 |
-| fx-31 | assets/ui/fx.webp #31 | 파열 | 생성 · 연결 |
-| fx-32 | assets/ui/fx.webp #32 | 역병의공포 | 생성 · 연결 |
-| fx-33 | assets/ui/fx.webp #33 | 냉독 | 생성 · 연결 |
-| fx-34 | assets/ui/fx.webp #34 | 화형 | 생성 · 연결 |
-| fx-35 | assets/ui/fx.webp #35 | 악몽의충격 | 생성 · 연결 |
+| fx-27 | assets/ui/fx.webp #27 | 적탄 | 시트 수록 · 일부 예비 |
+| fx-28 | assets/ui/fx.webp #28 | 열충격 | 시트 수록 · 일부 예비 |
+| fx-29 | assets/ui/fx.webp #29 | 독성폭발 | 시트 수록 · 일부 예비 |
+| fx-30 | assets/ui/fx.webp #30 | 산산조각 | 시트 수록 · 일부 예비 |
+| fx-31 | assets/ui/fx.webp #31 | 파열 | 시트 수록 · 일부 예비 |
+| fx-32 | assets/ui/fx.webp #32 | 역병의공포 | 시트 수록 · 일부 예비 |
+| fx-33 | assets/ui/fx.webp #33 | 냉독 | 시트 수록 · 일부 예비 |
+| fx-34 | assets/ui/fx.webp #34 | 화형 | 시트 수록 · 일부 예비 |
+| fx-35 | assets/ui/fx.webp #35 | 악몽의충격 | 시트 수록 · 일부 예비 |
 | prologue-0 | assets/story/prologue.webp #0 | 작업장 | 생성 · 연결 |
 | prologue-1 | assets/story/prologue.webp #1 | 노동 | 생성 · 연결 |
 | prologue-2 | assets/story/prologue.webp #2 | 잠 | 생성 · 연결 |
@@ -454,6 +480,9 @@
 | rune27 | assets/ui/runes.webp #27 | 퍼즐 조작물 | 생성 · 빌드 연결 |
 | rune28 | assets/ui/runes.webp #28 | 퍼즐 조작물 | 생성 · 빌드 연결 |
 | rune29 | assets/ui/runes.webp #29 | 퍼즐 조작물 | 생성 · 빌드 연결 |
+
+## 전투 효과
+원본 `strikes.png`는 1254×1254, `reactions.png`는 1774×887이다. `node tools/cut.cjs strikes reactions`로 재생성한다. 기존 반응 번호 28~35는 전투와 도감에서 `reactions`의 0~7번을 가리킨다. 타격과 적탄은 `strikes`의 0번과 9번을 사용한다.
 
 ## 검수판 5 동작 및 지도
 E0~E46의 분할 기준은 src/animation/monsters.js의 monsterRig에 있다. traces-0은 혀 공격, traces-1은 착지 자국에 사용한다. heads-1은 착지 전후, heads-2는 눌린 수염 프레임이다. 몸통만 가진 경우도 기존 parts 원화를 바운스 동작에 사용하고, 팔은 다리가 없을 때 끄는 동작에 사용한다. passages와 cuts는 지형과 가시덤불에 사용한다. ui-35는 길의 빛과 장 종료에 사용한다. 구형 문과 자물쇠 그림은 필드에 표시하지 않는다.

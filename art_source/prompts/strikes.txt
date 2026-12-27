@@ -1,0 +1,26 @@
+Create a professional transparent PNG sprite sheet of sixteen hand-inked 2D game combat effects for an eerie Victorian Christmas picture-book. A SQUARE sheet with an EXACTLY EVENLY SPACED grid, FOUR columns and FOUR rows, exactly 16 distinct isolated illustrations. Invisible grid, alpha transparent background. Keep each drawing compact, entirely inside its own equal square cell, centered at that cell's exact center, fitting within 76% of each cell with TRANSPARENT MARGINS on all sides including between rows/columns. Essential that adjacent drawings never touch, overlap or extend beyond their own square; absolutely NO lines between cells, NO words, NO lettering, NO grid, NO cast shadows, NO background surface. Precise silhouettes, highly readable when tiny. Restrained palette of warm aged ivory, charcoal black India ink outlines, muted oxblood vermilion, dull antique gold and occasional grey-blue. Expressive graphic shapes with woodcut notches and small copperplate hatching. Bold enough for mobile play. Printed spot colors, mostly solid flat fills; no neon, no glossy digital lighting, no anime, no 3D. Closely follow the inventory left-to-right:
+
+TOP ROW of FOUR independent motifs:
+1. Kinetic IMPACT BURST, jagged asymmetrical ivory explosion star with ink black edges, a few short red rays, tiny black hatch marks, large off-white center.
+2. Compact spray of oxblood ink drops, one thick splatter and several thin flicks.
+3. A single torn curly strip of muted red Christmas wrapping ribbon with a thin antique gold stripe, twisting like a broken bow streamer.
+4. ONE angular folded torn piece of ivory gift paper printed sparsely with tiny black stars, dark etched outline and red stripe.
+
+SECOND ROW, FOUR hand inked action strokes:
+1. One long horizontal dry-brush motion streak tapered narrow at LEFT, thicker at RIGHT, rough ivory paint with black speed lines, no objects.
+2. A clean energetic thin CRESCENT-shaped sword slash opening to LEFT like ) with pointed tips, ragged black ink edge around cream blade of motion and deep red accents. Nearly all empty center.
+3. THREE slashing parallel arcing red claw scratches edged black with cream highlights running diagonally.
+4. Very long HORIZONTAL crimson beam of energy with a bright bone-ivory thin central stripe parallel to the edge of the page, ink black pointed ends at both sides trailing a few tiny red flecks, straight and very slender like an engraved ray. No source or target.
+
+THIRD ROW, FOUR separate images:
+1. A thin perfectly circular ring of muted scarlet thorny briars around a HUGE TRANSPARENT EMPTY center; a warning circle viewed straight from overhead. Many fine short pointed thorns with ivory tips. NO other symbols inside it.
+2. One sinister round red eyeball projectile, crimson sclera, glaring ivory vertical slit pupil, thick black keyline and fine cream outer contour. No eyelids or tail, perfectly round.
+3. A thin full circular wreath made of delicate antique gold and ivory ribbon with a small four-point star at the top. Protective aura with wide TRANSPARENT HOLE, no text or icons inside, no foliage.
+4. Single dazzling sharp four-point Christmas star glint with a gold ochre edge in black ink, pale ivory center and long narrow tips, no halo.
+
+BOTTOM ROW, FOUR independent sprites:
+1. One six-branched engraved snowflake, pale glacial grey blue and ivory edged in black.
+2. A single loose black raven feather in midair, curved, ivory etched lines.
+3. Small puff of curling sooty woodcut smoke in dark grey and taupe with soft scalloped curls, chunky and round.
+4. One pair of biting semicircular jaws of sharp ivory teeth, upper teeth pointing down and lower teeth pointing up, empty gap between rows, ink outline, dark crimson gums, no head or eyes.
+Exactly these 16 original effects, in this order, generous transparent gutters.

@@ -145,6 +145,40 @@ const pw = require('playwright'),
     return n
   })
   assert.equal(changed, 47)
+  const combatArt = await Ev(() => {
+    const seed = R.seed, seen = new Set(), atlasTile = tile
+    const before = c.getTransform().toString(), alpha = c.globalAlpha
+    const radii = [], arc = c.arc
+    try {
+      tile = (name, id) => {
+        const sprite = atlasTile(name, id)
+        if (!sprite) throw Error('Missing combat art ' + name + '/' + id)
+        if (name === 'strikes' || name === 'reactions') seen.add(name + '/' + id)
+        return sprite
+      }
+      c.arc = function(x, y, r, ...args) {
+        radii.push(r)
+        return arc.call(c, x, y, r, ...args)
+      }
+      for (const time of [.1, .3, .8]) {
+        drawWarning({x:100, y:120, r:52, t:time})
+        drawWard(128, 128, time)
+        for (const type of ['beam','lash','bite'])
+          paintHeadAttack({type, x:190, y:110, t:time}, 48, 110, 76, 0)
+        for (const f of [0,1,2,3,6,9,11,13,20,27])
+          drawProjectile({f, enemy:f===27, born:0, speed:110, a:.4, x:140, y:105, r:7}, time)
+        for (const id of [4,7,8,10,12,14,15,16,17,18,20,22,23,24,25,26,28,29,30,31,32,33,34,35])
+          drawEffect({x:120,y:120,id,size:90,life:1-time,ttl:1,a:.4})
+      }
+      return [seen.size, seed === R.seed, c.getTransform().toString() === before,
+        c.globalAlpha === alpha, radii.length === 6 && radii.every(r => r === 52)]
+    } finally {
+      tile = atlasTile
+      c.arc = arc
+    }
+  })
+  assert.deepEqual(combatArt, [24, true, true, true, true])
+  console.log('24 combat sprites, fixed warning radius, seed and drawing state OK')
   const signs = await Ev(() => {
     const originalStamp = stamp, originalInk = ink
     const labels = [], markers = []

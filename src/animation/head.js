@@ -27,7 +27,10 @@ function drawHead(p, face) {
 }
 function drawHeadStrike(x,y,size,tilt) {
   const m = B.tongue
-  if (!m || B.dead || B.assemble > 0 || m.type === 'bite') return
+  if (!m || B.dead || B.assemble > 0) return
+  paintHeadAttack(m, x, y, size, tilt)
+}
+function paintHeadAttack(m, x, y, size, tilt) {
   const anchor = (u,v) => ({
     x:x+size*(u*Math.cos(tilt)-v*Math.sin(tilt)),
     y:y+size*(u*Math.sin(tilt)+v*Math.cos(tilt))
@@ -38,24 +41,37 @@ function drawHeadStrike(x,y,size,tilt) {
     drawTongue(mouth,{...vec(mouth,angle(mouth,m)+sweep,dist(mouth,m)),t:m.t})
     return
   }
-  if (m.t < .24) return
-  c.save()
-  c.globalAlpha *= clamp((.4-m.t)/.08,0,1)
-  c.shadowColor = '#ff2010'
-  c.shadowBlur = 9
-  for (const side of [-1,1]) {
-    const eye = anchor(side*.09,-.06)
-    c.beginPath()
-    c.moveTo(eye.x,eye.y)
-    c.lineTo(m.x,m.y)
-    c.strokeStyle = '#c91c15'
-    c.lineWidth = 5
-    c.stroke()
-    c.strokeStyle = '#fff1ba'
-    c.lineWidth = 1.6
-    c.stroke()
+  if (m.type === 'bite') {
+    const jaws = tile('strikes', marks.teeth)
+    if (!jaws || m.t > .29) return
+    const [im, sx, sy, sw, sh] = jaws
+    const snap = ease(m.t / .15)
+    c.save()
+    c.translate(m.x, m.y)
+    c.globalAlpha *= ease(m.t / .09) * (1 - ease((m.t - .15) / .14))
+    for (let i = 0; i < 2; i++) {
+      const y = (2 * i - 1) * (18 - 11 * snap)
+      c.drawImage(im, sx, sy + sh * .5 * i, sw, sh * .5, -21, y - 10, 42, 20)
+    }
+    c.restore()
+    return
   }
-  c.restore()
+  // The two engraved rays ignite on the same tick as the piercing hit.
+  const charge = ease(m.t / .24), fade = ease((.4 - m.t) / .11)
+  for (const side of [-1, 1]) {
+    const eye = anchor(side * .09, -.06)
+    if (m.t >= .24) {
+      const length = dist(eye, m)
+      c.save()
+      c.translate(eye.x, eye.y)
+      c.rotate(angle(eye, m))
+      c.globalAlpha *= fade
+      stamp(c, 'strikes', marks.ray, length / 2, 0, length, 5 + 8 * fade, 0, true)
+      c.restore()
+    }
+    mark(marks.star, eye.x, eye.y, size * .21 * charge, side * charge * .6, fade)
+  }
+  if (m.t >= .24) mark(marks.flash, m.x, m.y, 23 * fade)
 }
 function drawTongue(mouth, lash) {
   const t = lash.t
@@ -71,6 +87,14 @@ function drawTongue(mouth, lash) {
   c.save()
   c.translate(mouth.x, mouth.y)
   c.rotate(angle(mouth, lash))
+  // Short dry brush accents at the whip tip follow the forward stroke.
+  if (t < .21) {
+    c.save()
+    c.globalAlpha *= .67 * extension * ease((.21 - t) / .07)
+    stamp(c, 'strikes', marks.streak, length * .85, -12, length * .27, 8, .09, true)
+    stamp(c, 'strikes', marks.streak, length * .77, -17, length * .15, 4, .08, true)
+    c.restore()
+  }
   // Arc endpoints remain pinned to the mouth and contact point.
   for (let j = 0; j < segments; j++) {
     const u = j / segments, v = (j + 1) / segments

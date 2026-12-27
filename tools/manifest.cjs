@@ -22,13 +22,18 @@ function add(id, name, kind, cell = '', state = '생성 · 빌드 연결') {
     state +
     ' |\n'
 }
+const namedSheets = {
+  heads: '산타 표정 9종 · 열매, 잎과 금색 방울 제거',
+  strikes: '전투 효과 16종',
+  reactions: '특수 반응 8종 · 전투와 도감 공용',
+}
 Object.keys(media).forEach((n) =>
   add(
     n,
     n,
-    media[n].endsWith('mp3') ? 'BGM 또는 효과음 뱅크' : '배경 또는 스프라이트 시트',
+    namedSheets[n] || (media[n].endsWith('mp3') ? 'BGM 또는 효과음 뱅크' : '배경 또는 스프라이트 시트'),
     '',
-    n.startsWith('parts') ? '시안 · 검수 빌드' : '생성 · 빌드 연결',
+    n.startsWith('parts') ? '시안 · 검수 빌드' : n === 'heads' ? '원본 및 셀 좌표 교체 · 빌드 연결' : '생성 · 빌드 연결',
   ),
 )
 parts.forEach(({ name }, i) =>
@@ -42,6 +47,8 @@ for (let [sheet, list] of Object.entries({
   passages: '묘지계단 가시덤불 설원계단 뿌리계단',
   cuts: '묘지가로길 숲가로길 설원가로길 하단계단',
   heads: '미소 착지 압축 채찍 물기 광선 피격 사망 부활',
+  strikes: '타격광 잉크방울 리본 포장지 속도선 베기 발톱자국 눈광선 가시고리 적탄 보호막 별빛 눈결정 깃털 연기 물기',
+  reactions: rules.reactions.map(([name]) => name.replaceAll(' ', '')).join(' '),
   ui: '체력 단추 몸통 왼팔 오른팔 다리 부착물 전투 정예 봉합실 상점 휴식 보물 퍼즐 사건 미확인 보스 둔화 빙결 화상 중독 속박 공포 밀치기 유인 설정 정지 도감 잠금 방향 음향 나침반 열린문 닫힌문 장식 별',
   objects:
     '묘비 호박 과자집 톱니 얼음 나무 관 고목 사탕가게 장난감 썰매 제단 양초 장작 재봉틀 표지판 보물함 베개 문 바늘',
@@ -58,14 +65,19 @@ for (let [sheet, list] of Object.entries({
       add(
         sheet + '-' + i,
         sheet,
-        n,
+        sheet === 'heads' && i === 1 ? '착지와 수염 복원 사이의 중간 자세' : n,
         i,
-        (sheet === 'traces' && i === 2) || (sheet === 'objects' && i >= 12) || (sheet === 'ui' && [2, 3, 4, 5, 6, 28, 29, 32, 33, 34].includes(i))
+        (sheet === 'fx' && (i === 25 || i >= 27)) || (sheet === 'traces' && i === 2) || (sheet === 'objects' && i >= 12) || (sheet === 'ui' && [2, 3, 4, 5, 6, 28, 29, 32, 33, 34].includes(i))
           ? '시트 수록 · 일부 예비'
           : '생성 · 연결',
       ),
     )
 }
 if (media.runes) for (let j = 0; j < 30; j++) add('rune' + j, 'runes', '퍼즐 조작물', j)
-text += '\n## 검수판 5 동작 및 지도\nE0~E46의 분할 기준은 src/animation/monsters.js의 monsterRig에 있다. traces-0은 혀 공격, traces-1은 착지 자국에 사용한다. passages와 cuts는 지형과 가시덤불에 사용한다. ui-35는 길의 빛과 장 종료에 사용한다. 구형 문과 자물쇠 그림은 필드에 표시하지 않는다.\n'
+// Preserve the hand-written art notes below the generated table.
+if (fs.existsSync('docs/ASSET_MANIFEST.md')) {
+  const previous = fs.readFileSync('docs/ASSET_MANIFEST.md', 'utf8')
+  const notes = previous.indexOf('\n## ')
+  if (notes >= 0) text += previous.slice(notes)
+}
 fs.writeFileSync('docs/ASSET_MANIFEST.md', text)

@@ -66,6 +66,7 @@ const events = [
   ['마지막 계약', '모두의 미소를 영원히 보장한다는 문구가 보인다.', '서명한다', '종이를 접는다'],
 ]
 const tracks = ['grave', 'wood', 'village', 'factory', 'snow', 'witch']
+const warningDuration = 1.18
 const tau = Math.PI * 2,
   clamp = (x, a, b) => Math.max(a, Math.min(b, x)),
   dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y),

@@ -10,6 +10,7 @@ function shot(p, a, d, f, k = -1, seen = [], enemy = null) {
     k,
     seen,
     enemy,
+    born: B.time,
     life: enemy ? 6 : 3.4,
     speed: enemy ? 111 + R.s * 9 : (f === 2 ? 440 : 310) * (1 + 0.15 * count(6)),
     r: enemy ? 7 : 8 * (1 + count(13) * 0.25),
@@ -111,10 +112,10 @@ function attack(k, h) {
           let origin = { x: p.x + (k === 1 ? -13 : 13), y: p.y - 3 }
           let direction = angle(origin, target)
           sound('a' + f)
-          if (f === 2) fx(origin, 15)
+          if (f === 2) fx(origin, 15, 44, .17, '', direction)
           const fire = (a, back = false) => {
             if (close) {
-              fx(vec(p, a, range * 0.42), f, range * 1.5, 0.32, '', a)
+              fx(p, f, range, .32, '', a)
               for (let o of B.en)
                 if (
                   dist(p, o) < range + o.r + 12 &&
