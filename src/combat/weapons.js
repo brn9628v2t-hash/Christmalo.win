@@ -317,7 +317,7 @@ function tongueAttack(h) {
           }
         } else if (d <= Math.min(range, reach + 22) + e.r && Math.cos(delta) >= .82) {
           hit(e, 17 * damage, -1, -1, a)
-          if (!e.boss) knockback(e, angle(p, e), 18, constrain)
+          if (!e.boss) knockback(e, angle(p, e), 18)
         }
       }
     }

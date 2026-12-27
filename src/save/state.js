@@ -112,6 +112,8 @@ function load() {
       if (valid(x)) {
         M = { ...M, ...x.meta }
         R = x.run
+        // A pre-scroll save can have up to 50 HP without a torso.
+        if (R) R.hp = Math.min(R.hp, stats().max)
         snapshot = R ? JSON.stringify(R) : null
         if (k !== key) tell('보조 저장본을 복원했습니다')
         return
@@ -143,11 +145,10 @@ function startRun() {
     bag: [],
     coins: 0,
     s: 0,
-    hp: 30,
+    hp: baseHealth,
     dice: {},
     drops: [],
   }
-  R.hp = Math.min(30, stats().max)
   stage(0)
 }
 function stage(s) {

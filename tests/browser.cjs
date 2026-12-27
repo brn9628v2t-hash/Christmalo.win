@@ -41,7 +41,7 @@ const pw = require('playwright'),
   for (let i = 0; i < 10; i++) await page.touchscreen.tap(380, 150)
   await page.waitForFunction(() => mode === 'play' && B.assemble <= 0 && !!source)
   assert(await Ev(() => headOnly() && images.traces.naturalWidth > 0 && R.coins === 0))
-  assert.equal(await Ev(() => R.hp), 30)
+  assert.deepEqual(await Ev(() => [R.hp, stats().max]), [30, 30])
   const mapUi = await Ev(() => {
     const originalInk = ink, originalFill = c.fillRect
     const labels = [], squares = []
@@ -114,7 +114,7 @@ const pw = require('playwright'),
   await tap('home')
   await page.reload()
   await tap('continue')
-  assert.deepEqual(await Ev(() => [R.hp, ...R.body]), [30, -1, -1, -1, -1])
+  assert.deepEqual(await Ev(() => [R.hp, stats().max, ...R.body]), [30, 30, -1, -1, -1, -1])
   await page.setViewportSize({ width: 1280, height: 720 })
   await Ev(async () => {
     await Promise.all(
@@ -179,6 +179,31 @@ const pw = require('playwright'),
   })
   assert.deepEqual(combatArt, [24, true, true, true, true])
   console.log('24 combat sprites, fixed warning radius, seed and drawing state OK')
+  const scrolling = await Ev(() => {
+    const results = []
+    for (const { dx, dy } of cardinal) {
+      R.shape = dx ? 1 : 2
+      R.clear = true
+      resetBoard()
+      Object.assign(B.p, { x: 480, y: 292 })
+      Object.assign(B.focus, { x: 480, y: 292 })
+      const before = roomView(), transform = c.getTransform().toString()
+      for (let n = 0; n < (dx ? 340 : 180); n++) stepBoard(1 / 60, dx, dy)
+      const after = roomView()
+      drawBattle()
+      results.push(
+        dx ? B.p.x < 0 || B.p.x > 960 : B.p.y < 0 || B.p.y > 540,
+        (after.x - before.x) * dx + (after.y - before.y) * dy > 120,
+        B.p.x > after.x && B.p.x < after.x + after.w &&
+          B.p.y > after.y && B.p.y < after.y + after.h,
+        c.getTransform().toString() === transform,
+      )
+    }
+    stage(0)
+    return results
+  })
+  assert.deepEqual(scrolling, Array(16).fill(true))
+  console.log('Travel beyond all four former limits, camera follow and fixed HUD transform OK')
   const signs = await Ev(() => {
     const originalStamp = stamp, originalInk = ink
     const labels = [], markers = []
@@ -274,7 +299,7 @@ const pw = require('playwright'),
   await page.waitForFunction(() => mode === 'story')
   for (let i = 0; i < 5; i++) await page.touchscreen.tap(460, 160)
   assert.equal(await Ev(() => M.deaths), 1)
-  assert(await Ev(() => headOnly() && R.hp === 30))
+  assert(await Ev(() => headOnly() && R.hp === 30 && stats().max === 30))
   let crossed = await Ev(() => {
     let rooms = 0
     while (mode !== 'story' && rooms < 49) {

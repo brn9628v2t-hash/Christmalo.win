@@ -1,3 +1,105 @@
+// World movement and the HUD use separate transforms. The camera stops in
+// the painted border so Santa can approach an exit without leaving the view.
+const verge = { x: 112, top: 154, bottom: 94 }
+function roomView() {
+  const b = roomBounds()
+  const ratio = clamp(cv.width / cv.height, 1, 2.8)
+  const w = Math.min(540 * ratio, b.right - b.left + 2 * verge.x)
+  const h = w / ratio
+  const x = clamp(B.focus.x, B.p.x - 40, B.p.x + 40)
+  const y = clamp(B.focus.y, B.p.y - 40, B.p.y + 40)
+  return {
+    x: clamp(x - w / 2, b.left - verge.x, b.right + verge.x - w),
+    y: clamp(y - h * .56, b.top - verge.top, b.bottom + verge.bottom - h),
+    w, h,
+  }
+}
+function drawGround(a, special, variant) {
+  const b = roomBounds()
+  const left = b.left - verge.x, right = b.right + verge.x
+  const top = b.top - verge.top, bottom = b.bottom + verge.bottom
+  const width = right - left, height = bottom - top
+  const j = R.type - 2
+  const sx = special ? (j % 2) * a.width / 2 + 2 : 0
+  const sy = special ? (j >> 1) * a.height / 2 + 2 : 0
+  const sw = special ? a.width / 2 - 4 : a.width
+  const sh = special ? a.height / 2 - 4 : a.height
+  c.save()
+  c.translate(variant === 1 && !special ? right : left, top)
+  if (variant === 1 && !special) c.scale(-1, 1)
+  // Keep the four illustrated corners in proportion even in long corridors.
+  const u = [0, .16 * sw, .84 * sw, sw], v = [0, .24 * sh, .76 * sh, sh]
+  const x = [0, 177, width - 177, width], y = [0, 150, height - 150, height]
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      c.drawImage(a, sx + u[col], sy + v[row], u[col + 1] - u[col], v[row + 1] - v[row],
+        x[col], y[row], x[col + 1] - x[col] + 1, y[row + 1] - y[row] + 1)
+    }
+  }
+  c.fillStyle = R.type === 9 ? '#4d020327' : variant === 2 ? '#0c24322e' : '#110d0a10'
+  c.fillRect(0, 0, width, height)
+  // The fade belongs to the actual field edge, not to the moving viewport.
+  function shade(gradient, start, end, length) {
+    gradient.addColorStop(0, '#0c0907e0')
+    gradient.addColorStop(start / length, '#100b086c')
+    gradient.addColorStop((start + 112) / length, '#100b0800')
+    gradient.addColorStop(1 - (end + 112) / length, '#100b0800')
+    gradient.addColorStop(1 - end / length, '#100b086c')
+    gradient.addColorStop(1, '#0c0907e0')
+    c.fillStyle = gradient
+    c.fillRect(0, 0, width, height)
+  }
+  shade(c.createLinearGradient(0, 0, width, 0), verge.x, verge.x, width)
+  shade(c.createLinearGradient(0, 0, 0, height), verge.top, verge.bottom, height)
+  c.restore()
+}
+
+// Use the same destination artwork as the actual opening. The indicator
+// disappears as soon as that opening comes into view.
+function edgeHints(view) {
+  const shown = []
+  function hint(target, name, id, size, opacity) {
+    const x = (target.x - view.x) * 960 / view.w
+    const y = (target.y - view.y) * 540 / view.h
+    const distance = Math.max(-x, x - 960, -y, y - 540)
+    if (distance <= 0) return
+    const left = 32 + safe.left, right = 928 - safe.right
+    const top = x > 660 - safe.right ? 146 : 95
+    const px = clamp(x, left, right), py = clamp(y, top, 505 - safe.bottom)
+    if (shown.some(q => Math.hypot(px - q.x, py - q.y) < 46)) return
+    shown.push({ x: px, y: py })
+    c.save()
+    c.globalAlpha = opacity * ease(distance / 36)
+    c.translate(px, py)
+    c.shadowColor = '#100905'
+    c.shadowBlur = 6
+    if (name) stamp(c, name, id, 0, 0, size)
+    else ink('!', 0, 0, size, '#ed9873')
+    c.rotate(Math.atan2(y - py, x - px))
+    const tip = size / 2 + 7
+    c.beginPath()
+    c.moveTo(tip - 5, -6)
+    c.lineTo(tip, 0)
+    c.lineTo(tip - 5, 6)
+    c.lineJoin = 'round'
+    c.strokeStyle = name ? '#f9dea3' : '#ed9873'
+    c.lineWidth = 2.5
+    c.stroke()
+    c.restore()
+  }
+  if (R.clear) {
+    const reward = R.drops.find(d => d.choice)
+    if (reward) hint(reward, reward.kind, reward.id, 38, 1)
+    const open = ease((passageProgress() - .42) / .58)
+    if (open) for (const g of B.route.exits)
+      hint(g, 'ui', R.step === 7 ? 35 : 7 + g.type, 36, open)
+  } else {
+    for (const e of B.en) {
+      if (e.wind <= 0 && (e.boss || e.cd < .55 || e.dash > 0)) hint(e, null, 0, 19, .94)
+    }
+  }
+}
+
 // Each cut is part of the terrain. Its dark end bleeds off the outer edge,
 // while the last few steps feather into the room's own floor texture.
 const passageTextures = new Map()
@@ -81,7 +183,7 @@ function drawExits() {
   }
 }
 
-function miniMap() {
+function miniMap(view) {
   const { trail, exits } = B.route
   const current = trail.at(-1)
   const revealed = passageProgress() > .42
@@ -105,6 +207,11 @@ function miniMap() {
   if (revealed) for (const g of exits) open.add(key(current, g))
   const at = new Map(cells.map((g) => [g.col + ',' + g.row, g]))
   c.save()
+  // Keep Santa visible when walking along the north-east edge of the field.
+  const px = (B.p.x - view.x) * 960 / view.w
+  const py = (B.p.y - view.y - 102) * 540 / view.h
+  const gap = Math.max(panel.x - px, px - panel.x - panel.w, py - panel.y - panel.h)
+  c.globalAlpha *= .25 + .75 * ease(gap / 36)
   c.fillStyle = '#100c0bd9'
   c.fillRect(panel.x, panel.y, panel.w, panel.h)
   c.strokeStyle = '#a68e67'

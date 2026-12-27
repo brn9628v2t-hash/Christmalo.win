@@ -50,10 +50,13 @@ document.addEventListener('pointerdown', (e) => {
 })
 document.addEventListener('pointermove', (e) => {
   if (pointer?.id !== e.pointerId) return
-  let q = coords(e),
-    n = Math.max(38, dist(pointer, q))
-  pointer.u = (q.x - pointer.x) / n
-  pointer.v = (q.y - pointer.y) / n
+  const q = coords(e)
+  // The stick is drawn in HUD units but points into a square-pixel world.
+  const dx = (q.x - pointer.x) * (cv.width / 960) / (cv.height / 540)
+  const dy = q.y - pointer.y
+  const n = Math.max(38, Math.hypot(dx, dy))
+  pointer.u = dx / n
+  pointer.v = dy / n
 })
 for (let event of ['pointercancel', 'pointerup', 'lostpointercapture'])
   document.addEventListener(event, (e) => {

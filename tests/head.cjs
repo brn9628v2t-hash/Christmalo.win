@@ -1,6 +1,32 @@
 require('./engine.cjs')(() => {
   init()
+  for (const hp of [21, 50]) {
+    R.hp = hp
+    save()
+    load()
+    assert.equal(R.hp, Math.min(hp, 30))
+    assert.equal(stats().max, 30)
+  }
+  receive({ kind: 'item', id: 0 })
+  save()
+  load()
+  assert.equal(stats().max, 45)
+  assert.equal(R.hp, 45)
+  receive({ kind: 'part', id: 25 })
+  receive({ kind: 'part', id: 24 })
+  const equipped = stats().max
+  assert(equipped > 45)
+  save()
+  assert(validStorage)
+  load()
+  assert.equal(R.hp, equipped)
+})
+require('./engine.cjs')(() => {
+  init()
   assert(headOnly())
+  assert.equal(R.hp, 30)
+  assert.equal(stats().max, 30)
+  heal(20)
   assert.equal(R.hp, 30)
   assert(B.titleIntro)
   load()
@@ -86,11 +112,11 @@ require('./engine.cjs')(() => {
   assert.deepEqual(B.en.map(e=>e.hp),[86,86,100])
   B.cd[0] = 0
   const close = dummy(25)
-  R.hp = 30
+  R.hp = 27
   tongueAttack(.16)
   assert.equal(B.tongue.type,'bite')
   assert.equal(close.hp,77)
-  assert.equal(R.hp,31)
+  assert.equal(R.hp,28)
   tongueAttack(.25)
   B.cd[0] = 0
   B.en = []
@@ -154,7 +180,7 @@ require('./engine.cjs')(() => {
   e.wind = 0
   attack(1, 1 / 60)
   const origin = e.x
-  knockback(e, 0, 18, constrain)
+  knockback(e, 0, 18)
   B.time += .04
   const shown = e.x + e.push.x * pushWeight(e)
   assert(shown > origin && shown < e.x)

@@ -20,7 +20,6 @@ const fs = require('node:fs')
       R.clear = false
       resetBoard()
       B.en = []
-      B.obs = []
       render()
       return cv.toDataURL('image/png').split(',')[1]
     }, shape)

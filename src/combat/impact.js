@@ -31,20 +31,20 @@ function area(p, r, d, state = -1) {
     }
 }
 function place(p, a, d) {
-  let v = vec(p, a, d)
-  p.x = clamp(v.x, 12, 948)
-  p.y = clamp(v.y, 42, 528)
+  p.x += Math.cos(a) * d
+  p.y += Math.sin(a) * d
 }
 // Resolve the hit immediately, retaining a short visual follow-through.
 function pushWeight(p) {
   return p.push ? clamp(1 - (B.time - p.push.at) / .115, 0, 1) ** 2 : 0
 }
-function knockback(p, direction, distance, bound) {
+function knockback(p, direction, distance) {
   const residual = pushWeight(p)
   const x = p.x + (residual ? residual * p.push.x : 0)
   const y = p.y + (residual ? residual * p.push.y : 0)
   place(p, direction, distance)
-  if (bound) bound(p)
+  if (p === B.p && family(3) !== 9) obstacles(p, 12)
+  constrain(p)
   p.push = { x: x - p.x, y: y - p.y, at: B.time }
 }
 function trap(p, id, state, time, r, d) {
@@ -193,7 +193,7 @@ function take(d, e, ranged = false, hazard = false) {
   p.inv = 0.7
   sound('hurt')
   fx(p, 25, 54, .32, '', e ? angle(e, p) : 0, 'hurt')
-  if (e && family(3) !== 2) knockback(p, angle(e, p), 16, confinePassages)
+  if (e && family(3) !== 2) knockback(p, angle(e, p), 16)
   if (e && e.art % 5 === 1 && family(3) !== 0) p.slow = 1.6
   if (ranged) wound(e, 15 * count(43))
   if (count(44) || bolt(0, 69)) area(p, 93, 16 * (count(44) + bolt(0, 69)))

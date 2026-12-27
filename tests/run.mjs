@@ -41,7 +41,7 @@ require('./engine.cjs')(() => {
   init()
   R.body = [24, 25, -1, -1]
   swap(0, -1)
-  assert.equal(stats().max, 50)
+  assert.equal(stats().max, 30)
   swap(1, -1)
   assert.equal(family(1), 6)
   let a = B.p.x

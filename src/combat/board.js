@@ -7,33 +7,7 @@ function resetBoard() {
       ...times(count(58), () => 2),
       ...times(2 * count(59), () => pick([20, 1, 2, 21])),
     ]
-  let obs =
-    R.type === 9 || ![0, 1].includes(R.type)
-      ? []
-      : [
-          [
-            [292, 196],
-            [668, 382],
-          ],
-          [
-            [245, 188],
-            [715, 188],
-            [245, 388],
-            [715, 388],
-          ],
-          [
-            [325, 170],
-            [635, 170],
-            [325, 405],
-            [635, 405],
-          ],
-          [
-            [345, 235],
-            [345, 340],
-            [615, 235],
-            [615, 340],
-          ],
-        ][R.shape]
+  const obs = roomObstacles(R)
   const route = chartRoute(R)
   const entry = cardinal[route.entry]
   const entryGate = entry ? roomGate(route.entry) : null
@@ -41,6 +15,7 @@ function resetBoard() {
   const y = entry ? entryGate.y - entry.dy * 70 : R.clear || ![0, 1, 9].includes(R.type) ? 405 : 324
   B = {
     route,
+    focus: { x, y },
     time: 0,
     en: [],
     fallen: [],
@@ -76,21 +51,27 @@ function resetBoard() {
     pets: pets.slice(0, 12).map((f) => ({ f, x, y })),
     ravens: 0,
     shield: count(45) + 2 * bolt(0, 88) + bolt(3, 73),
-    obs: obs.map(([x, y], j) => ({ x, y, r: 24, id: R.s + (j % 2) * 6 })),
+    obs,
   }
   play()
 }
 function enemy(kind, boss = false, elite = false, point) {
   let art = boss ? 36 + R.boss : elite ? [11, 17, 23, 29, 35, 46][R.s] : R.s * 6 + kind
   let v = point
-  if (!v)
-    for (let i = 0; i < 20; i++) {
-      v = vec(B.p, rng() * tau, int(200, 360))
-      place(v, 0, 0)
-      v.y = clamp(v.y, 136, 468)
-      constrain(v)
-      if (dist(v, B.p) > 160 && !B.en.some((e) => dist(v, e) < 64)) break
+  if (!v) {
+    const b = roomBounds()
+    let best = -1
+    for (let i = 0; i < 32; i++) {
+      const spot = vec(B.p, rng() * tau, int(200, 360))
+      spot.x = clamp(spot.x, b.left + 32, b.right - 32)
+      spot.y = clamp(spot.y, b.top + 52, b.bottom - 32)
+      let room = dist(spot, B.p) * .4
+      for (const o of B.obs) room = Math.min(room, dist(spot, o))
+      for (const e of B.en) room = Math.min(room, dist(spot, e))
+      if (room > best) { best = room; v = spot }
+      if (room >= 64) break
     }
+  }
   let hp =
     (boss ? 360 + 34 * R.s : elite ? 148 : [28, 26, 35, 19, 41, 42][kind]) *
     [1, 1.35, 1.8, 2.4, 3.2, 4.2][R.s]
@@ -226,8 +207,9 @@ function enemyAction(e) {
 }
 // The field boundary is shared by locomotion, knockback and spawning.
 function constrain(p) {
-  confinePassages(p)
   const b = roomBounds()
+  if (p.x >= b.left && p.x <= b.right && p.y >= b.top && p.y <= b.bottom) return
+  confinePassages(p)
   let left = b.left, right = b.right, top = b.top, bottom = b.bottom
   const opening = passageProgress()
   if (opening) for (const g of B.route.exits) {
@@ -401,6 +383,8 @@ function stepBoard(h, x, y) {
   for (let f of B.fx) f.life -= h
   B.fx = B.fx.filter((f) => f.life > 0)
   move(h, x, y)
+  B.focus.x = follow(B.focus.x, B.p.x, 8, h)
+  B.focus.y = follow(B.focus.y, B.p.y, 8, h)
   for (const [i, pet] of B.pets.entries()) {
     const phase = B.time * 1.3 + tau * i / B.pets.length
     Object.assign(pet, vec(B.p, phase, 48))

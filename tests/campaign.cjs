@@ -27,11 +27,11 @@ require('./engine.cjs')(() => {
       }
       for (let j = 0; j < 8; j++) {
         const q = vec(at, (j * tau) / 8, j % 2 ? Math.SQRT2 * 12 : 12)
-        const index = Math.round(q.x / 12) * 80 + Math.round(q.y / 12)
+        const index = Math.round(q.x / 12) + ',' + Math.round(q.y / 12)
         if (checked.has(index)) continue
         checked.add(index)
-        if (q.x < Math.max(12, bounds.left - 48) || q.y < Math.max(42, bounds.top - 48) ||
-            q.x > Math.min(948, bounds.right + 48) || q.y > Math.min(528, bounds.bottom + 48)) continue
+        if (q.x < bounds.left - 48 || q.y < bounds.top - 48 ||
+            q.x > bounds.right + 48 || q.y > bounds.bottom + 48) continue
         let next = { ...q }
         constrain(next)
         if (dist(q, next) > 1) continue

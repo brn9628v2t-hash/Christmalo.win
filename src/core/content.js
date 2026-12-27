@@ -66,6 +66,7 @@ const events = [
   ['마지막 계약', '모두의 미소를 영원히 보장한다는 문구가 보인다.', '서명한다', '종이를 접는다'],
 ]
 const tracks = ['grave', 'wood', 'village', 'factory', 'snow', 'witch']
+const baseHealth = 30
 const warningDuration = 1.18
 const tau = Math.PI * 2,
   clamp = (x, a, b) => Math.max(a, Math.min(b, x)),
@@ -118,7 +119,7 @@ function tell(s) {
 function stats() {
   let body = family(0),
     leg = family(3)
-  let max = (F[body]?.[1] || 50) + 15 * count(0) + 40 * count(19) + 25 * bolt(0, 86)
+  let max = (F[body]?.[1] ?? baseHealth) + 15 * count(0) + 40 * count(19) + 25 * bolt(0, 86)
   let speed =
     (F[leg]?.[4] || 70) *
     (body === 7 ? 0.9 : 1) *

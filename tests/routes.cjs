@@ -9,6 +9,32 @@ require('./engine.cjs')(() => {
     newLayouts.add(B.route.exits.map((g) => g.dir).join(','))
   }
   assert(newLayouts.size > 1, 'a new run should generate a different map layout')
+  for (const type of [0, 1]) for (const shape of [0, 1, 2, 3]) {
+    const count = shape === 0 ? 2 : 4
+    const positions = Array.from({ length: count }, () => new Set())
+    for (let seed = 0; seed < 32; seed++) {
+      const run = { ...R, shape, type, routeSeed: seed }
+      const b = roomBounds(run), objects = roomObstacles(run)
+      assert(b.right - b.left > 960 && b.bottom - b.top > 540)
+      assert.equal(objects.length, count)
+      assert.deepEqual(roomObstacles({ ...run, seed: 888, clear: true }), objects)
+      assert.notDeepEqual(roomObstacles({ ...run, path: [0, 0] }), objects)
+      for (const [i, o] of objects.entries()) {
+        positions[i].add(o.x + ',' + o.y)
+        assert(o.x > b.left + 70 && o.x < b.right - 70)
+        assert(o.y > b.top + 70 && o.y < b.bottom - 70)
+        assert(Math.abs(o.x - 480) >= 58 && Math.abs(o.y - 292) >= 69)
+        assert(dist(o, { x: 480, y: 324 }) >= 135 && dist(o, { x: 480, y: 405 }) >= 105)
+        for (const other of objects.slice(0, i)) assert(dist(o, other) >= 146)
+      }
+    }
+    assert(positions.every(set => set.size > 30), 'each obstacle must vary across runs')
+  }
+  const original = B.obs
+  save()
+  load()
+  resumeRoom()
+  assert.deepEqual(B.obs, original)
   const before = R.seed
   function inspect(path, parent, chosen) {
     const step = path.length - 1

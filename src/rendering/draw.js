@@ -45,47 +45,7 @@ function snow(n, rain = false) {
 function scenery() {
   let special = [2, 3, 4, 5].includes(R.type),
     a = img(special ? 'special' : R.type === 9 ? 'lair' + R.s : 'field' + R.s)
-  const b = roomBounds(), roomWidth = b.right - b.left, roomHeight = b.bottom - b.top
-  c.fillStyle = '#5c574b'
-  c.fillRect(0, 0, 960, 540)
-  if (a.naturalWidth) {
-    const j = R.type - 2, variant = R.type === 9 ? 0 : R.variant
-    let sx = special ? (j % 2) * (a.width / 2) + 2 : 0,
-      sy = special ? (j >> 1) * (a.height / 2) + 2 : 0,
-      sw = special ? a.width / 2 - 4 : a.width,
-      sh = special ? a.height / 2 - 4 : a.height
-    const sourceRatio = sw / sh, roomRatio = roomWidth / roomHeight
-    if (sourceRatio > roomRatio) {
-      const crop = sh * roomRatio
-      sx += (sw - crop) / 2
-      sw = crop
-    } else {
-      const crop = sw / roomRatio
-      sy += (sh - crop) / 2
-      sh = crop
-    }
-    c.save()
-    c.globalAlpha = .28
-    c.drawImage(a, sx, sy, sw, sh, 0, 0, 960, 540)
-    c.restore()
-    c.save()
-    if (!special && variant === 1) {
-      c.translate(b.left + b.right, 0)
-      c.scale(-1, 1)
-      c.drawImage(a, sx, sy, sw, sh, b.left, b.top, roomWidth, roomHeight)
-    } else c.drawImage(a, sx, sy, sw, sh, b.left, b.top, roomWidth, roomHeight)
-    c.restore()
-    c.fillStyle = R.type === 9 ? '#4d020327' : variant === 2 ? '#0c24322e' : '#110d0a10'
-    c.fillRect(b.left, b.top, roomWidth, roomHeight)
-  }
-  c.strokeStyle = '#b5a483'
-  c.lineWidth = 3
-  c.strokeRect(b.left + 1.5, b.top + 1.5, roomWidth - 3, roomHeight - 3)
-  let g = c.createLinearGradient(0, 0, 0, 86)
-  g.addColorStop(0, '#0d0b09f5')
-  g.addColorStop(1, '#0e080500')
-  c.fillStyle = g
-  c.fillRect(0, 0, 960, 86)
+  if (a.naturalWidth) drawGround(a, special, R.type === 9 ? 0 : R.variant)
   if (R.type === 9) {
     c.globalAlpha = 0.16
     stamp(c, 'fx', 26, 480, 295, 371, 371, clock * 0.04)
@@ -109,7 +69,6 @@ function monster(e) {
       ? 114
       : [67, 64, 65, 49, 77, 92][e.kind]
   w *= 1.15
-  if (e.boss && e.wind > 0.5) ink(bosses[R.boss], 480, 350, 28)
   if (e.wind > 0) {
     c.save()
     c.globalAlpha *= ease(e.wind / .42)
@@ -149,7 +108,7 @@ function bar(x, y, w, h, t) {
   c.lineWidth = 1
   c.strokeRect(x, y, w, h)
 }
-function hud() {
+function hud(view = roomView()) {
   c.save()
   c.translate(safe.left, 0)
   bar(61, 22, 154, 17, R.hp / stats().max)
@@ -165,22 +124,28 @@ function hud() {
   c.restore()
   let boss = B.en.find((e) => e.boss)
   if (boss) {
+    if (boss.wind > .5) ink(bosses[R.boss], 480, 350, 28)
     const line = B.route.exits[0].dir === 2 ? 69 : 509 - safe.bottom
     bar(296, line, 368, 13, boss.hp / boss.max)
     ink(bosses[R.boss], 480, line - 19, 18)
   } else if (!R.clear && [0, 1].includes(R.type))
     ink(B.wave + ' / ' + R.waves, 480, 49, 15)
-  miniMap()
+  miniMap(view)
   if (pointer) {
     let { x, y, u, v } = pointer
     circ(x, y, 50, '#100d0b65', true)
     circ(x, y, 48, '#eedab39a')
-    circ(x + u * 32, y + v * 32, 20, '#f7dcb5b0', true)
+    const stickScale = (cv.height / 540) / (cv.width / 960)
+    circ(x + u * 32 * stickScale, y + v * 32, 20, '#f7dcb5b0', true)
   }
   if (R.clear && !B.near && R.drops.some((d) => d.choice))
     ink('보상 옆에서 획득을 누르세요', 480, 49, 16)
 }
 function drawBattle() {
+  const view = roomView()
+  c.save()
+  c.scale(960 / view.w, 540 / view.h)
+  c.translate(-view.x, -view.y)
   scenery()
   let p = B.p
   for (const trap of B.traps) drawTrap(trap, B.time)
@@ -266,14 +231,21 @@ function drawBattle() {
     if (!f.text) continue
     const t = 1 - f.life / f.ttl
     c.globalAlpha = ease((1 - t) / .36)
-    ink(f.text, f.x, Math.max(84, f.y - 56 - 21 * ease(t)), 17)
+    ink(f.text, f.x, f.y - 56 - 21 * ease(t), 17)
   }
   c.globalAlpha = 1
   // Hostile shots remain readable through explosions and reaction labels.
   for (const q of B.shots) if (q.enemy) drawProjectile(q, B.time)
+  c.restore()
+  const shade = c.createLinearGradient(0, 0, 0, 92)
+  shade.addColorStop(0, '#0d0b09e6')
+  shade.addColorStop(1, '#0e080500')
+  c.fillStyle = shade
+  c.fillRect(0, 0, 960, 92)
   if (!R.s) snow(46, true)
   else if ([2, 4].includes(R.s)) snow(60)
-  hud()
+  edgeHints(view)
+  hud(view)
   if (B.titleIntro && mode === 'play') {
     if (B.titleAt === undefined) B.titleAt = B.time
     const elapsed = B.time - B.titleAt

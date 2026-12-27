@@ -5837,6 +5837,7 @@ const events = [
   ['마지막 계약', '모두의 미소를 영원히 보장한다는 문구가 보인다.', '서명한다', '종이를 접는다'],
 ]
 const tracks = ['grave', 'wood', 'village', 'factory', 'snow', 'witch']
+const baseHealth = 30
 const warningDuration = 1.18
 const tau = Math.PI * 2,
   clamp = (x, a, b) => Math.max(a, Math.min(b, x)),
@@ -5889,7 +5890,7 @@ function tell(s) {
 function stats() {
   let body = family(0),
     leg = family(3)
-  let max = (F[body]?.[1] || 50) + 15 * count(0) + 40 * count(19) + 25 * bolt(0, 86)
+  let max = (F[body]?.[1] ?? baseHealth) + 15 * count(0) + 40 * count(19) + 25 * bolt(0, 86)
   let speed =
     (F[leg]?.[4] || 70) *
     (body === 7 ? 0.9 : 1) *
@@ -6037,6 +6038,8 @@ function load() {
       if (valid(x)) {
         M = { ...M, ...x.meta }
         R = x.run
+        // A pre-scroll save can have up to 50 HP without a torso.
+        if (R) R.hp = Math.min(R.hp, stats().max)
         snapshot = R ? JSON.stringify(R) : null
         if (k !== key) tell('보조 저장본을 복원했습니다')
         return
@@ -6068,11 +6071,10 @@ function startRun() {
     bag: [],
     coins: 0,
     s: 0,
-    hp: 30,
+    hp: baseHealth,
     dice: {},
     drops: [],
   }
-  R.hp = Math.min(30, stats().max)
   stage(0)
 }
 function stage(s) {
@@ -6907,15 +6909,18 @@ const cardinal = [
   { dx: 0, dy: 1 },
   { dx: -1, dy: 0 },
 ]
-// Rooms remain rectangular. The scenery and physical edges use this one layout.
+// World coordinates keep the original centre for rewards and old saves.
+// Even the short axis of a combat room extends past the old 960 x 540 frame.
+function rectangle(width, height) {
+  return { left: 480 - width / 2, right: 480 + width / 2,
+    top: 292 - height / 2, bottom: 292 + height / 2 }
+}
+const arenas = [rectangle(1104, 640), rectangle(1728, 584),
+  rectangle(1000, 1032), rectangle(1264, 704)]
+const quietRoom = rectangle(960, 540)
 function roomBounds(run = R) {
-  const shape = [0, 1, 2, 3].includes(run.shape) ? run.shape : 0
-  return [
-    { left: 48, right: 912, top: 84, bottom: 500 },
-    { left: 42, right: 918, top: 146, bottom: 438 },
-    { left: 190, right: 770, top: 84, bottom: 500 },
-    { left: 90, right: 870, top: 106, bottom: 478 },
-  ][shape]
+  if (run.type >= 2 && run.type < 9) return quietRoom
+  return arenas[run.shape] || arenas[0]
 }
 function roomGate(dir, run = R) {
   const b = roomBounds(run), x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2
@@ -6950,15 +6955,39 @@ function routeTree(map) {
   routeTrees.set(key, tree)
   return tree
 }
-function chartRoute(run) {
-  // Use a separate stream. Opening the map or loading a save must never reroll a fight.
-  let seed = run.routeSeed ?? (run.s * 101 + run.boss + 1)
-  function random() {
+// Local streams do not advance combat, drops, or the chapter route.
+function layoutRandom(seed) {
+  return function random() {
     seed = (seed + 0x6d2b79f5) >>> 0
     let v = Math.imul(seed ^ (seed >>> 15), seed | 1)
     v ^= v + Math.imul(v ^ (v >>> 7), v | 61)
     return ((v ^ (v >>> 14)) >>> 0) / 4294967296
   }
+}
+function chapterSeed(run) {
+  return run.routeSeed ?? (run.s * 101 + run.boss + 1)
+}
+function roomObstacles(run) {
+  if (run.type !== 0 && run.type !== 1) return []
+  const b = roomBounds(run), obs = []
+  let seed = chapterSeed(run) ^ Math.imul(run.s + 1, 0x9e3779b1)
+  for (const branch of run.path) seed = Math.imul(seed ^ (branch + 1), 0x01000193)
+  const random = layoutRandom(seed)
+  const amount = run.shape === 0 ? 2 : 4
+  // Leave the gate approaches, centre reward row and both first-room
+  // spawn points clear. The layout is independent of clear/reload state.
+  for (let i = 0; i < 200 && obs.length < amount; i++) {
+    const x = Math.round(b.left + 82 + random() * (b.right - b.left - 164))
+    const y = Math.round(b.top + 76 + random() * (b.bottom - b.top - 152))
+    if (Math.abs(x - 480) < 58 || Math.abs(y - 292) < 69) continue
+    if (Math.hypot(x - 480, y - 324) < 135 || Math.hypot(x - 480, y - 405) < 105) continue
+    if (obs.some(o => Math.hypot(o.x - x, o.y - y) < 146)) continue
+    obs.push({ x, y, r: 24, id: run.s + (obs.length % 2) * 6 })
+  }
+  return obs
+}
+function chartRoute(run) {
+  const random = layoutRandom(chapterSeed(run))
   let branches = routeTree(run.map)
   const trail = [{ col: 0, row: 0, type: run.map[0][0] }]
   for (let step = 0; step <= run.step; step++) {
@@ -6992,7 +7021,6 @@ function passageProgress() {
   return t * t * (3 - 2 * t)
 }
 function confinePassages(p) {
-  if (p.x > 130 && p.x < 830 && p.y > 165 && p.y < 420) return
   const opening = passageProgress()
   for (const g of B.route.exits) {
     const { dx, dy } = cardinal[g.dir]
@@ -7404,20 +7432,20 @@ function area(p, r, d, state = -1) {
     }
 }
 function place(p, a, d) {
-  let v = vec(p, a, d)
-  p.x = clamp(v.x, 12, 948)
-  p.y = clamp(v.y, 42, 528)
+  p.x += Math.cos(a) * d
+  p.y += Math.sin(a) * d
 }
 // Resolve the hit immediately, retaining a short visual follow-through.
 function pushWeight(p) {
   return p.push ? clamp(1 - (B.time - p.push.at) / .115, 0, 1) ** 2 : 0
 }
-function knockback(p, direction, distance, bound) {
+function knockback(p, direction, distance) {
   const residual = pushWeight(p)
   const x = p.x + (residual ? residual * p.push.x : 0)
   const y = p.y + (residual ? residual * p.push.y : 0)
   place(p, direction, distance)
-  if (bound) bound(p)
+  if (p === B.p && family(3) !== 9) obstacles(p, 12)
+  constrain(p)
   p.push = { x: x - p.x, y: y - p.y, at: B.time }
 }
 function trap(p, id, state, time, r, d) {
@@ -7566,7 +7594,7 @@ function take(d, e, ranged = false, hazard = false) {
   p.inv = 0.7
   sound('hurt')
   fx(p, 25, 54, .32, '', e ? angle(e, p) : 0, 'hurt')
-  if (e && family(3) !== 2) knockback(p, angle(e, p), 16, confinePassages)
+  if (e && family(3) !== 2) knockback(p, angle(e, p), 16)
   if (e && e.art % 5 === 1 && family(3) !== 0) p.slow = 1.6
   if (ranged) wound(e, 15 * count(43))
   if (count(44) || bolt(0, 69)) area(p, 93, 16 * (count(44) + bolt(0, 69)))
@@ -7938,7 +7966,7 @@ function tongueAttack(h) {
           }
         } else if (d <= Math.min(range, reach + 22) + e.r && Math.cos(delta) >= .82) {
           hit(e, 17 * damage, -1, -1, a)
-          if (!e.boss) knockback(e, angle(p, e), 18, constrain)
+          if (!e.boss) knockback(e, angle(p, e), 18)
         }
       }
     }
@@ -7955,33 +7983,7 @@ function resetBoard() {
       ...times(count(58), () => 2),
       ...times(2 * count(59), () => pick([20, 1, 2, 21])),
     ]
-  let obs =
-    R.type === 9 || ![0, 1].includes(R.type)
-      ? []
-      : [
-          [
-            [292, 196],
-            [668, 382],
-          ],
-          [
-            [245, 188],
-            [715, 188],
-            [245, 388],
-            [715, 388],
-          ],
-          [
-            [325, 170],
-            [635, 170],
-            [325, 405],
-            [635, 405],
-          ],
-          [
-            [345, 235],
-            [345, 340],
-            [615, 235],
-            [615, 340],
-          ],
-        ][R.shape]
+  const obs = roomObstacles(R)
   const route = chartRoute(R)
   const entry = cardinal[route.entry]
   const entryGate = entry ? roomGate(route.entry) : null
@@ -7989,6 +7991,7 @@ function resetBoard() {
   const y = entry ? entryGate.y - entry.dy * 70 : R.clear || ![0, 1, 9].includes(R.type) ? 405 : 324
   B = {
     route,
+    focus: { x, y },
     time: 0,
     en: [],
     fallen: [],
@@ -8024,21 +8027,27 @@ function resetBoard() {
     pets: pets.slice(0, 12).map((f) => ({ f, x, y })),
     ravens: 0,
     shield: count(45) + 2 * bolt(0, 88) + bolt(3, 73),
-    obs: obs.map(([x, y], j) => ({ x, y, r: 24, id: R.s + (j % 2) * 6 })),
+    obs,
   }
   play()
 }
 function enemy(kind, boss = false, elite = false, point) {
   let art = boss ? 36 + R.boss : elite ? [11, 17, 23, 29, 35, 46][R.s] : R.s * 6 + kind
   let v = point
-  if (!v)
-    for (let i = 0; i < 20; i++) {
-      v = vec(B.p, rng() * tau, int(200, 360))
-      place(v, 0, 0)
-      v.y = clamp(v.y, 136, 468)
-      constrain(v)
-      if (dist(v, B.p) > 160 && !B.en.some((e) => dist(v, e) < 64)) break
+  if (!v) {
+    const b = roomBounds()
+    let best = -1
+    for (let i = 0; i < 32; i++) {
+      const spot = vec(B.p, rng() * tau, int(200, 360))
+      spot.x = clamp(spot.x, b.left + 32, b.right - 32)
+      spot.y = clamp(spot.y, b.top + 52, b.bottom - 32)
+      let room = dist(spot, B.p) * .4
+      for (const o of B.obs) room = Math.min(room, dist(spot, o))
+      for (const e of B.en) room = Math.min(room, dist(spot, e))
+      if (room > best) { best = room; v = spot }
+      if (room >= 64) break
     }
+  }
   let hp =
     (boss ? 360 + 34 * R.s : elite ? 148 : [28, 26, 35, 19, 41, 42][kind]) *
     [1, 1.35, 1.8, 2.4, 3.2, 4.2][R.s]
@@ -8174,8 +8183,9 @@ function enemyAction(e) {
 }
 // The field boundary is shared by locomotion, knockback and spawning.
 function constrain(p) {
-  confinePassages(p)
   const b = roomBounds()
+  if (p.x >= b.left && p.x <= b.right && p.y >= b.top && p.y <= b.bottom) return
+  confinePassages(p)
   let left = b.left, right = b.right, top = b.top, bottom = b.bottom
   const opening = passageProgress()
   if (opening) for (const g of B.route.exits) {
@@ -8349,6 +8359,8 @@ function stepBoard(h, x, y) {
   for (let f of B.fx) f.life -= h
   B.fx = B.fx.filter((f) => f.life > 0)
   move(h, x, y)
+  B.focus.x = follow(B.focus.x, B.p.x, 8, h)
+  B.focus.y = follow(B.focus.y, B.p.y, 8, h)
   for (const [i, pet] of B.pets.entries()) {
     const phase = B.time * 1.3 + tau * i / B.pets.length
     Object.assign(pet, vec(B.p, phase, 48))
@@ -8371,6 +8383,108 @@ function stepBoard(h, x, y) {
   if (!B.en.length) {
     if (B.wave < R.waves) B.gap = 1.1
     else clearBattle()
+  }
+}
+
+// World movement and the HUD use separate transforms. The camera stops in
+// the painted border so Santa can approach an exit without leaving the view.
+const verge = { x: 112, top: 154, bottom: 94 }
+function roomView() {
+  const b = roomBounds()
+  const ratio = clamp(cv.width / cv.height, 1, 2.8)
+  const w = Math.min(540 * ratio, b.right - b.left + 2 * verge.x)
+  const h = w / ratio
+  const x = clamp(B.focus.x, B.p.x - 40, B.p.x + 40)
+  const y = clamp(B.focus.y, B.p.y - 40, B.p.y + 40)
+  return {
+    x: clamp(x - w / 2, b.left - verge.x, b.right + verge.x - w),
+    y: clamp(y - h * .56, b.top - verge.top, b.bottom + verge.bottom - h),
+    w, h,
+  }
+}
+function drawGround(a, special, variant) {
+  const b = roomBounds()
+  const left = b.left - verge.x, right = b.right + verge.x
+  const top = b.top - verge.top, bottom = b.bottom + verge.bottom
+  const width = right - left, height = bottom - top
+  const j = R.type - 2
+  const sx = special ? (j % 2) * a.width / 2 + 2 : 0
+  const sy = special ? (j >> 1) * a.height / 2 + 2 : 0
+  const sw = special ? a.width / 2 - 4 : a.width
+  const sh = special ? a.height / 2 - 4 : a.height
+  c.save()
+  c.translate(variant === 1 && !special ? right : left, top)
+  if (variant === 1 && !special) c.scale(-1, 1)
+  // Keep the four illustrated corners in proportion even in long corridors.
+  const u = [0, .16 * sw, .84 * sw, sw], v = [0, .24 * sh, .76 * sh, sh]
+  const x = [0, 177, width - 177, width], y = [0, 150, height - 150, height]
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      c.drawImage(a, sx + u[col], sy + v[row], u[col + 1] - u[col], v[row + 1] - v[row],
+        x[col], y[row], x[col + 1] - x[col] + 1, y[row + 1] - y[row] + 1)
+    }
+  }
+  c.fillStyle = R.type === 9 ? '#4d020327' : variant === 2 ? '#0c24322e' : '#110d0a10'
+  c.fillRect(0, 0, width, height)
+  // The fade belongs to the actual field edge, not to the moving viewport.
+  function shade(gradient, start, end, length) {
+    gradient.addColorStop(0, '#0c0907e0')
+    gradient.addColorStop(start / length, '#100b086c')
+    gradient.addColorStop((start + 112) / length, '#100b0800')
+    gradient.addColorStop(1 - (end + 112) / length, '#100b0800')
+    gradient.addColorStop(1 - end / length, '#100b086c')
+    gradient.addColorStop(1, '#0c0907e0')
+    c.fillStyle = gradient
+    c.fillRect(0, 0, width, height)
+  }
+  shade(c.createLinearGradient(0, 0, width, 0), verge.x, verge.x, width)
+  shade(c.createLinearGradient(0, 0, 0, height), verge.top, verge.bottom, height)
+  c.restore()
+}
+
+// Use the same destination artwork as the actual opening. The indicator
+// disappears as soon as that opening comes into view.
+function edgeHints(view) {
+  const shown = []
+  function hint(target, name, id, size, opacity) {
+    const x = (target.x - view.x) * 960 / view.w
+    const y = (target.y - view.y) * 540 / view.h
+    const distance = Math.max(-x, x - 960, -y, y - 540)
+    if (distance <= 0) return
+    const left = 32 + safe.left, right = 928 - safe.right
+    const top = x > 660 - safe.right ? 146 : 95
+    const px = clamp(x, left, right), py = clamp(y, top, 505 - safe.bottom)
+    if (shown.some(q => Math.hypot(px - q.x, py - q.y) < 46)) return
+    shown.push({ x: px, y: py })
+    c.save()
+    c.globalAlpha = opacity * ease(distance / 36)
+    c.translate(px, py)
+    c.shadowColor = '#100905'
+    c.shadowBlur = 6
+    if (name) stamp(c, name, id, 0, 0, size)
+    else ink('!', 0, 0, size, '#ed9873')
+    c.rotate(Math.atan2(y - py, x - px))
+    const tip = size / 2 + 7
+    c.beginPath()
+    c.moveTo(tip - 5, -6)
+    c.lineTo(tip, 0)
+    c.lineTo(tip - 5, 6)
+    c.lineJoin = 'round'
+    c.strokeStyle = name ? '#f9dea3' : '#ed9873'
+    c.lineWidth = 2.5
+    c.stroke()
+    c.restore()
+  }
+  if (R.clear) {
+    const reward = R.drops.find(d => d.choice)
+    if (reward) hint(reward, reward.kind, reward.id, 38, 1)
+    const open = ease((passageProgress() - .42) / .58)
+    if (open) for (const g of B.route.exits)
+      hint(g, 'ui', R.step === 7 ? 35 : 7 + g.type, 36, open)
+  } else {
+    for (const e of B.en) {
+      if (e.wind <= 0 && (e.boss || e.cd < .55 || e.dash > 0)) hint(e, null, 0, 19, .94)
+    }
   }
 }
 
@@ -8457,7 +8571,7 @@ function drawExits() {
   }
 }
 
-function miniMap() {
+function miniMap(view) {
   const { trail, exits } = B.route
   const current = trail.at(-1)
   const revealed = passageProgress() > .42
@@ -8481,6 +8595,11 @@ function miniMap() {
   if (revealed) for (const g of exits) open.add(key(current, g))
   const at = new Map(cells.map((g) => [g.col + ',' + g.row, g]))
   c.save()
+  // Keep Santa visible when walking along the north-east edge of the field.
+  const px = (B.p.x - view.x) * 960 / view.w
+  const py = (B.p.y - view.y - 102) * 540 / view.h
+  const gap = Math.max(panel.x - px, px - panel.x - panel.w, py - panel.y - panel.h)
+  c.globalAlpha *= .25 + .75 * ease(gap / 36)
   c.fillStyle = '#100c0bd9'
   c.fillRect(panel.x, panel.y, panel.w, panel.h)
   c.strokeStyle = '#a68e67'
@@ -8567,47 +8686,7 @@ function snow(n, rain = false) {
 function scenery() {
   let special = [2, 3, 4, 5].includes(R.type),
     a = img(special ? 'special' : R.type === 9 ? 'lair' + R.s : 'field' + R.s)
-  const b = roomBounds(), roomWidth = b.right - b.left, roomHeight = b.bottom - b.top
-  c.fillStyle = '#5c574b'
-  c.fillRect(0, 0, 960, 540)
-  if (a.naturalWidth) {
-    const j = R.type - 2, variant = R.type === 9 ? 0 : R.variant
-    let sx = special ? (j % 2) * (a.width / 2) + 2 : 0,
-      sy = special ? (j >> 1) * (a.height / 2) + 2 : 0,
-      sw = special ? a.width / 2 - 4 : a.width,
-      sh = special ? a.height / 2 - 4 : a.height
-    const sourceRatio = sw / sh, roomRatio = roomWidth / roomHeight
-    if (sourceRatio > roomRatio) {
-      const crop = sh * roomRatio
-      sx += (sw - crop) / 2
-      sw = crop
-    } else {
-      const crop = sw / roomRatio
-      sy += (sh - crop) / 2
-      sh = crop
-    }
-    c.save()
-    c.globalAlpha = .28
-    c.drawImage(a, sx, sy, sw, sh, 0, 0, 960, 540)
-    c.restore()
-    c.save()
-    if (!special && variant === 1) {
-      c.translate(b.left + b.right, 0)
-      c.scale(-1, 1)
-      c.drawImage(a, sx, sy, sw, sh, b.left, b.top, roomWidth, roomHeight)
-    } else c.drawImage(a, sx, sy, sw, sh, b.left, b.top, roomWidth, roomHeight)
-    c.restore()
-    c.fillStyle = R.type === 9 ? '#4d020327' : variant === 2 ? '#0c24322e' : '#110d0a10'
-    c.fillRect(b.left, b.top, roomWidth, roomHeight)
-  }
-  c.strokeStyle = '#b5a483'
-  c.lineWidth = 3
-  c.strokeRect(b.left + 1.5, b.top + 1.5, roomWidth - 3, roomHeight - 3)
-  let g = c.createLinearGradient(0, 0, 0, 86)
-  g.addColorStop(0, '#0d0b09f5')
-  g.addColorStop(1, '#0e080500')
-  c.fillStyle = g
-  c.fillRect(0, 0, 960, 86)
+  if (a.naturalWidth) drawGround(a, special, R.type === 9 ? 0 : R.variant)
   if (R.type === 9) {
     c.globalAlpha = 0.16
     stamp(c, 'fx', 26, 480, 295, 371, 371, clock * 0.04)
@@ -8631,7 +8710,6 @@ function monster(e) {
       ? 114
       : [67, 64, 65, 49, 77, 92][e.kind]
   w *= 1.15
-  if (e.boss && e.wind > 0.5) ink(bosses[R.boss], 480, 350, 28)
   if (e.wind > 0) {
     c.save()
     c.globalAlpha *= ease(e.wind / .42)
@@ -8671,7 +8749,7 @@ function bar(x, y, w, h, t) {
   c.lineWidth = 1
   c.strokeRect(x, y, w, h)
 }
-function hud() {
+function hud(view = roomView()) {
   c.save()
   c.translate(safe.left, 0)
   bar(61, 22, 154, 17, R.hp / stats().max)
@@ -8687,22 +8765,28 @@ function hud() {
   c.restore()
   let boss = B.en.find((e) => e.boss)
   if (boss) {
+    if (boss.wind > .5) ink(bosses[R.boss], 480, 350, 28)
     const line = B.route.exits[0].dir === 2 ? 69 : 509 - safe.bottom
     bar(296, line, 368, 13, boss.hp / boss.max)
     ink(bosses[R.boss], 480, line - 19, 18)
   } else if (!R.clear && [0, 1].includes(R.type))
     ink(B.wave + ' / ' + R.waves, 480, 49, 15)
-  miniMap()
+  miniMap(view)
   if (pointer) {
     let { x, y, u, v } = pointer
     circ(x, y, 50, '#100d0b65', true)
     circ(x, y, 48, '#eedab39a')
-    circ(x + u * 32, y + v * 32, 20, '#f7dcb5b0', true)
+    const stickScale = (cv.height / 540) / (cv.width / 960)
+    circ(x + u * 32 * stickScale, y + v * 32, 20, '#f7dcb5b0', true)
   }
   if (R.clear && !B.near && R.drops.some((d) => d.choice))
     ink('보상 옆에서 획득을 누르세요', 480, 49, 16)
 }
 function drawBattle() {
+  const view = roomView()
+  c.save()
+  c.scale(960 / view.w, 540 / view.h)
+  c.translate(-view.x, -view.y)
   scenery()
   let p = B.p
   for (const trap of B.traps) drawTrap(trap, B.time)
@@ -8788,14 +8872,21 @@ function drawBattle() {
     if (!f.text) continue
     const t = 1 - f.life / f.ttl
     c.globalAlpha = ease((1 - t) / .36)
-    ink(f.text, f.x, Math.max(84, f.y - 56 - 21 * ease(t)), 17)
+    ink(f.text, f.x, f.y - 56 - 21 * ease(t), 17)
   }
   c.globalAlpha = 1
   // Hostile shots remain readable through explosions and reaction labels.
   for (const q of B.shots) if (q.enemy) drawProjectile(q, B.time)
+  c.restore()
+  const shade = c.createLinearGradient(0, 0, 0, 92)
+  shade.addColorStop(0, '#0d0b09e6')
+  shade.addColorStop(1, '#0e080500')
+  c.fillStyle = shade
+  c.fillRect(0, 0, 960, 92)
   if (!R.s) snow(46, true)
   else if ([2, 4].includes(R.s)) snow(60)
-  hud()
+  edgeHints(view)
+  hud(view)
   if (B.titleIntro && mode === 'play') {
     if (B.titleAt === undefined) B.titleAt = B.time
     const elapsed = B.time - B.titleAt
@@ -9356,10 +9447,13 @@ document.addEventListener('pointerdown', (e) => {
 })
 document.addEventListener('pointermove', (e) => {
   if (pointer?.id !== e.pointerId) return
-  let q = coords(e),
-    n = Math.max(38, dist(pointer, q))
-  pointer.u = (q.x - pointer.x) / n
-  pointer.v = (q.y - pointer.y) / n
+  const q = coords(e)
+  // The stick is drawn in HUD units but points into a square-pixel world.
+  const dx = (q.x - pointer.x) * (cv.width / 960) / (cv.height / 540)
+  const dy = q.y - pointer.y
+  const n = Math.max(38, Math.hypot(dx, dy))
+  pointer.u = dx / n
+  pointer.v = dy / n
 })
 for (let event of ['pointercancel', 'pointerup', 'lostpointercapture'])
   document.addEventListener(event, (e) => {

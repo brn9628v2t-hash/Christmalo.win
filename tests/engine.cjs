@@ -36,7 +36,9 @@ module.exports = (fn) =>
  for(let q of B.shots)if(q.enemy&&dist(q,p)<57){let t=angle(q,p);x+=Math.cos(t)*2;y+=Math.sin(t)*2}
  for(let w of B.warn)if(dist(p,w)<w.r+24){let t=angle(w,p);x+=Math.cos(t)*2;y+=Math.sin(t)*2}
  }
- if(p.x<118)x+=1.2;if(p.x>842)x-=1.2;if(p.y<140)y+=1.2;if(p.y>430)y-=1.2
+ const bounds=roomBounds()
+ if(p.x<bounds.left+70)x+=1.2;if(p.x>bounds.right-70)x-=1.2
+ if(p.y<bounds.top+56)y+=1.2;if(p.y>bounds.bottom-70)y-=1.2
  }
  stepBoard(h,x,y)
  }
