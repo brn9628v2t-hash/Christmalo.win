@@ -14,10 +14,10 @@ function tile(name, i) {
   let s = a.size,
     b = a.metadata[i]?.box
   if (!b) return
-  let f = (s - 6) / Math.max(b.width, b.height),
-    w = b.width * f,
-    h = b.height * f
-  return [img, ((i % a.cols) + 0.5) * s - w / 2, (Math.floor(i / a.cols) + 0.5) * s - h / 2, w, h]
+  const f = (s - 6) / Math.max(b.width, b.height)
+  const w = Math.round(b.width * f), h = Math.round(b.height * f)
+  return [img, (i % a.cols) * s + Math.floor((s - w) / 2),
+    Math.floor(i / a.cols) * s + Math.floor((s - h) / 2), w, h]
 }
 function stamp(c, name, i, x, y, w, h = w, rot = 0, stretch = false) {
   let a = tile(name, i)
@@ -83,8 +83,8 @@ function bouncePose(phase, landing) {
 // Register each cel at the nose instead of its bounding box. The raised hat
 // and the spreading beard change the box, but never the attack origin.
 const nosePins = [
-  [.48, .445], [.55, .506], [.5, .636], [.48, .418], [.48, .414],
-  [.475, .425], [.48, .44], [.48, .44], [.48, .44],
+  [.665, .485], [.69, .55], [.63, .53], [.665, .48], [.67, .49],
+  [.665, .5], [.66, .49], [.65, .495], [.655, .49],
 ]
 function santaFace(ctx, face, squash = 0) {
   const bottom = 42 - 21 * squash
@@ -93,14 +93,15 @@ function santaFace(ctx, face, squash = 0) {
     if (!source) return
     const [im, x, y, w, h] = source
     const [u, v] = nosePins[id]
-    const width = id === 1 ? 63 : id === 2 ? 78 : 76 * w / h
+    const width = id === 1 ? 79 : id === 2 ? 85 : 76 * w / h
     // Keep the upper face at a constant size. Only the beard below the
     // moustache gives way on impact, even during bites and eye attacks.
     const chin = id === 4 ? 18 : 10
-    const split = v * (1 + chin / 34)
-    ctx.drawImage(im, x, y, w, h * split, -u * width, -34, width, 34 + chin)
-    ctx.drawImage(im, x, y + h * split, w, h * (1 - split),
-      -u * width, chin - .25, width, bottom - chin + .25)
+    const split = Math.round(h * v * (1 + chin / 34))
+    // Slightly offset the nose toward the facing side of the three-quarter face.
+    const left = 7.6 - u * width
+    ctx.drawImage(im, x, y, w, split, left, -34, width, 34 + chin)
+    ctx.drawImage(im, x, y + split, w, h - split, left, chin - .4, width, bottom - chin + .4)
   }
   if (face || !squash) return draw(face)
   const frame = squash < .42 ? 0 : 1
@@ -194,13 +195,16 @@ function puppet(
   c.translate(lean * 1.15, (bare ? -19 : -39) - Math.sin(t * 3 - .42) * .86 - breakup * 36
     + squash * (bare ? 11 : 4) + step * .8)
   c.rotate(.032 * Math.sin(t * 3.5) - Math.sin(cycle - .46) * walk * .076 + breakup * 3)
-  c.scale(42 / 76, 42 / 76)
+  const direction = active ? B.p.facing || 1 : 1
+  c.scale(direction * 49 / 76, 49 / 76)
   santaFace(c, active ? combatFace(face) : face, bare ? squash : 0)
+  c.translate(7.6, 0)
+  c.scale(direction, 1)
   const transform = active && B.tongue ? c.getTransform() : null
   c.restore()
   c.restore()
   if (transform) {
     const local = c.getTransform().inverse().multiply(transform)
-    drawHeadStrike(local.e, local.f, 42 * scale, Math.atan2(local.b, local.a))
+    drawHeadStrike(local.e, local.f, 49 * scale, Math.atan2(local.b, local.a))
   }
 }

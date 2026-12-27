@@ -42,6 +42,7 @@ function resetBoard() {
       pace: 0,
       stride: 0,
       lean: 0,
+      facing: 1,
       run: 0,
       inv: 0,
       slow: 0,
@@ -300,6 +301,7 @@ function move(h, x, y) {
     l = family(3)
   const oldX = p.x, oldY = p.y
   p.walk = n > 0.1 ? 1 : 0
+  if (Math.abs(x) > .12) p.facing = Math.sign(x)
   p.run = p.walk ? p.run + h : 0
   p.inv = Math.max(0, p.inv - h)
   p.slow -= h

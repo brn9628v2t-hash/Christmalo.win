@@ -204,6 +204,52 @@ const pw = require('playwright'),
   })
   assert.deepEqual(scrolling, Array(16).fill(true))
   console.log('Travel beyond all four former limits, camera follow and fixed HUD transform OK')
+  const perspective = await Ev(() => {
+    const santa = drawSanta, prop = drawSetting, foe = monster, draw = c.drawImage
+    const order = [], uprightRatios = [], alphas = []
+    function inspect(y) {
+      order.push(y)
+      const m = c.getTransform()
+      uprightRatios.push(Math.abs(m.d / m.a - 1))
+    }
+    try {
+      R.shape = 3
+      R.type = 0
+      resetBoard()
+      B.en = [{ y: 102, r: 19 }, { y: 432, r: 35 }]
+      drawSanta = () => inspect(B.p.y + 23)
+      drawSetting = o => inspect(o.y)
+      monster = e => inspect(e.y + e.r)
+      drawBattle()
+      const stone = roomSetting().find(o => o.obstacle)
+      B.en = []
+      c.drawImage = function (image, ...args) {
+        if (image === images[stone.sheet]) alphas.push(c.globalAlpha)
+        return draw.call(c, image, ...args)
+      }
+      B.p.x = stone.x
+      B.p.y = stone.y - 35
+      prop(stone)
+      B.p.x += 300
+      prop(stone)
+      R.drops = [{ x: stone.x, y: stone.y - 20, cost: 10 }]
+      prop(stone)
+      return [
+        !c.imageSmoothingEnabled,
+        order.length === roomSetting().length + 3 && order.every((y, i) => !i || order[i - 1] <= y),
+        uprightRatios.every(delta => delta < .001),
+        alphas[0] < .5 && alphas[1] === 1 && alphas[2] < .5,
+      ]
+    } finally {
+      drawSanta = santa
+      drawSetting = prop
+      monster = foe
+      c.drawImage = draw
+      stage(0)
+    }
+  })
+  assert.deepEqual(perspective, [true, true, true, true])
+  console.log('Nearest-neighbour pixels, depth order, aspect and foreground visibility OK')
   const signs = await Ev(() => {
     const originalStamp = stamp, originalInk = ink
     const labels = [], markers = []

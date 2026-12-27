@@ -1,6 +1,6 @@
 # 에셋 목록
 
-게임 빌드 경로를 기록했다. 원본 시트는 art_source/originals, 신체 검수본은 art_source/pending 폴더에 있다. 같은 이름의 PNG와 생성 지시, 아틀라스 메타데이터를 함께 관리한다. 셀 번호는 0부터 행 우선으로 읽는다. 신체 48종은 승인 대기 중이다.
+픽셀 원화는 art_source/originals/pixel, 신체 검수본은 art_source/pending에 있다. 일부 효과와 소품, 아이템, 사건 및 퍼즐 그림은 art_source/originals의 기존 원화를 픽셀 팔레트로 변환했다. 생성 지시와 제작 요약은 art_source/prompts/pixel에 있다. 셀 번호는 0부터 행 우선으로 읽는다. 신체 48종은 승인 대기 중이다.
 
 | ID | 파일 및 셀 | 용도 | 상태 |
 |---|---|---|---|
@@ -33,6 +33,7 @@
 | lair3 | assets/backgrounds/lair3.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | lair4 | assets/backgrounds/lair4.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | lair5 | assets/backgrounds/lair5.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
+| lodge | assets/backgrounds/lodge.webp | 휴식 공간 | 생성 · 빌드 연결 |
 | special | assets/backgrounds/special.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | boss | assets/characters/boss.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | foes | assets/characters/foes.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
@@ -52,6 +53,7 @@
 | logo | assets/ui/logo.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | objects | assets/ui/objects.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | passages | assets/ui/passages.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
+| props | assets/ui/props.webp | 픽셀 지형 장식, 등불 및 화면 표시 16종 | 생성 · 빌드 연결 |
 | reactions | assets/ui/reactions.webp | 특수 반응 8종 · 전투와 도감 공용 | 생성 · 빌드 연결 |
 | runes | assets/ui/runes.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | strikes | assets/ui/strikes.webp | 전투 효과 16종 | 생성 · 빌드 연결 |
@@ -286,6 +288,22 @@
 | V27 | assets/story/events1.webp #12 | 그림자 | 생성 · 빌드 연결 |
 | V28 | assets/story/events1.webp #13 | 가시 왕관 | 생성 · 빌드 연결 |
 | V29 | assets/story/events1.webp #14 | 마지막 계약 | 생성 · 빌드 연결 |
+| props-0 | assets/ui/props.webp #0 | 눈덮인묘비 | 생성 · 연결 |
+| props-1 | assets/ui/props.webp #1 | 붉은관 | 생성 · 연결 |
+| props-2 | assets/ui/props.webp #2 | 등불기둥 | 생성 · 연결 |
+| props-3 | assets/ui/props.webp #3 | 가로등 | 생성 · 연결 |
+| props-4 | assets/ui/props.webp #4 | 철책 | 생성 · 연결 |
+| props-5 | assets/ui/props.webp #5 | 고목 | 생성 · 연결 |
+| props-6 | assets/ui/props.webp #6 | 가시덤불 | 생성 · 연결 |
+| props-7 | assets/ui/props.webp #7 | 십자가 | 생성 · 연결 |
+| props-8 | assets/ui/props.webp #8 | 심장 | 생성 · 연결 |
+| props-9 | assets/ui/props.webp #9 | 단추 | 생성 · 연결 |
+| props-10 | assets/ui/props.webp #10 | 일시정지 | 생성 · 연결 |
+| props-11 | assets/ui/props.webp #11 | 등불 | 생성 · 연결 |
+| props-12 | assets/ui/props.webp #12 | 호박 | 생성 · 연결 |
+| props-13 | assets/ui/props.webp #13 | 선물 | 생성 · 연결 |
+| props-14 | assets/ui/props.webp #14 | 전나무 | 생성 · 연결 |
+| props-15 | assets/ui/props.webp #15 | 수정 | 생성 · 연결 |
 | traces-0 | assets/ui/traces.webp #0 | 늘어나는혀 | 생성 · 연결 |
 | traces-1 | assets/ui/traces.webp #1 | 착지핏자국 | 생성 · 연결 |
 | traces-2 | assets/ui/traces.webp #2 | 구형돌길 | 시트 수록 · 일부 예비 |
@@ -488,7 +506,7 @@
 E0~E46의 분할 기준은 src/animation/monsters.js의 monsterRig에 있다. traces-0은 혀 공격, traces-1은 착지 자국에 사용한다. heads-1은 착지 전후, heads-2는 눌린 수염 프레임이다. 몸통만 가진 경우도 기존 parts 원화를 바운스 동작에 사용하고, 팔은 다리가 없을 때 끄는 동작에 사용한다. passages와 cuts는 지형과 가시덤불에 사용한다. ui-35는 길의 빛과 장 종료에 사용한다. 구형 문과 자물쇠 그림은 필드에 표시하지 않는다.
 
 ## 사각형 방 표현
-field, lair, special 원화를 아홉 구역으로 나눠 모서리 비율을 유지하고 중앙 바닥과 가장자리를 방 크기에 맞춘다. 실제 지형의 네 변을 향해 그림자가 짙어진다. 출입구는 passages와 cuts를 사용한다. objects의 장애물은 방별 무작위 위치에 놓는다. 화면 밖의 보상과 출구는 해당 물품 및 목적지 그림을 재사용한다. 추가 원화는 없다.
+field0은 단독 원화다. fields는 2~6장의 일반 전투 배경과 휴식 공간인 lodge를 담고, lairs는 6개 장의 보스 배경을 담는다. 사선 돌길은 중앙을 기준으로 방 비율에 맞춰 잘라낸다. 바닥의 깊이 방향은 78%로 줄이고 캐릭터와 소품의 세로 길이는 유지한다. props와 objects는 장애물의 위치에 맞춰 놓는다. 출입구의 지형은 passages와 cuts, 가시덤불은 props의 6번을 쓴다. 휴식 공간을 제외한 봉합실, 상점, 보물 방은 special 시트를 사용한다.
 
 ## 미니맵 표시
 새 그림 파일 없이 기존 `heads-0`을 현재 방의 산타 표식으로 재사용한다. 미니맵의 방 면과 벽, 미방문 방의 물음표는 UI로 그리며, 출입구의 개방 값은 실제 지형과 같은 `B.route` 및 `passageProgress()`를 사용한다.

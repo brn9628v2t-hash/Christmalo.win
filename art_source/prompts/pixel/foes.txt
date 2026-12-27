@@ -1,0 +1,7 @@
+For the original Christmas in Pieces game we are DIRECTLY implementing, produce actual usable in-game art matching the last PIXEL screenshot reference (with diagonal graveyard path). Not a screenshot or a mock-up. Authentically chunky pixel art in the same gorgeous indie dark fantasy handheld style throughout. Distinct blocky 1-2px dark plum keylines, jagged stairstep edges and details, small clusters of flat colors with 3 tones per hue and ivory edge highlights. Slightly muted, winter plum shadows, bleached bone ivory, dull vermilion, amber. No watercolor, gradients, texture, smoothing, ground, shadows, tile boxes, borders, checkerboard, numbers or text. Isolated sprites all fully within cells, large margins of transparent air between EVERY sprite! Each figure FULLY visible in its own equal cell. Production brief. Transparent 6 by 6. Facing the viewer or three quarters, readable silhouettes with elongated limbs, empty sockets, crooked smiles and occasional tiny glowing eyes. Rows:
+Skeleton elf, reindeer skull, undead, raven, pale ghost, walking dead tree.
+Spider, scarecrow, pumpkin creature, werewolf, bat, skeleton knight.
+Gingerbread, snowman, smiling doll, living gift, candy monster, pumpkin guard.
+Elf, nutcracker, wind-up soldier, toy train, machine doll, sugar guard.
+Reindeer, ice creature, snow wolf, blizzard spirit, frozen undead, steel bear.
+Cursed doll, witch's familiar, witch's shadow, living tree, magical construct, frost stag.

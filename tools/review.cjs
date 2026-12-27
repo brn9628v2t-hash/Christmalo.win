@@ -15,12 +15,17 @@ for (let f of fs.readdirSync(art + 'metadata'))
     files[n] = 'data:image/webp;base64,' + fs.readFileSync(path).toString('base64')
   }
 files.field0 = 'data:image/webp;base64,' + fs.readFileSync('assets/backgrounds/field0.webp').toString('base64')
+// Horizontal alpha centroids of the upper fifth of each sleeve. Arm pairs
+// are drawn individually and can have slightly different attachment points.
+const shoulderPins = [
+  [.67, .34], [.72, .28], [.63, .43], [.67, .34], [.59, .46], [.52, .50],
+  [.71, .29], [.71, .27], [.64, .35], [.72, .26], [.52, .48], [.69, .31],
+]
 let rig = Array.from({ length: 48 }, (_, id) => {
   let k = id % 4,
     f = id >> 2,
     src = atlas['parts' + ((id / 12) | 0)].metadata[id % 12].box
-  let shoulder = [0.47, 0.75, 0.28, 0.62, 0.27, 0.74, 0.62, 0.65, 0.4, 0.76, 0.84, 0.8][f],
-    px = k === 1 ? shoulder : 1 - shoulder
+  const px = shoulderPins[f][k - 1]
   let w = Math.round(Math.max(10, Math.min(26, (src.width / src.height) * 35)))
   let leg = k === 3
   return {
@@ -85,8 +90,9 @@ function show(p,t){
  let [title,cols,n,w,h]=pages[p]
  let cv=c.canvas
  if(cv.width!==cols*w||cv.height!==Math.ceil(n/cols)*h+106){cv.width=cols*w;cv.height=Math.ceil(n/cols)*h+106}
- c.fillStyle='#1f2422';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#e9dabe';c.font='bold 32px serif';c.textAlign='center';c.fillText('Christmas in Pieces   /   '+title,cv.width/2,49)
- c.font='17px serif';c.fillText('판화 시안     ◆     '+(p===0?'생성 시트 1448 × 1086 기준   ·   칸당 약 362px   ·   작업용 512px 확대본 별도':'머리와 사지의 연결, 외곽선, 축소 가독성을 확인해 주세요'),cv.width/2,83)
+ c.imageSmoothingEnabled=false
+ c.fillStyle='#241f32';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#e9dabe';c.font='bold 32px serif';c.textAlign='center';c.fillText('Christmas in Pieces   /   '+title,cv.width/2,49)
+ c.font='17px serif';c.fillText('픽셀아트     ◆     '+(p===0?'신체 48종   ·   작업용 512px 확대본 별도':'머리와 사지의 연결, 외곽선, 축소 가독성을 확인해 주세요'),cv.width/2,83)
  for(let i=0;i<n;i++){
  let x=(i%cols+.5)*w,y=106+(i/cols|0)*h,label=''
  c.fillStyle=(i+(i/cols|0))%2?'#d5c4a6':'#e7dabe';c.fillRect(x-w/2,y,w,h)

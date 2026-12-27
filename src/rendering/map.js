@@ -1,16 +1,22 @@
 // World movement and the HUD use separate transforms. The camera stops in
 // the painted border so Santa can approach an exit without leaving the view.
-const verge = { x: 112, top: 154, bottom: 94 }
+const groundScale = .78
+const verge = { x: 112, top: 226, bottom: 132 }
+function roomBackdrop() {
+  if (R.type === 4) return 'lodge'
+  if ([2, 3, 5].includes(R.type)) return 'special'
+  return (R.type === 9 ? 'lair' : 'field') + R.s
+}
 function roomView() {
   const b = roomBounds()
   const ratio = clamp(cv.width / cv.height, 1, 2.8)
-  const w = Math.min(540 * ratio, b.right - b.left + 2 * verge.x)
-  const h = w / ratio
+  const w = Math.min(560 * ratio, b.right - b.left + 2 * verge.x)
+  const h = w / (ratio * groundScale)
   const x = clamp(B.focus.x, B.p.x - 40, B.p.x + 40)
   const y = clamp(B.focus.y, B.p.y - 40, B.p.y + 40)
   return {
     x: clamp(x - w / 2, b.left - verge.x, b.right + verge.x - w),
-    y: clamp(y - h * .56, b.top - verge.top, b.bottom + verge.bottom - h),
+    y: clamp(y - h * .55, b.top - verge.top, b.bottom + verge.bottom - h),
     w, h,
   }
 }
@@ -27,25 +33,22 @@ function drawGround(a, special, variant) {
   c.save()
   c.translate(variant === 1 && !special ? right : left, top)
   if (variant === 1 && !special) c.scale(-1, 1)
-  // Keep the four illustrated corners in proportion even in long corridors.
-  const u = [0, .16 * sw, .84 * sw, sw], v = [0, .24 * sh, .76 * sh, sh]
-  const x = [0, 177, width - 177, width], y = [0, 150, height - 150, height]
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 3; col++) {
-      c.drawImage(a, sx + u[col], sy + v[row], u[col + 1] - u[col], v[row + 1] - v[row],
-        x[col], y[row], x[col + 1] - x[col] + 1, y[row + 1] - y[row] + 1)
-    }
-  }
-  c.fillStyle = R.type === 9 ? '#4d020327' : variant === 2 ? '#0c24322e' : '#110d0a10'
+  // Continuous diagonals are important on the cobbles. Keep the central
+  // junction at world centre, and crop along the short axis in long rooms.
+  const aspect = clamp(width / height, 1.16, 1.56)
+  const w = Math.max(width, height * aspect)
+  const h = w / aspect
+  c.drawImage(a, sx, sy, sw, sh, Math.floor((width - w) / 2), Math.floor((height - h) / 2), w, h)
+  c.fillStyle = R.type === 9 ? '#3408292e' : variant === 2 ? '#18193730' : '#23152b16'
   c.fillRect(0, 0, width, height)
   // The fade belongs to the actual field edge, not to the moving viewport.
   function shade(gradient, start, end, length) {
-    gradient.addColorStop(0, '#0c0907e0')
-    gradient.addColorStop(start / length, '#100b086c')
-    gradient.addColorStop((start + 112) / length, '#100b0800')
-    gradient.addColorStop(1 - (end + 112) / length, '#100b0800')
-    gradient.addColorStop(1 - end / length, '#100b086c')
-    gradient.addColorStop(1, '#0c0907e0')
+    gradient.addColorStop(0, '#090717ff')
+    gradient.addColorStop(start / length, '#100a2396')
+    gradient.addColorStop((start + 148) / length, '#170c2800')
+    gradient.addColorStop(1 - (end + 148) / length, '#170c2800')
+    gradient.addColorStop(1 - end / length, '#100a2396')
+    gradient.addColorStop(1, '#090717ff')
     c.fillStyle = gradient
     c.fillRect(0, 0, width, height)
   }
@@ -113,6 +116,7 @@ function passageTexture(dir) {
   const surface = document.createElement('canvas')
   surface.width = surface.height = 384
   const pen = surface.getContext('2d')
+  pen.imageSmoothingEnabled = false
   pen.save()
   pen.translate(192, 192)
   if (id >= 4) pen.rotate(id === 7 ? Math.PI : Math.PI / 2)
@@ -152,7 +156,7 @@ function drawExits() {
       c.scale(side, 1)
       c.translate(18 + gap, -7 + side * 4)
       c.rotate(.09 * side + .13 * Math.sin(Math.PI * open))
-      stamp(c, 'passages', 1, 0, 0, 80 - 40 * open, 57 - 19 * open, 0, true)
+      stamp(c, 'props', 6, 0, 0, 80 - 40 * open, 57 - 19 * open, 0, true)
       c.restore()
     }
     if (open > 0) {
@@ -178,7 +182,8 @@ function drawExits() {
     c.shadowColor = '#120903'
     c.shadowBlur = 8
     const size = (63 + 2 * pulse) * (.83 + .17 * reveal)
-    stamp(c, 'ui', R.step === 7 ? 35 : 7 + g.type, g.x, g.y - pulse * 3, size)
+    upright(g.y, () => stamp(c, 'ui', R.step === 7 ? 35 : 7 + g.type,
+      g.x, g.y - pulse * 3, size))
     c.restore()
   }
 }
@@ -209,14 +214,11 @@ function miniMap(view) {
   c.save()
   // Keep Santa visible when walking along the north-east edge of the field.
   const px = (B.p.x - view.x) * 960 / view.w
-  const py = (B.p.y - view.y - 102) * 540 / view.h
+  const py = (B.p.y - view.y - 135 / groundScale) * 540 / view.h
   const gap = Math.max(panel.x - px, px - panel.x - panel.w, py - panel.y - panel.h)
   c.globalAlpha *= .25 + .75 * ease(gap / 36)
-  c.fillStyle = '#100c0bd9'
-  c.fillRect(panel.x, panel.y, panel.w, panel.h)
-  c.strokeStyle = '#a68e67'
-  c.lineWidth = 1
-  c.strokeRect(panel.x + .5, panel.y + .5, panel.w - 1, panel.h - 1)
+  c.fillStyle = '#100b1e'
+  for (const g of cells) c.fillRect(x(g) - 3, y(g) - 3, unit + 6, unit + 6)
   for (const g of cells) {
     c.fillStyle = g === current ? '#943b31' : trail.includes(g) ? '#65503d' : '#050505'
     c.fillRect(x(g), y(g), unit, unit)
@@ -233,8 +235,8 @@ function miniMap(view) {
     c.lineTo(bx, by)
     c.stroke()
   }
-  c.strokeStyle = '#e6d5b8'
-  c.lineWidth = 1.6
+  c.strokeStyle = '#ffedce'
+  c.lineWidth = 2.3
   for (const g of cells) {
     const px = x(g), py = y(g)
     for (const [dir, { dx, dy }] of cardinal.entries()) {

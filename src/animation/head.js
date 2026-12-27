@@ -12,23 +12,29 @@ function drawHead(p, face) {
   const death = B.dead ? ease(1 - B.dead / 1.25) : 0
   const tilt = (.031 * Math.sin(B.time * 4.2) + .12 * hop * p.lean) * (1 - squash) + death * .94
   const pose = combatFace(face)
-  const size = 76
+  const size = 98
+  const scale = size / 76
   const floor = p.y + 23 - hop * 27 - 48 * Math.sin(Math.PI * rising)
   const bite = move?.type === 'bite' ? Math.sin(Math.PI * clamp(move.t / .3, 0, 1)) ** 2 : 0
   const lunge = bite ? vec(p, angle(p, move), 16 * bite) : p
-  const x = lunge.x + 2 * p.lean * hop, nose = floor - 42 + 21 * squash + lunge.y - p.y
-  soft({ x: p.x, y: p.y + 23 }, 30 - 12 * hop + 5 * squash)
+  const x = lunge.x + 2 * p.lean * hop, nose = floor - (42 - 21 * squash) * scale + lunge.y - p.y
+  const dir = p.facing || 1
+  soft({ x: p.x, y: p.y + 23 }, 38 - 11 * hop + 5 * squash)
   c.save()
   c.translate(x, nose)
   c.rotate(tilt)
+  c.scale(dir * scale, scale)
   santaFace(c, pose, squash)
   c.restore()
-  drawHeadStrike(x, nose, size, tilt)
+  drawHeadStrike(x + dir * .1 * size * Math.cos(tilt), nose + dir * .1 * size * Math.sin(tilt), size, tilt)
 }
 function drawHeadStrike(x,y,size,tilt) {
   const m = B.tongue
   if (!m || B.dead || B.assemble > 0) return
-  paintHeadAttack(m, x, y, size, tilt)
+  const ground = B.p.y + 23
+  // The face is upright but targets are on the floor. Convert the visual
+  // end point into the same space as the nose without moving the hitbox.
+  paintHeadAttack({ ...m, y: ground + (m.y - ground) * groundScale }, x, y, size, tilt)
 }
 function paintHeadAttack(m, x, y, size, tilt) {
   const anchor = (u,v) => ({
@@ -37,7 +43,7 @@ function paintHeadAttack(m, x, y, size, tilt) {
   })
   if (m.type === 'lash') {
     const sweep = clamp((m.t-.15)*6,-1,1)*.65
-    const mouth = anchor(0,.112)
+    const mouth = anchor(0,.13)
     drawTongue(mouth,{...vec(mouth,angle(mouth,m)+sweep,dist(mouth,m)),t:m.t})
     return
   }
@@ -59,7 +65,7 @@ function paintHeadAttack(m, x, y, size, tilt) {
   // The two engraved rays ignite on the same tick as the piercing hit.
   const charge = ease(m.t / .24), fade = ease((.4 - m.t) / .11)
   for (const side of [-1, 1]) {
-    const eye = anchor(side * .09, -.06)
+    const eye = anchor(side * .115, -.065)
     if (m.t >= .24) {
       const length = dist(eye, m)
       c.save()

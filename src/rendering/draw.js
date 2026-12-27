@@ -1,5 +1,5 @@
 function ink(text, x, y, size = 16, color = '#ffedc8', align = 'center') {
-  c.font = 'bold ' + size + 'px "Noto Serif CJK KR",serif'
+  c.font = 'bold ' + size + 'px "Noto Sans Mono CJK KR",monospace'
   c.textAlign = align
   c.textBaseline = 'middle'
   c.strokeStyle = '#100d0c'
@@ -10,7 +10,7 @@ function ink(text, x, y, size = 16, color = '#ffedc8', align = 'center') {
   c.fillText(text, x, y)
 }
 function soft(p, r = 21) {
-  c.fillStyle = '#140d0b64'
+  c.fillStyle = '#0d071eb5'
   c.beginPath()
   c.ellipse(p.x, p.y, r, r * 0.34, 0, 0, tau)
   c.fill()
@@ -43,8 +43,7 @@ function snow(n, rain = false) {
   c.restore()
 }
 function scenery() {
-  let special = [2, 3, 4, 5].includes(R.type),
-    a = img(special ? 'special' : R.type === 9 ? 'lair' + R.s : 'field' + R.s)
+  const scene = roomBackdrop(), special = scene === 'special', a = img(scene)
   if (a.naturalWidth) drawGround(a, special, R.type === 9 ? 0 : R.variant)
   if (R.type === 9) {
     c.globalAlpha = 0.16
@@ -52,11 +51,14 @@ function scenery() {
     c.globalAlpha = 1
   }
   drawExits()
-  drawStains()
-  for (let o of B.obs) {
-    soft({ x: o.x, y: o.y + 19 }, 35)
-    stamp(c, 'objects', o.id, o.x, o.y - 5, 76)
+  for (const prop of roomSetting()) {
+    if (prop.light) {
+      const light = prop.light
+      glow(light.x, prop.y, 145 * light.strength, .42 * flicker(prop.x), .58)
+    }
+    if (prop.obstacle) soft(prop, 41)
   }
+  drawStains()
 }
 function followImpact(p) {
   const offset = pushWeight(p)
@@ -68,7 +70,7 @@ function monster(e) {
     : e.big
       ? 114
       : [67, 64, 65, 49, 77, 92][e.kind]
-  w *= 1.15
+  w *= e.big ? 1.28 : 1.47
   if (e.wind > 0) {
     c.save()
     c.globalAlpha *= ease(e.wind / .42)
@@ -100,22 +102,29 @@ function monster(e) {
   c.globalAlpha = 1
 }
 function bar(x, y, w, h, t) {
-  c.fillStyle = '#140c0a'
-  c.fillRect(x - 2, y - 2, w + 4, h + 4)
-  c.fillStyle = '#b83224'
-  c.fillRect(x, y, w * clamp(t, 0, 1), h)
-  c.strokeStyle = '#bb985a'
-  c.lineWidth = 1
-  c.strokeRect(x, y, w, h)
+  const rim = h > 5 ? 3 : 1
+  const filled = Math.round(w * clamp(t, 0, 1))
+  c.fillStyle = '#140b1e'
+  c.fillRect(x - 2 * rim, y - 2 * rim, w + 4 * rim, h + 4 * rim)
+  c.fillStyle = '#e5b572'
+  c.fillRect(x - rim, y - rim, w + 2 * rim, h + 2 * rim)
+  c.fillStyle = '#2a1726'
+  c.fillRect(x, y, w, h)
+  c.fillStyle = '#943038'
+  c.fillRect(x, y, filled, h)
+  c.fillStyle = '#c43b3a'
+  c.fillRect(x, y, filled, Math.ceil(h * .63))
+  c.fillStyle = '#f67856'
+  c.fillRect(x, y, filled, rim)
 }
 function hud(view = roomView()) {
   c.save()
   c.translate(safe.left, 0)
-  bar(61, 22, 154, 17, R.hp / stats().max)
-  stamp(c, 'ui', 0, 49, 31, 44)
-  ink(Math.ceil(R.hp) + ' / ' + stats().max, 139, 31, 15)
-  stamp(c, 'ui', 1, 49, 65, 26)
-  ink(R.coins + '', 68, 66, 16, '#f2d28b', 'left')
+  bar(33, 20, 171, 23, R.hp / stats().max)
+  stamp(c, 'props', 8, 30, 31, 51)
+  ink(Math.ceil(R.hp) + ' / ' + stats().max, 128, 32, 19)
+  stamp(c, 'props', 9, 30, 74, 29)
+  ink(R.coins + '', 53, 75, 19, '#ffe7b3', 'left')
   if (B.coinUntil > B.time) {
     const remaining = B.coinUntil - B.time
     c.globalAlpha = Math.min(1, remaining * 4)
@@ -150,27 +159,39 @@ function drawBattle() {
   let p = B.p
   for (const trap of B.traps) drawTrap(trap, B.time)
   for (const w of B.warn) drawWarning(w)
-  if (R.type === 5) stamp(c, 'objects', 16, 480, 205, 65)
-  for (let d of B.loot) stamp(c, 'ui', 0, d.x, d.y, 28)
+  if (R.type === 5) upright(205, () => stamp(c, 'objects', 16, 480, 205, 65))
+  for (let d of B.loot) upright(d.y, () => stamp(c, 'ui', 0, d.x, d.y, 28))
   for (let d of R.drops) {
-    let tint = d.kind === 'part' ? '#ebcd8f' : dyes[items[d.id].g]
-    soft({ x: d.x, y: d.y + 23 }, 34)
-    c.save()
-    c.shadowColor = tint
-    c.shadowBlur = B.near === d ? 24 : 11
-    stamp(c, d.kind, d.id, d.x, d.y - 5 + Math.sin(clock * 3) * 3, 58)
-    c.restore()
-    if (d.kind === 'item') {
-      for (let a = 0; a <= items[d.id].g; a++)
-        stamp(c, 'ui', 35, d.x + (a - items[d.id].g / 2) * 11, d.y + 25, 12)
-    }
-    if (d.cost) {
-      ink(d.cost + '', d.x + 5, d.y + 44, 16, tint)
-      stamp(c, 'ui', 1, d.x - 22, d.y + 44, 20)
-    }
+    upright(d.y, () => drawDrop(d))
   }
-  for (const e of B.fallen) monster(e)
-  for (let e of B.en) monster(e)
+  drawSceneDepth()
+  drawCombatEffects(p)
+  c.restore()
+  darkenCorners()
+  if ([0, 2, 4].includes(R.s)) snow(50)
+  edgeHints(view)
+  hud(view)
+  if (B.titleIntro && mode === 'play') chapterTitle()
+}
+function drawDrop(d) {
+  let tint = d.kind === 'part' ? '#ebcd8f' : dyes[items[d.id].g]
+  soft({ x: d.x, y: d.y + 23 }, 34)
+  c.save()
+  c.shadowColor = tint
+  c.shadowBlur = B.near === d ? 24 : 11
+  stamp(c, d.kind, d.id, d.x, d.y - 5 + Math.sin(clock * 3) * 3, 58)
+  c.restore()
+  if (d.kind === 'item') {
+    for (let a = 0; a <= items[d.id].g; a++)
+      stamp(c, 'ui', 35, d.x + (a - items[d.id].g / 2) * 11, d.y + 25, 12)
+  }
+  if (d.cost) {
+    ink(d.cost + '', d.x + 5, d.y + 44, 16, tint)
+    stamp(c, 'ui', 1, d.x - 22, d.y + 44, 20)
+  }
+}
+function drawSanta() {
+  const p = B.p
   const face = B.dead ? 7 : B.assemble > 0 ? 8 : p.inv > .44 ? 6 : 0
   c.save()
   followImpact(p)
@@ -186,7 +207,7 @@ function drawBattle() {
       R.body,
       p.x,
       p.y + 24,
-      R.body[3] < 0 || R.body[0] < 0 ? 1.42 : 1.27,
+      R.body[3] < 0 || R.body[0] < 0 ? 1.64 : 1.49,
       B.time,
       p.pace,
       B.attack,
@@ -196,6 +217,8 @@ function drawBattle() {
     )
   }
   c.restore()
+}
+function drawCombatEffects(p) {
   if (family(0) === 6)
     for (let j = 0; j < 3; j++) {
       let q = vec(p, B.time * 2.2 + (tau * j) / 3, 58)
@@ -236,29 +259,19 @@ function drawBattle() {
   c.globalAlpha = 1
   // Hostile shots remain readable through explosions and reaction labels.
   for (const q of B.shots) if (q.enemy) drawProjectile(q, B.time)
-  c.restore()
-  const shade = c.createLinearGradient(0, 0, 0, 92)
-  shade.addColorStop(0, '#0d0b09e6')
-  shade.addColorStop(1, '#0e080500')
-  c.fillStyle = shade
-  c.fillRect(0, 0, 960, 92)
-  if (!R.s) snow(46, true)
-  else if ([2, 4].includes(R.s)) snow(60)
-  edgeHints(view)
-  hud(view)
-  if (B.titleIntro && mode === 'play') {
-    if (B.titleAt === undefined) B.titleAt = B.time
-    const elapsed = B.time - B.titleAt
-    const opacity = clamp((3.4 - elapsed) / 1.8, 0, 1)
-    if (opacity > 0) {
-      c.save()
-      c.globalAlpha = opacity
-      c.fillStyle = '#100b0abb'
-      c.fillRect(246, 219, 468, 64)
-      ink('1장 이름 없는 묘지', 480, 251, 33)
-      c.restore()
-    } else if (elapsed >= 3.4) B.titleIntro = false
-  }
+}
+function chapterTitle() {
+  if (B.titleAt === undefined) B.titleAt = B.time
+  const elapsed = B.time - B.titleAt
+  const opacity = clamp((3.4 - elapsed) / 1.8, 0, 1)
+  if (opacity > 0) {
+    c.save()
+    c.globalAlpha = opacity
+    c.fillStyle = '#100b0abb'
+    c.fillRect(246, 219, 468, 64)
+    ink('1장 이름 없는 묘지', 480, 251, 33)
+    c.restore()
+  } else if (elapsed >= 3.4) B.titleIntro = false
 }
 function drawStory() {
   let f = film,
@@ -314,6 +327,7 @@ function render() {
   if (doll) {
     let dc = doll.getContext('2d')
     dc.clearRect(0, 0, 260, 250)
+    dc.imageSmoothingEnabled = false
     puppet(dc, R.body, 130, 222, 2.55, clock)
   }
   let t = clock < until && mode !== 'story' ? notice : ''

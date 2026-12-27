@@ -6,10 +6,10 @@
   "path": "art_source/pending/parts0.webp",
   "cell": 0,
   "source": {
-   "left": 51,
-   "top": 10,
-   "width": 313,
-   "height": 340
+   "left": 42,
+   "top": 30,
+   "width": 229,
+   "height": 239
   },
   "canvas": [
    512,
@@ -85,21 +85,21 @@
   "path": "art_source/pending/parts0.webp",
   "cell": 1,
   "source": {
-   "left": 479,
-   "top": 9,
-   "width": 141,
-   "height": 350
+   "left": 337,
+   "top": 21,
+   "width": 111,
+   "height": 251
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   14,
+   15,
    34
   ],
   "pivot": [
-   0.47,
+   0.67,
    0.09
   ],
   "axis": [
@@ -164,21 +164,21 @@
   "path": "art_source/pending/parts0.webp",
   "cell": 2,
   "source": {
-   "left": 818,
-   "top": 11,
-   "width": 138,
-   "height": 345
+   "left": 579,
+   "top": 21,
+   "width": 109,
+   "height": 251
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   14,
+   15,
    34
   ],
   "pivot": [
-   0.53,
+   0.34,
    0.09
   ],
   "axis": [
@@ -243,10 +243,10 @@
   "path": "art_source/pending/parts0.webp",
   "cell": 3,
   "source": {
-   "left": 1108,
-   "top": 17,
-   "width": 264,
-   "height": 333
+   "left": 767,
+   "top": 31,
+   "width": 219,
+   "height": 226
   },
   "canvas": [
    512,
@@ -322,10 +322,10 @@
   "path": "art_source/pending/parts0.webp",
   "cell": 4,
   "source": {
-   "left": 47,
-   "top": 373,
-   "width": 320,
-   "height": 335
+   "left": 31,
+   "top": 304,
+   "width": 235,
+   "height": 230
   },
   "canvas": [
    512,
@@ -401,21 +401,21 @@
   "path": "art_source/pending/parts0.webp",
   "cell": 5,
   "source": {
-   "left": 479,
-   "top": 372,
-   "width": 134,
-   "height": 320
+   "left": 315,
+   "top": 299,
+   "width": 119,
+   "height": 228
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   15,
+   18,
    34
   ],
   "pivot": [
-   0.75,
+   0.72,
    0.09
   ],
   "axis": [
@@ -480,21 +480,21 @@
   "path": "art_source/pending/parts0.webp",
   "cell": 6,
   "source": {
-   "left": 823,
-   "top": 373,
-   "width": 131,
-   "height": 319
+   "left": 591,
+   "top": 299,
+   "width": 112,
+   "height": 228
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   14,
+   17,
    34
   ],
   "pivot": [
-   0.25,
+   0.28,
    0.09
   ],
   "axis": [
@@ -559,10 +559,10 @@
   "path": "art_source/pending/parts0.webp",
   "cell": 7,
   "source": {
-   "left": 1110,
-   "top": 375,
-   "width": 268,
-   "height": 326
+   "left": 750,
+   "top": 322,
+   "width": 247,
+   "height": 191
   },
   "canvas": [
    512,
@@ -638,10 +638,10 @@
   "path": "art_source/pending/parts0.webp",
   "cell": 8,
   "source": {
-   "left": 49,
-   "top": 720,
-   "width": 321,
-   "height": 356
+   "left": 30,
+   "top": 570,
+   "width": 243,
+   "height": 233
   },
   "canvas": [
    512,
@@ -717,21 +717,21 @@
   "path": "art_source/pending/parts0.webp",
   "cell": 9,
   "source": {
-   "left": 470,
-   "top": 724,
-   "width": 157,
-   "height": 350
+   "left": 334,
+   "top": 554,
+   "width": 100,
+   "height": 252
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   16,
+   14,
    34
   ],
   "pivot": [
-   0.28,
+   0.63,
    0.09
   ],
   "axis": [
@@ -796,21 +796,21 @@
   "path": "art_source/pending/parts0.webp",
   "cell": 10,
   "source": {
-   "left": 819,
-   "top": 725,
-   "width": 145,
-   "height": 348
+   "left": 570,
+   "top": 555,
+   "width": 102,
+   "height": 250
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   15,
+   14,
    34
   ],
   "pivot": [
-   0.72,
+   0.43,
    0.09
   ],
   "axis": [
@@ -875,10 +875,10 @@
   "path": "art_source/pending/parts0.webp",
   "cell": 11,
   "source": {
-   "left": 1144,
-   "top": 724,
-   "width": 205,
-   "height": 350
+   "left": 767,
+   "top": 568,
+   "width": 208,
+   "height": 227
   },
   "canvas": [
    512,
@@ -954,10 +954,10 @@
   "path": "art_source/pending/parts1.webp",
   "cell": 0,
   "source": {
-   "left": 64,
-   "top": 19,
-   "width": 268,
-   "height": 339
+   "left": 39,
+   "top": 17,
+   "width": 217,
+   "height": 216
   },
   "canvas": [
    512,
@@ -1033,21 +1033,21 @@
   "path": "art_source/pending/parts1.webp",
   "cell": 1,
   "source": {
-   "left": 475,
-   "top": 13,
-   "width": 132,
-   "height": 347
+   "left": 331,
+   "top": 11,
+   "width": 108,
+   "height": 226
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   13,
+   17,
    34
   ],
   "pivot": [
-   0.62,
+   0.67,
    0.09
   ],
   "axis": [
@@ -1112,21 +1112,21 @@
   "path": "art_source/pending/parts1.webp",
   "cell": 2,
   "source": {
-   "left": 843,
-   "top": 13,
-   "width": 131,
-   "height": 347
+   "left": 578,
+   "top": 11,
+   "width": 108,
+   "height": 226
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   13,
+   17,
    34
   ],
   "pivot": [
-   0.38,
+   0.34,
    0.09
   ],
   "axis": [
@@ -1191,10 +1191,10 @@
   "path": "art_source/pending/parts1.webp",
   "cell": 3,
   "source": {
-   "left": 1104,
-   "top": 12,
-   "width": 304,
-   "height": 340
+   "left": 748,
+   "top": 21,
+   "width": 245,
+   "height": 210
   },
   "canvas": [
    512,
@@ -1270,10 +1270,10 @@
   "path": "art_source/pending/parts1.webp",
   "cell": 4,
   "source": {
-   "left": 60,
-   "top": 375,
-   "width": 277,
-   "height": 344
+   "left": 27,
+   "top": 257,
+   "width": 239,
+   "height": 215
   },
   "canvas": [
    512,
@@ -1349,21 +1349,21 @@
   "path": "art_source/pending/parts1.webp",
   "cell": 5,
   "source": {
-   "left": 461,
-   "top": 374,
-   "width": 220,
-   "height": 336
+   "left": 309,
+   "top": 247,
+   "width": 182,
+   "height": 225
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   23,
+   26,
    34
   ],
   "pivot": [
-   0.27,
+   0.59,
    0.09
   ],
   "axis": [
@@ -1428,21 +1428,21 @@
   "path": "art_source/pending/parts1.webp",
   "cell": 6,
   "source": {
-   "left": 767,
-   "top": 374,
-   "width": 219,
-   "height": 335
+   "left": 530,
+   "top": 247,
+   "width": 173,
+   "height": 225
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   23,
+   26,
    34
   ],
   "pivot": [
-   0.73,
+   0.46,
    0.09
   ],
   "axis": [
@@ -1507,10 +1507,10 @@
   "path": "art_source/pending/parts1.webp",
   "cell": 7,
   "source": {
-   "left": 1127,
-   "top": 373,
-   "width": 258,
-   "height": 341
+   "left": 752,
+   "top": 265,
+   "width": 226,
+   "height": 201
   },
   "canvas": [
    512,
@@ -1586,10 +1586,10 @@
   "path": "art_source/pending/parts1.webp",
   "cell": 8,
   "source": {
-   "left": 51,
-   "top": 737,
-   "width": 285,
-   "height": 337
+   "left": 32,
+   "top": 497,
+   "width": 225,
+   "height": 208
   },
   "canvas": [
    512,
@@ -1665,21 +1665,21 @@
   "path": "art_source/pending/parts1.webp",
   "cell": 9,
   "source": {
-   "left": 470,
-   "top": 736,
-   "width": 146,
-   "height": 339
+   "left": 323,
+   "top": 495,
+   "width": 135,
+   "height": 215
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   15,
+   22,
    34
   ],
   "pivot": [
-   0.74,
+   0.52,
    0.09
   ],
   "axis": [
@@ -1744,21 +1744,21 @@
   "path": "art_source/pending/parts1.webp",
   "cell": 10,
   "source": {
-   "left": 831,
-   "top": 736,
-   "width": 146,
-   "height": 338
+   "left": 542,
+   "top": 496,
+   "width": 131,
+   "height": 214
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   15,
+   21,
    34
   ],
   "pivot": [
-   0.26,
+   0.5,
    0.09
   ],
   "axis": [
@@ -1823,10 +1823,10 @@
   "path": "art_source/pending/parts1.webp",
   "cell": 11,
   "source": {
-   "left": 1106,
-   "top": 736,
-   "width": 301,
-   "height": 336
+   "left": 752,
+   "top": 513,
+   "width": 234,
+   "height": 188
   },
   "canvas": [
    512,
@@ -1902,10 +1902,10 @@
   "path": "art_source/pending/parts2.webp",
   "cell": 0,
   "source": {
-   "left": 82,
-   "top": 8,
-   "width": 263,
-   "height": 344
+   "left": 61,
+   "top": 40,
+   "width": 199,
+   "height": 194
   },
   "canvas": [
    512,
@@ -1981,21 +1981,21 @@
   "path": "art_source/pending/parts2.webp",
   "cell": 1,
   "source": {
-   "left": 461,
-   "top": 14,
-   "width": 198,
-   "height": 343
+   "left": 315,
+   "top": 28,
+   "width": 140,
+   "height": 218
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   20,
+   22,
    34
   ],
   "pivot": [
-   0.62,
+   0.71,
    0.09
   ],
   "axis": [
@@ -2060,21 +2060,21 @@
   "path": "art_source/pending/parts2.webp",
   "cell": 2,
   "source": {
-   "left": 821,
-   "top": 14,
-   "width": 197,
-   "height": 342
+   "left": 571,
+   "top": 28,
+   "width": 139,
+   "height": 218
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   20,
+   22,
    34
   ],
   "pivot": [
-   0.38,
+   0.29,
    0.09
   ],
   "axis": [
@@ -2139,10 +2139,10 @@
   "path": "art_source/pending/parts2.webp",
   "cell": 3,
   "source": {
-   "left": 1171,
-   "top": 7,
-   "width": 179,
-   "height": 347
+   "left": 785,
+   "top": 29,
+   "width": 175,
+   "height": 214
   },
   "canvas": [
    512,
@@ -2218,10 +2218,10 @@
   "path": "art_source/pending/parts2.webp",
   "cell": 4,
   "source": {
-   "left": 64,
-   "top": 368,
-   "width": 289,
-   "height": 348
+   "left": 48,
+   "top": 271,
+   "width": 219,
+   "height": 234
   },
   "canvas": [
    512,
@@ -2297,21 +2297,21 @@
   "path": "art_source/pending/parts2.webp",
   "cell": 5,
   "source": {
-   "left": 498,
-   "top": 367,
-   "width": 145,
-   "height": 351
+   "left": 330,
+   "top": 275,
+   "width": 109,
+   "height": 227
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   14,
+   17,
    34
   ],
   "pivot": [
-   0.65,
+   0.71,
    0.09
   ],
   "axis": [
@@ -2376,21 +2376,21 @@
   "path": "art_source/pending/parts2.webp",
   "cell": 6,
   "source": {
-   "left": 832,
-   "top": 368,
-   "width": 142,
-   "height": 349
+   "left": 586,
+   "top": 275,
+   "width": 112,
+   "height": 226
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   14,
+   17,
    34
   ],
   "pivot": [
-   0.35,
+   0.27,
    0.09
   ],
   "axis": [
@@ -2455,10 +2455,10 @@
   "path": "art_source/pending/parts2.webp",
   "cell": 7,
   "source": {
-   "left": 1158,
-   "top": 368,
-   "width": 207,
-   "height": 351
+   "left": 791,
+   "top": 281,
+   "width": 162,
+   "height": 221
   },
   "canvas": [
    512,
@@ -2534,10 +2534,10 @@
   "path": "art_source/pending/parts2.webp",
   "cell": 8,
   "source": {
-   "left": 52,
-   "top": 732,
-   "width": 320,
-   "height": 346
+   "left": 31,
+   "top": 535,
+   "width": 258,
+   "height": 222
   },
   "canvas": [
    512,
@@ -2613,21 +2613,21 @@
   "path": "art_source/pending/parts2.webp",
   "cell": 9,
   "source": {
-   "left": 484,
-   "top": 732,
-   "width": 224,
-   "height": 330
+   "left": 335,
+   "top": 531,
+   "width": 121,
+   "height": 229
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   24,
+   18,
    34
   ],
   "pivot": [
-   0.4,
+   0.64,
    0.09
   ],
   "axis": [
@@ -2692,21 +2692,21 @@
   "path": "art_source/pending/parts2.webp",
   "cell": 10,
   "source": {
-   "left": 708,
-   "top": 732,
-   "width": 288,
-   "height": 343
+   "left": 566,
+   "top": 531,
+   "width": 123,
+   "height": 229
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   26,
+   19,
    34
   ],
   "pivot": [
-   0.6,
+   0.35,
    0.09
   ],
   "axis": [
@@ -2771,10 +2771,10 @@
   "path": "art_source/pending/parts2.webp",
   "cell": 11,
   "source": {
-   "left": 1134,
-   "top": 734,
-   "width": 254,
-   "height": 345
+   "left": 775,
+   "top": 535,
+   "width": 194,
+   "height": 225
   },
   "canvas": [
    512,
@@ -2850,10 +2850,10 @@
   "path": "art_source/pending/parts3.webp",
   "cell": 0,
   "source": {
-   "left": 12,
-   "top": 14,
-   "width": 345,
-   "height": 344
+   "left": 36,
+   "top": 12,
+   "width": 235,
+   "height": 230
   },
   "canvas": [
    512,
@@ -2929,21 +2929,21 @@
   "path": "art_source/pending/parts3.webp",
   "cell": 1,
   "source": {
-   "left": 457,
-   "top": 9,
-   "width": 143,
-   "height": 348
+   "left": 322,
+   "top": 12,
+   "width": 126,
+   "height": 224
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   14,
+   20,
    34
   ],
   "pivot": [
-   0.76,
+   0.72,
    0.09
   ],
   "axis": [
@@ -3008,21 +3008,21 @@
   "path": "art_source/pending/parts3.webp",
   "cell": 2,
   "source": {
-   "left": 846,
-   "top": 9,
-   "width": 148,
-   "height": 348
+   "left": 576,
+   "top": 12,
+   "width": 132,
+   "height": 224
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   15,
+   21,
    34
   ],
   "pivot": [
-   0.24,
+   0.26,
    0.09
   ],
   "axis": [
@@ -3087,10 +3087,10 @@
   "path": "art_source/pending/parts3.webp",
   "cell": 3,
   "source": {
-   "left": 1119,
-   "top": 8,
-   "width": 278,
-   "height": 348
+   "left": 756,
+   "top": 28,
+   "width": 211,
+   "height": 209
   },
   "canvas": [
    512,
@@ -3166,10 +3166,10 @@
   "path": "art_source/pending/parts3.webp",
   "cell": 4,
   "source": {
-   "left": 50,
-   "top": 372,
-   "width": 288,
-   "height": 345
+   "left": 42,
+   "top": 267,
+   "width": 240,
+   "height": 235
   },
   "canvas": [
    512,
@@ -3245,21 +3245,21 @@
   "path": "art_source/pending/parts3.webp",
   "cell": 5,
   "source": {
-   "left": 442,
-   "top": 371,
-   "width": 200,
-   "height": 348
+   "left": 316,
+   "top": 267,
+   "width": 173,
+   "height": 218
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   20,
+   26,
    34
   ],
   "pivot": [
-   0.84,
+   0.52,
    0.09
   ],
   "axis": [
@@ -3324,21 +3324,21 @@
   "path": "art_source/pending/parts3.webp",
   "cell": 6,
   "source": {
-   "left": 801,
-   "top": 372,
-   "width": 200,
-   "height": 347
+   "left": 532,
+   "top": 267,
+   "width": 173,
+   "height": 218
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   20,
+   26,
    34
   ],
   "pivot": [
-   0.16000000000000003,
+   0.48,
    0.09
   ],
   "axis": [
@@ -3403,10 +3403,10 @@
   "path": "art_source/pending/parts3.webp",
   "cell": 7,
   "source": {
-   "left": 1116,
-   "top": 370,
-   "width": 276,
-   "height": 347
+   "left": 772,
+   "top": 273,
+   "width": 192,
+   "height": 218
   },
   "canvas": [
    512,
@@ -3482,10 +3482,10 @@
   "path": "art_source/pending/parts3.webp",
   "cell": 8,
   "source": {
-   "left": 51,
-   "top": 731,
-   "width": 286,
-   "height": 349
+   "left": 33,
+   "top": 522,
+   "width": 245,
+   "height": 223
   },
   "canvas": [
    512,
@@ -3561,21 +3561,21 @@
   "path": "art_source/pending/parts3.webp",
   "cell": 9,
   "source": {
-   "left": 467,
-   "top": 729,
-   "width": 202,
-   "height": 349
+   "left": 322,
+   "top": 518,
+   "width": 119,
+   "height": 224
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   20,
+   19,
    34
   ],
   "pivot": [
-   0.8,
+   0.69,
    0.09
   ],
   "axis": [
@@ -3640,21 +3640,21 @@
   "path": "art_source/pending/parts3.webp",
   "cell": 10,
   "source": {
-   "left": 776,
-   "top": 729,
-   "width": 201,
-   "height": 350
+   "left": 583,
+   "top": 518,
+   "width": 113,
+   "height": 225
   },
   "canvas": [
    512,
    512
   ],
   "render": [
-   20,
+   18,
    34
   ],
   "pivot": [
-   0.19999999999999996,
+   0.31,
    0.09
   ],
   "axis": [
@@ -3719,10 +3719,10 @@
   "path": "art_source/pending/parts3.webp",
   "cell": 11,
   "source": {
-   "left": 1120,
-   "top": 731,
-   "width": 264,
-   "height": 347
+   "left": 743,
+   "top": 522,
+   "width": 253,
+   "height": 223
   },
   "canvas": [
    512,

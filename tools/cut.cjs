@@ -1,31 +1,35 @@
 const sharp = require('sharp'),
   fs = require('fs')
 const { PNG } = require('pngjs')
+const { pixels, spriteSource } = require('./pixel-art.cjs')
 const out = 'art_source/pending/',
   root = 'art_source/originals/'
 const spec = {
-  heads: [3, 3, 180],
-  traces: [1, 3, 384],
-  passages: [2, 2, 384],
-  cuts: [2, 2, 384],
-  parts: [4, 3, 216],
-  foes: [6, 6, 160],
-  boss: [4, 3, 256],
-  items: [5, 5, 128],
-  ui: [6, 6, 120],
-  fx: [6, 6, 120],
-  strikes: [4, 4, 160],
-  reactions: [4, 2, 144],
-  objects: [5, 4, 156],
-  runes: [5, 6, 140],
+  heads: [3, 3, 54],
+  props: [4, 4, 70],
+  traces: [1, 3, 110],
+  passages: [2, 2, 102],
+  cuts: [2, 2, 102],
+  parts: [4, 3, 46],
+  foes: [6, 6, 54],
+  boss: [4, 3, 102],
+  items: [5, 5, 46],
+  ui: [6, 6, 42],
+  fx: [6, 6, 46],
+  strikes: [4, 4, 70],
+  reactions: [4, 2, 54],
+  objects: [5, 4, 54],
+  runes: [5, 6, 50],
 }
 async function cut(name) {
-  const file = (name.startsWith('parts') ? out : root) + name + '.png'
-  if (!fs.existsSync(file)) return
+  const file = spriteSource(name)
   const type = name.replace(/\d+$/, ''),
     [cols, rows, size] = spec[type]
   let { data, width: w, height: h } = PNG.sync.read(fs.readFileSync(file))
-  let alpha = (x, y) => data[(y * w + x) * 4 + 3] > 45
+  const threshold = type === 'parts' ? 210 : file.includes('/pixel/') ? 135 : 45
+  if (type === 'parts' || file.includes('/pixel/'))
+    for (let i = 3; i < data.length; i += 4) data[i] = data[i] > threshold ? 255 : 0
+  let alpha = (x, y) => data[(y * w + x) * 4 + 3] > threshold
   function split(n, len, read) {
     let coords = [0]
     for (let i = 1; i < n; i++) {
@@ -56,12 +60,22 @@ async function cut(name) {
       for (let y = yy[r]; y < yy[r + 1]; y++) n += alpha(x, y)
       return n
     })
+    // Seven status icons on the fourth source row. The last one (magnet)
+    // belongs at ID 24, replacing the extra cogwheel on row five.
     for (let c = 0; c < cols; c++) {
       let n = r * cols + c,
         x0 = xx[c],
         x1 = xx[c + 1],
         y0 = yy[r],
         y1 = yy[r + 1]
+      if (name === 'ui' && (r === 3 || n === 24)) {
+        const splits = [0, 179, 350, 491, 683, 852, 1064, w]
+        const index = n - 18
+        x0 = splits[index]
+        x1 = splits[index + 1]
+        y0 = 652
+        y1 = 862
+      }
       let l = x1,
         t = y1,
         b = y0,
@@ -94,10 +108,9 @@ async function cut(name) {
           )
       }
       cells.push({
-        input: await crop
-          .resize(size - 6, size - 6, { fit: 'contain', background: '#0000' })
-          .png()
-          .toBuffer(),
+        input: await pixels(crop.resize(size - 6, size - 6, {
+          fit: 'contain', background: '#0000',
+        }), true),
         left: c * size + 3,
         top: r * size + 3,
       })
@@ -117,10 +130,18 @@ async function cut(name) {
           : 'assets/ui/'
   await sharp({ create: { width: cols * size, height: rows * size, channels: 4, background: '#0000' } })
     .composite(cells)
-    .webp({ quality: 92 })
+    .webp({ lossless: true })
     .toFile(folder + name + '.webp')
   console.log(name, w, h, yy)
 }
 ;(async () => {
-  for (const name of process.argv.slice(2)) await cut(name)
+  const names = process.argv.slice(2)
+  if (names.includes('--all')) {
+    await require('./pixel-art.cjs').scenes()
+    for (const type of Object.keys(spec)) {
+      if (type === 'items' || type === 'parts')
+        for (let i = 0; i < 4; i++) await cut(type + i)
+      else await cut(type)
+    }
+  } else for (const name of names) await cut(name)
 })()

@@ -7,7 +7,7 @@ let { parts, foeNames, events } = new Function(
   fs.readFileSync('src/core/content.js', 'utf8') + ';return {parts,foeNames,events}',
 )(rules)
 let text =
-  '# 에셋 목록\n\n게임 빌드 경로를 기록했다. 원본 시트는 art_source/originals, 신체 검수본은 art_source/pending 폴더에 있다. 같은 이름의 PNG와 생성 지시, 아틀라스 메타데이터를 함께 관리한다. 셀 번호는 0부터 행 우선으로 읽는다. 신체 48종은 승인 대기 중이다.\n\n| ID | 파일 및 셀 | 용도 | 상태 |\n|---|---|---|---|\n'
+  '# 에셋 목록\n\n픽셀 원화는 art_source/originals/pixel, 신체 검수본은 art_source/pending에 있다. 일부 효과와 소품, 아이템, 사건 및 퍼즐 그림은 art_source/originals의 기존 원화를 픽셀 팔레트로 변환했다. 생성 지시와 제작 요약은 art_source/prompts/pixel에 있다. 셀 번호는 0부터 행 우선으로 읽는다. 신체 48종은 승인 대기 중이다.\n\n| ID | 파일 및 셀 | 용도 | 상태 |\n|---|---|---|---|\n'
 function add(id, name, kind, cell = '', state = '생성 · 빌드 연결') {
   if (!media[name]) throw Error(name)
   text +=
@@ -23,6 +23,8 @@ function add(id, name, kind, cell = '', state = '생성 · 빌드 연결') {
     ' |\n'
 }
 const namedSheets = {
+  props: '픽셀 지형 장식, 등불 및 화면 표시 16종',
+  lodge: '휴식 공간',
   heads: '산타 표정 9종 · 열매, 잎과 금색 방울 제거',
   strikes: '전투 효과 16종',
   reactions: '특수 반응 8종 · 전투와 도감 공용',
@@ -43,6 +45,7 @@ rules.items.forEach(({ name }, i) => add('I' + i, 'items' + ((i / 25) | 0), name
 foeNames.forEach((n, i) => add('E' + i, i < 36 ? 'foes' : 'boss', n, i < 36 ? i : i - 36))
 events.forEach(([n], i) => add('V' + i, 'events' + ((i / 15) | 0), n, i % 15))
 for (let [sheet, list] of Object.entries({
+  props: '눈덮인묘비 붉은관 등불기둥 가로등 철책 고목 가시덤불 십자가 심장 단추 일시정지 등불 호박 선물 전나무 수정',
   traces: '늘어나는혀 착지핏자국 구형돌길',
   passages: '묘지계단 가시덤불 설원계단 뿌리계단',
   cuts: '묘지가로길 숲가로길 설원가로길 하단계단',

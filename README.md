@@ -2,6 +2,8 @@
 
 가로 화면에서 즐기는 한국어 자동 전투 로그라이트. 크리스마스 이브, 이름 없는 묘지에 버려진 산타가 자신의 몸을 다시 꿰맨다.
 
+[픽셀아트 검수판 바로 시작](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/?v=a7ce5fa) · [첫 전투 영상](docs/screens/pixel-combat.mp4)
+
 ![타이틀](docs/screens/title.png)
 
 ## 실행하기
@@ -26,13 +28,15 @@ Node 22 이상에서 `npm install`, `npm run build`, `npm test` 순서로 실행
 - [신규 개발 브랜치](https://github.com/brn9628v2t-hash/Christmalo.win/tree/christmas-in-pieces)
 - [구버전 보존 브랜치](https://github.com/brn9628v2t-hash/Christmalo.win/tree/archive/pre-engraving)
 
-## 검수판 5
+## 이전 검수판의 통로 동작
 [입구가 열리는 영상](docs/screens/passages.mp4) · [전투 중](docs/screens/passage-closed.png) · [개방 중](docs/screens/passage-mid.png) · [개방 후](docs/screens/passage-open.png)
 
 전투 중에는 입구를 가시덤불이 가로막는다. 클리어하면 양쪽으로 걷히고 그림이 나타난다. 교차한 검은 일반 전투, 투구는 정예, 퍼즐 조각은 퍼즐, 봉투는 사건이다. 그림과 미니맵이 같은 방향을 가리킨다. 선택 보상이 남아 있다면 먼저 획득한다.
 
 ## 첫 전투
-[가로로 긴 방에서 첫 전투와 카메라 이동 보기](docs/screens/scrolling-room.mp4)
+![묘지에서 혀를 휘두르는 산타](docs/screens/pixel-graveyard.jpg)
+
+[가로로 긴 방에서 첫 전투와 카메라 이동 보기](docs/screens/pixel-combat.mp4)
 
 새 여정과 부활은 체력 30/30의 산타 머리로 시작한다. 착지하면서 남기는 핏자국은 피해를 주지 않는다. 처치한 적의 단추는 즉시 합산된다. 첫 전투 보상인 팔을 챙긴 뒤 빛나는 길을 따라간다. 두 번째 전투에서 몸통을 얻을 기회가 있다. 이어하기는 이전에 장착한 신체를 유지한다.
 
@@ -42,4 +46,14 @@ Node 22 이상에서 `npm install`, `npm run build`, `npm test` 순서로 실행
 `npm test`에는 아이템 144건, 경로 6,912개 및 60Hz 이동 모의시험 5회가 포함된다. 로컬 서버를 켜고 `node tests/loading.cjs`를 실행하면 몬스터 원화 로딩 실패 및 복구를 검사한다. 공개용 검수 경로는 `node tools/review-pages.mjs <Pages 작업 트리>/cip-review`로 구성하며 루트의 구버전은 그대로 둔다. 신체 원화는 승인 전까지 pending에만 보관한다.
 
 ## 원화와 실제 화면
-[신체 48종](art_source/review_sheets/parts.png) · [계열별 12종](art_source/review_sheets/families.png) · [혼합 조합](art_source/review_sheets/mixed.png) · [부위가 빠진 조합](art_source/review_sheets/partial.png) · [게임 크기](art_source/review_sheets/scale.png) · [몬스터와 보스](art_source/review_sheets/monsters.png) · [아이템 100종](art_source/review_sheets/items.png) · [6개 장 실제 화면](docs/screens/stages.jpg)
+[신체 48종](art_source/review_sheets/parts.png) · [계열별 12종](art_source/review_sheets/families.png) · [혼합 조합](art_source/review_sheets/mixed.png) · [부위가 빠진 조합](art_source/review_sheets/partial.png) · [게임 크기](art_source/review_sheets/scale.png) · [몬스터와 보스](art_source/review_sheets/monsters.png) · [아이템 100종](art_source/review_sheets/items.png)
+
+장비와 방을 지정해 844×390 화면에서 확인한 장별 예시다.
+
+| 1장 이름 없는 묘지 | 2장 할로윈 숲 |
+|---|---|
+| ![묘지](docs/screens/pixel-stage1.png) | ![할로윈 숲](docs/screens/pixel-stage2.png) |
+| **3장 웃는 마을** | **4장 장난감 공장** |
+| ![마을](docs/screens/pixel-stage3.png) | ![태엽 왕](docs/screens/pixel-stage4.png) |
+| **5장 순록의 설원** | **6장 마녀의 숲** |
+| ![설원](docs/screens/pixel-stage5.png) | ![마녀의 숲](docs/screens/pixel-stage6.png) |

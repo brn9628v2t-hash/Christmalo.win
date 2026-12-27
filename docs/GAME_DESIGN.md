@@ -176,35 +176,26 @@ https://github.com/brn9628v2t-hash/Christmalo.win
 
 ## 기본 화풍
 
-**Victorian Grotesque Dark Fairy Tale Copperplate Engraving**
+**저채도 크리스마스 잔혹동화 픽셀아트**
 
-빅토리아 시대의 기괴한 잔혹동화 삽화와 동판화 기법을 결합한다.
+두 번째 시안의 굵은 외곽선과 계단형 픽셀을 쓴다. 차가운 보랏빛 밤, 낡은 진홍색, 상아색 눈과 수염, 호박빛 등불이 중심 색이다.
 
 ### 필수 표현
 
-- 19세기 유럽 고서 삽화
-- 동판화 및 에칭
-- 세밀한 교차 음영
-- 검은 잉크 중심의 표현
-- 굵고 명확한 외곽선
-- 불규칙하고 유기적인 선
-- 낡은 종이와 인쇄물의 질감
-- 기괴하고 과장된 신체 비율
-- 불편하면서도 익살스러운 캐릭터
-- 제한적인 저채도 색상
-- 강한 명암 대비
-- 고전적인 크리스마스 장식
-- 잔혹동화와 블랙코미디의 조화
+- 산타는 장식 없는 빨간 모자와 둥근 코, 웃는 눈, 통통한 수염을 가진다. 착지할 때 수염이 눌렸다가 다시 펴진다.
+- 적은 속이 빈 눈구멍, 비틀린 사지와 과장된 실루엣으로 구별한다. 움직임에 따라 각 관절과 날개, 뿌리가 따로 반응한다.
+- 배경의 사선 길과 철책은 깊이를 드러낸다. 이동 공간은 넓게 비우고 바닥의 무늬와 명암 차이를 줄인다.
+- 외곽의 짙은 보라색 그림자와 따뜻한 가로등의 빛을 대비시킨다. 눈과 입, 손발, 위험 표식은 어둠 속에서도 구별되어야 한다.
+- 그림의 색을 밝기 기준으로 18% 낮은 채도로 조정한다. 최종 스프라이트의 투명도 경계는 선명하게 잘라내고 최근접 이웃 방식으로 확대한다.
 
 ### 영문 공통 이미지 생성 프롬프트
 
-Victorian grotesque dark fairy tale illustration, antique copperplate engraving, nineteenth-century European illustrated storybook, intricate etched cross-hatching, bold expressive ink contours, macabre Christmas folklore, grotesque exaggerated anatomy, antique ivory and charcoal palette, restrained desaturated crimson and forest green accents, aged printed illustration, articulated paper puppet aesthetic, strong readable silhouette, handcrafted ink illustration, consistent professional 2D game asset art direction.
+Chunky pixel art for an original dark Christmas fairy tale. Clear dark plum outlines, stepped edges, flat clusters of two or three values per hue. Quiet snowy ground, muted vermilion, winter violet, ivory and pools of warm amber light. Kind, round, smiling Santa with a plain red cap. Crooked, eerie creatures with distinct silhouettes. Oblique floor, upright characters.
 
 ### 금지 사항
 
 - 현대적인 애니메이션풍
 - 일본 애니메이션풍
-- 픽셀아트
 - 3D 렌더링
 - 사실적인 사진
 - 매끄러운 벡터 일러스트
@@ -717,7 +708,7 @@ JSON 기반으로 관리하여 이미지 수정 시 게임 코드 전체를 변�
 9. 미확인 구역
 10. 보스 구역
 
-각 구역의 입구에 고유한 동판화풍 그림을 약 64픽셀 크기로 표시한다. 플레이 중 상단의 일반전과 정예전 표시는 웨이브 숫자만 남긴다.
+각 구역의 입구에 고유한 픽셀아트 그림을 약 64픽셀 크기로 표시한다. 플레이 중 상단의 일반전과 정예전 표시는 웨이브 숫자만 남긴다.
 
 미확인 구역은 진입 전 실제 종류를 알 수 없다.
 
@@ -1034,7 +1025,7 @@ Stage 5의 루돌프와 Stage 6의 베나차는 고정 보스다.
 
 아이템은 카드가 아니라 실제 사물처럼 게임 맵 바닥에 떨어져 있어야 한다.
 
-- 모든 아이템에 고유한 동판화풍 이미지 제작
+- 모든 아이템에 고유한 픽셀아트 이미지 제작
 - 아이템마다 알아볼 수 있는 실루엣
 - 바닥 그림자 또는 작은 받침대
 - 희귀도에 따른 절제된 시각 효과
@@ -1376,7 +1367,7 @@ Stage 5의 루돌프와 Stage 6의 베나차는 고정 보스다.
 
 # 32. UI 및 UX
 
-전체 UI는 오래된 크리스마스 동화책, 동판화 장식, 낡은 인쇄물과 어울리도록 제작한다.
+전체 UI는 짙은 자주색의 겨울밤과 호박빛 등불, 굵은 픽셀 외곽선과 어울리도록 제작한다.
 
 ## 메인 화면
 
@@ -1966,7 +1957,7 @@ WebKit 에뮬레이션을 실제 iPhone Safari 실기기 테스트와 동일하�
 
 기존 버전에서 사용했던 임시 에셋과 프로그램 구조에 의존하지 말고 처음부터 완성도 높은 구조로 재구성한다.
 
-게임의 핵심 정체성인 기괴한 크리스마스 잔혹동화, 동판화 그래픽, 종이 인형 애니메이션, 신체 조합, 자동 공격, 실제 아이템 드롭을 반드시 유지한다.
+게임의 핵심 정체성인 기괴한 크리스마스 잔혹동화, 저채도 픽셀아트, 종이 인형 애니메이션, 신체 조합, 자동 공격, 실제 아이템 드롭을 반드시 유지한다.
 
 먼저 기존 기획과 데이터를 분석하고 필수 문서를 작성한 뒤 전체 제작 작업을 시작하라.
 

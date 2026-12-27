@@ -136,11 +136,11 @@ function play() {
   screen(
     'play',
     '<button id="pause" aria-label="일시정지" data-do="pause">' +
-      icon('ui', 26) +
+      icon('props', 10) +
       '</button><div id="prompt"></div>',
   )
   loadArt()
-  const scene = [2, 3, 4, 5].includes(R.type) ? 'special' : (R.type === 9 ? 'lair' : 'field') + R.s
+  const scene = roomBackdrop()
   // Hold the combat clock until monsters, warnings and player sprites are visible.
   roomArt = [scene, ...Object.keys(atlas)]
   img(scene)

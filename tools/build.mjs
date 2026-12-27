@@ -16,6 +16,7 @@ const scripts = [
   'combat/weapons',
   'combat/board',
   'rendering/map',
+  'rendering/setting',
   'rendering/draw',
   'ui/menu',
   'core/boot',
@@ -55,7 +56,8 @@ let template =
 fs.mkdirSync('out', { recursive: true })
 // The crop coordinates embedded in this page require the corresponding atlas.
 const web = { ...map }
-for (const name in data) {
+for (const name in web) {
+  if (!web[name].endsWith('.webp')) continue
   const version = createHash('sha256').update(embed[name]).digest('hex').slice(0, 12)
   web[name] += '?v=' + version
 }

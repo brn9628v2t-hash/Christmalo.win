@@ -3,6 +3,29 @@ import { createRequire } from 'node:module'
 import fs from 'node:fs'
 const require = createRequire(import.meta.url)
 const sharp = require('sharp')
+const { pixels } = require('../tools/pixel-art.cjs')
+const sample = await pixels(sharp({ create: {
+  width: 1, height: 1, channels: 3, background: '#c86432',
+} }))
+const rgb = await sharp(sample).raw().toBuffer()
+assert(Math.abs(rgb[0] - rgb[2] - 150 * .82) <= 5)
+const sheets = { heads: 9, foes: 36, boss: 12, props: 16, parts0: 12, parts1: 12, parts2: 12, parts3: 12 }
+for (const [name, count] of Object.entries(sheets)) {
+  const { metadata, size, cols, rows } = require('../art_source/metadata/' + name + '.json')
+  assert.equal(metadata.length, count)
+  const { data, info } = await sharp(require('../out/files.json')[name]).ensureAlpha()
+    .raw().toBuffer({ resolveWithObject: true })
+  assert.equal(info.width, cols * size)
+  assert.equal(info.height, rows * size)
+  const filled = Array(count).fill(0)
+  for (let i = 0; i < info.width * info.height; i++) {
+    const a = data[i * 4 + 3]
+    assert(a === 0 || a === 255)
+    if (a) filled[Math.floor(i / info.width / size) * cols + Math.floor(i % info.width / size)]++
+  }
+  assert(filled.every(n => n > 30 && n < size ** 2), name + ' sprite coverage')
+}
+console.log('Muted palette, pixel atlas dimensions, alpha and populated cells OK')
 const rig = require('../art_source/metadata/rig.json')
 assert.equal(rig.length, 48)
 for (let id = 0; id < 48; id++) {

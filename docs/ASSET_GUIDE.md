@@ -61,19 +61,18 @@ JSON 기반으로 관리하여 이미지 수정 시 게임 코드 전체를 변�
 
 ---
 
-ART_DIRECTION.md의 동판화 원화만 사용한다. art_source/prompts는 생성 지시, art_source/pending은 검수 전 전용이다. 부위 번호는 계열 × 4 + 슬롯이다. 아래쪽이 +y이고 회전 단위는 라디안이다. 조립 기준은 art_source/metadata를 따른다.
+ART_DIRECTION.md의 저채도 픽셀아트 기준을 적용한다. art_source/prompts는 생성 지시, art_source/pending은 검수 전 전용이다. 부위 번호는 계열 × 4 + 슬롯이다. 아래쪽이 +y이고 회전 단위는 라디안이다. 조립 기준은 art_source/metadata를 따른다.
 
 ## 제작 기록
-원본은 PNG이다. 미승인 4개 신체 시트와 48개 확대 작업본은 art_source/pending에서 관리한다. 1448×1086 시트의 한 칸은 평균 362×362이고 그림 자체의 크기는 이보다 작다. 512×512 파츠 파일은 투명 캔버스에 맞춰 확대한 작업본이다. 배경의 생성 해상도는 대부분 1672×941이다. 아이템의 경우 시트 한 칸은 약 250px이며 별도 작업본은 256px 이상이다. 이러한 차이는 생성기 출력 제약이다.
+새 원본은 art_source/originals/pixel에 둔다. 신체 48종은 art_source/pending의 wardrobeA, wardrobeB 두 원화에서 parts0~3으로 나눈다. 각 부위의 512×512 PNG는 투명 여백이 있는 확대 작업본이다. 게임에서는 46픽셀 셀을 사용한다. 산타의 표정과 일반 적은 54픽셀, 큰 적은 102픽셀, 배경 소품은 70픽셀 셀이다.
 
-tools/cut.cjs는 각 행과 열 경계 주변에서 불투명 픽셀이 가장 적은 곳을 찾아 분할한다. 투명한 여백을 남겨 WebP 아틀라스로 재포장한다. 각 시트의 셀 경계와 실제 불투명 영역은 art_source/metadata에 둔다. 두 번째 신체 시트는 회색 종이 바탕이 남아 생성기로 투명화를 한 번 더 수행했다.
+tools/pixel-art.cjs에서 원본의 채도와 명암을 조정한다. tools/cut.cjs에서 셀 경계를 찾고 투명 여백을 포함한 무손실 WebP 시트를 만든다. 각 셀의 경계와 불투명 영역은 art_source/metadata에서 확인한다. 신체 시트에서 구한 어깨 중심점은 tools/review.cjs의 shoulderPins에 있다.
 
 rig.json은 부위별 경로, 원본 픽셀 영역, 표준 렌더링 크기, 부모 관절 위치와 분할 비율을 기록한다. cut과 axis는 원화 내부 비율이고 shoulders와 pelvis는 몸통 원점 기준 논리 좌표다. 다리는 한 칸을 절반으로 나눠 따로 움직인다. 상완, 하완, 손목은 앞 관절의 변환을 이어받고 회전 경계를 소폭 겹친다. 산타 얼굴만 좌우로 뒤집어 팔의 번호를 유지한다. 무기 자체가 손 이미지에 포함된 경우 손목과 함께 회전한다. 투사체와 효과는 별도 시트다.
 
 시트 재생성 예시
 ```
-node tools/cut.cjs parts0 parts1 parts2 parts3 heads foes boss items0 items1 items2 items3 ui fx objects runes
-node tools/review.cjs
+npm run art
 node tools/build.mjs
 node tools/manifest.cjs
 ```

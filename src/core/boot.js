@@ -7,6 +7,7 @@ function resize() {
   let scale = Math.min(2, devicePixelRatio, 1800 / innerWidth)
   cv.width = Math.round(innerWidth * scale)
   cv.height = Math.round(innerHeight * scale)
+  c.imageSmoothingEnabled = false
   resetInput()
   if (innerHeight > innerWidth && mode === 'play') pause()
 }
@@ -108,6 +109,12 @@ function frame(now) {
     let held = (a, b) => control[a] || control[b] || 0
     let x = pointer?.u ?? held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft'),
       y = pointer?.v ?? held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp')
+    // Undo the floor projection for input. Keep the original stick strength.
+    if (x && y) {
+      const gain = Math.hypot(x, y) / Math.hypot(x, y / groundScale)
+      x *= gain
+      y *= gain / groundScale
+    }
     let slices = Math.ceil(dt * 60)
     for (let j = 0; j < slices && mode === 'play'; j++) stepBoard(dt / slices, x, y)
   }

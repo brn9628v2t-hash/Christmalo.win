@@ -1,7 +1,7 @@
 // Values are fractions of the ink bounds returned by tile(). Neck and hip
 // positions follow the actual illustrations, including the eleven large figures.
 const monsterRig = [
-  ['walk', .32, .61], ['float', .52], ['walk', .26, .61], ['wing', .39], ['float', .36], ['root', .55],
+  ['walk', .42, .68], ['float', .47], ['walk', .43, .7], ['wing', .37], ['float', .34], ['root', .52],
   ['spider', .28], ['root', .35], ['walk', .49, .72], ['walk', .31, .65], ['wing', .35], ['walk', .26, .67],
   ['walk', .34, .59], ['rock', .35], ['walk', .37, .66], ['walk', .25, .74], ['walk', .38, .66], ['walk', .32, .7],
   ['walk', .34, .62], ['march', .41, .62], ['march', .29, .64], ['roll', .35], ['march', .35, .65], ['march', .26, .65],
@@ -16,11 +16,12 @@ function animateMonster(e, width, ground) {
   // A profile briefly narrows and turns through both views. The frontal
   // illustrations keep their orientation when crossing the player's axis.
   const yaw = e.yaw ?? e.facing
-  const profile = [21, 31, 36, 38, 42, 44, 45].includes(e.art)
+  const profile = [0, 1, 2, 3, 4, 9, 15, 16, 21, 24, 26, 29, 31, 35, 36, 38, 42, 44].includes(e.art)
+  const native = [21, 24, 26, 31, 35].includes(e.art) ? -1 : 1
   const mix = profile ? ease((yaw + .6) / 1.2) : 1
   const breadth = profile ? .78 + .22 * yaw ** 2 : 1
-  if (mix < 1) monsterPose(e, a, width, ground, yaw, -1, breadth, 1 - mix ** 2)
-  if (mix > 0) monsterPose(e, a, width, ground, yaw, 1, breadth, mix)
+  if (mix < 1) monsterPose(e, a, width, ground, yaw, -native, breadth, 1 - mix ** 2)
+  if (mix > 0) monsterPose(e, a, width, ground, yaw, native, breadth, mix)
 }
 function monsterPose(e, a, width, ground, yaw, facing, breadth, opacity) {
   const [im, x, y, sw, sh] = a
