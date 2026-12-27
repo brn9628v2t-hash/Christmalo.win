@@ -7,37 +7,23 @@ function combatFace(face) {
 }
 function drawHead(p, face) {
   const rising = Math.max(0, B.assemble || 0) / 1.65
-  const phase = B.hop
-  const flight = clamp((phase - .2) / .8, 0, 1)
-  const hop = 4 * flight * (1 - flight)
+  const { hop, squash } = bouncePose(B.hop, B.landing)
   const move = !B.dead && B.tongue
-  const look = move ? (move.x < p.x ? -1 : 1) : p.look
-  const tilt = .035 * Math.sin(B.time * 5) + .13 * hop * look + (B.dead ? 1 - B.dead / 1.25 : 0)
-  const squash = B.landing / .18
+  const death = B.dead ? ease(1 - B.dead / 1.25) : 0
+  const tilt = (.031 * Math.sin(B.time * 4.2) + .12 * hop * p.lean) * (1 - squash) + death * .94
   const pose = combatFace(face)
-  const frame = pose || (squash > .23 ? 2 : phase > .9 || squash ? 1 : 0)
   const size = 76
-  const height = frame === 2 ? 72 : size
   const floor = p.y + 23 - hop * 27 - 48 * Math.sin(Math.PI * rising)
-  const bite = move?.type === 'bite' ? Math.sin(Math.PI * clamp(move.t / .3,0,1)) : 0
+  const bite = move?.type === 'bite' ? Math.sin(Math.PI * clamp(move.t / .3, 0, 1)) ** 2 : 0
   const lunge = bite ? vec(p, angle(p, move), 16 * bite) : p
-  const x = lunge.x, y = floor - height / 2 + lunge.y - p.y
-  soft({ x: p.x, y: p.y + 23 }, 30 - 12 * hop)
+  const x = lunge.x + 2 * p.lean * hop, nose = floor - 42 + 21 * squash + lunge.y - p.y
+  soft({ x: p.x, y: p.y + 23 }, 30 - 12 * hop + 5 * squash)
   c.save()
-  c.translate(x, y)
+  c.translate(x, nose)
   c.rotate(tilt)
-  c.scale(look, 1)
-  // Compress only the lower beard while the mouth or eyes are active.
-  if (pose && squash && !B.dead) {
-    const [im,sx,sy,w,h] = tile('heads', frame)
-    const width = w * size / h, cut = .68
-    const lift = 15 * squash, spread = 9 * squash
-    c.drawImage(im,sx,sy,w,h*cut,-width/2,-size/2+lift,width,size*cut)
-    c.drawImage(im,sx,sy+h*cut,w,h*(1-cut),-width/2-spread,size*(cut-.5)+lift-.5,
-      width+spread*2,size*(1-cut)-lift+.5)
-  } else stamp(c, 'heads', frame, 0, 0, frame === 2 ? 105 : size, height)
+  santaFace(c, pose, squash)
   c.restore()
-  drawHeadStrike(x, y + (pose ? 15*squash : 0), size, tilt)
+  drawHeadStrike(x, nose, size, tilt)
 }
 function drawHeadStrike(x,y,size,tilt) {
   const m = B.tongue
@@ -48,7 +34,7 @@ function drawHeadStrike(x,y,size,tilt) {
   })
   if (m.type === 'lash') {
     const sweep = clamp((m.t-.15)*6,-1,1)*.65
-    const mouth = anchor(0,.04)
+    const mouth = anchor(0,.112)
     drawTongue(mouth,{...vec(mouth,angle(mouth,m)+sweep,dist(mouth,m)),t:m.t})
     return
   }
@@ -58,7 +44,7 @@ function drawHeadStrike(x,y,size,tilt) {
   c.shadowColor = '#ff2010'
   c.shadowBlur = 9
   for (const side of [-1,1]) {
-    const eye = anchor(side*.09,-.12)
+    const eye = anchor(side*.09,-.06)
     c.beginPath()
     c.moveTo(eye.x,eye.y)
     c.lineTo(m.x,m.y)
@@ -73,14 +59,14 @@ function drawHeadStrike(x,y,size,tilt) {
 }
 function drawTongue(mouth, lash) {
   const t = lash.t
-  const extension = Math.sin(Math.PI * .5 * clamp(Math.min(t / .15, (.4 - t) / .2), 0, 1))
+  const extension = ease(t / .15) * ease((.4 - t) / .2)
   const length = dist(mouth, lash) * extension
   const a = tile('traces', 0)
   if (!a || length < 2) return
   const [im, sx, sy, sw, sh] = a
   const segments = Math.max(2, Math.ceil(length / 12))
   const bend = Math.min(length * .12, 14) * Math.cos(13 * t)
-    + (lash.y < mouth.y ? Math.sign(lash.x - mouth.x) * Math.min(18, length * .14) : 0)
+    + Math.max(0, -Math.sin(angle(mouth, lash) * 2)) * Math.min(18, length * .14)
   const thickness = 9 + 3 * extension
   c.save()
   c.translate(mouth.x, mouth.y)

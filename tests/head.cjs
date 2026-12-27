@@ -125,3 +125,49 @@ require('./engine.cjs')(() => {
   assert.equal(locomotionMode(R.body), 'walk')
   console.log('Bounce, arm crawl and leg walk modes OK')
 })
+
+require('./engine.cjs')(() => {
+  let reference
+  for (const hz of [30, 60, 120]) {
+    init()
+    R.body = [0, 1, 2, 3]
+    B.obs = []
+    const p = B.p, h = 1 / hz
+    for (let i = 0; i < hz / 2; i++) move(h, .65, 0)
+    const sample = [p.x, p.stride, p.pace, p.lean]
+    reference ??= sample
+    sample.forEach((v, i) => assert(Math.abs(v - reference[i]) < 1e-7))
+    assert(p.stride > 0 && p.pace > .5 && p.lean > .5)
+    p.x = roomBounds().right
+    const stride = p.stride, pace = p.pace
+    move(h, 1, 0)
+    assert(p.pace > 0 && p.pace < pace)
+    for (let i = 0; i < hz / 2; i++) move(h, 1, 0)
+    assert.equal(p.stride, stride)
+    assert(p.lean < .002 && p.pace < .002)
+  }
+  init()
+  R.body[1] = 1
+  B.en = []
+  enemy(0, false, false, { x: B.p.x + 75, y: B.p.y })
+  const e = B.en[0]
+  e.wind = 0
+  attack(1, 1 / 60)
+  const origin = e.x
+  knockback(e, 0, 18, constrain)
+  B.time += .04
+  const shown = e.x + e.push.x * pushWeight(e)
+  assert(shown > origin && shown < e.x)
+  knockback(e, Math.PI, 12)
+  assert.equal(e.x + e.push.x * pushWeight(e), shown)
+  e.hp = 0
+  kills()
+  clearBattle()
+  assert.equal(B.en.length, 0)
+  assert.equal(B.fallen.length, 1)
+  assert.equal(B.attack[1], 1)
+  for (let i = 0; i < 30; i++) stepBoard(1 / 60, 0, 0)
+  assert.equal(B.fallen.length, 0)
+  assert.equal(B.attack[1], 0)
+  console.log('Stride at 30/60/120 Hz, wall stop, chained impacts and post-battle recovery OK')
+})

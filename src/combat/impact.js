@@ -34,6 +34,18 @@ function place(p, a, d) {
   p.x = clamp(v.x, 12, 948)
   p.y = clamp(v.y, 42, 528)
 }
+// Resolve the hit immediately, retaining a short visual follow-through.
+function pushWeight(p) {
+  return p.push ? clamp(1 - (B.time - p.push.at) / .115, 0, 1) ** 2 : 0
+}
+function knockback(p, direction, distance, bound) {
+  const residual = pushWeight(p)
+  const x = p.x + (residual ? residual * p.push.x : 0)
+  const y = p.y + (residual ? residual * p.push.y : 0)
+  place(p, direction, distance)
+  if (bound) bound(p)
+  p.push = { x: x - p.x, y: y - p.y, at: B.time }
+}
 function trap(p, id, state, time, r, d) {
   if (B.traps.length < 96) B.traps.push({ x: p.x, y: p.y, id, state, time, r, d, tick: 0 })
 }
@@ -87,7 +99,7 @@ function status(e, i, d, strong = false) {
   if (i === 6) {
     if (s[4]) react(e, 3, d)
     if (s[5]) react(e, 7, d)
-    place(e, angle(B.p, e), 43 * (s[5] ? 1.5 : 1) * (1 + 0.2 * count(7)) * (e.big ? 0.32 : 1))
+    knockback(e, angle(B.p, e), 43 * (s[5] ? 1.5 : 1) * (1 + 0.2 * count(7)) * (e.big ? 0.32 : 1))
   }
   s[i] = Math.max(s[i], dur)
   if (s[1] && s[2]) react(e, 0, d)
@@ -141,7 +153,7 @@ function hit(e, d, k, f, a) {
   if (at(72)) status(e, 5, d)
   if ([4, 8, 10].includes(f) || at(68)) status(e, 6, d)
   if ([4, 5, 8].includes(f)) status(e, 8, d)
-  if (at(71)) place(e, angle(e, B.p), 46)
+  if (at(71)) knockback(e, angle(e, B.p), 46)
   if (at(74)) {
     wound(e, 7 * at(74))
     fx(e, 20)
@@ -180,10 +192,7 @@ function take(d, e, ranged = false, hazard = false) {
   p.inv = 0.7
   sound('hurt')
   fx(p, 25, 56)
-  if (e && family(3) !== 2) {
-    place(p, angle(e, p), 16)
-    confinePassages(p)
-  }
+  if (e && family(3) !== 2) knockback(p, angle(e, p), 16, confinePassages)
   if (e && e.art % 5 === 1 && family(3) !== 0) p.slow = 1.6
   if (ranged) wound(e, 15 * count(43))
   if (count(44) || bolt(0, 69)) area(p, 93, 16 * (count(44) + bolt(0, 69)))
@@ -200,6 +209,8 @@ function kills() {
   for (let e of B.en)
     if (e.hp <= 0 && !e.gone) {
       e.gone = true
+      e.fellAt = B.time
+      B.fallen.push(e)
       M.kills++
       sound('kill')
       fx(e, e.boss ? 12 : 25, e.big ? 128 : 52, 0.48)

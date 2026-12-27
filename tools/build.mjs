@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { createHash } from 'node:crypto'
 const read = (f) => fs.readFileSync(f, 'utf8')
 const scripts = [
   'core/content',
@@ -51,9 +52,15 @@ let template =
   read('src/ui/style.css') +
   '</style></head><body><main id="stage"><canvas id="view"></canvas><div id="ui"></div><div id="toast" role="status"></div></main><div id="rotate">기기를 가로로 돌려 주세요</div>'
 fs.mkdirSync('out', { recursive: true })
+// The crop coordinates embedded in this page require the corresponding atlas.
+const web = { ...map }
+for (const name in data) {
+  const version = createHash('sha256').update(embed[name]).digest('hex').slice(0, 12)
+  web[name] += '?v=' + version
+}
 for (let inline of [true, false]) {
   let js =
-    '"use strict";\n' + init + '\nconst media=' + JSON.stringify(inline ? embed : map) + ';\n' + source
+    '"use strict";\n' + init + '\nconst media=' + JSON.stringify(inline ? embed : web) + ';\n' + source
   new Function(js)
   fs.writeFileSync(
     inline ? 'out/Christmas_in_Pieces.html' : 'index.html',

@@ -72,6 +72,48 @@ function limb(c, id, side, turn, bend, wrist) {
     prev = end
   }
 }
+function bouncePose(phase, landing) {
+  const air = clamp((phase - .2) / .8, 0, 1)
+  const contact = .18 - landing
+  return {
+    hop: 4 * air * (1 - air),
+    squash: ease(contact / .065) * ease(landing / .115),
+  }
+}
+// Register each cel at the nose instead of its bounding box. The raised hat
+// and the spreading beard change the box, but never the attack origin.
+const nosePins = [
+  [.48, .445], [.55, .506], [.5, .636], [.48, .418], [.48, .414],
+  [.475, .425], [.48, .44], [.48, .44], [.48, .44],
+]
+function santaFace(ctx, face, squash = 0) {
+  const bottom = 42 - 21 * squash
+  function draw(id) {
+    const source = tile('heads', id)
+    if (!source) return
+    const [im, x, y, w, h] = source
+    const [u, v] = nosePins[id]
+    const width = id === 1 ? 63 : id === 2 ? 78 : 76 * w / h
+    // Keep the upper face at a constant size. Only the beard below the
+    // moustache gives way on impact, even during bites and eye attacks.
+    const chin = id === 4 ? 18 : 10
+    const split = v * (1 + chin / 34)
+    ctx.drawImage(im, x, y, w, h * split, -u * width, -34, width, 34 + chin)
+    ctx.drawImage(im, x, y + h * split, w, h * (1 - split),
+      -u * width, chin - .25, width, bottom - chin + .25)
+  }
+  if (face || !squash) return draw(face)
+  const frame = squash < .42 ? 0 : 1
+  const mix = frame ? ease((squash - .42) / .48) : ease(squash / .42)
+  const opacity = ctx.globalAlpha
+  if (mix < 1) {
+    ctx.globalAlpha = opacity * (1 - mix * mix)
+    draw(frame)
+  }
+  ctx.globalAlpha = opacity * mix
+  draw(frame + 1)
+  ctx.globalAlpha = opacity
+}
 function puppet(
   c,
   body,
@@ -83,68 +125,82 @@ function puppet(
   attacks = [0, 0, 0],
   face = 0,
   breakup = 0,
-  look = 1,
+  lean = 0,
 ) {
-  const [chest, , , legs] = body,
-    bare = chest < 0,
-    mode = locomotionMode(body),
-    step = Math.sin(t * (mode === 'crawl' ? 7 : 11)) * walk,
-    active = attacks === B?.attack,
-    phase = active ? B.hop : (t / .9) % 1,
-    flight = Math.max(0, Math.min(1, (phase - .2) / .8)),
-    hop = 4 * flight * (1 - flight),
-    bounce = mode === 'bounce' ? 19 * hop : mode === 'walk' ? Math.abs(step) * 2 : 0
+  const [chest, , , legs] = body, bare = chest < 0
+  const mode = locomotionMode(body), crawl = mode === 'crawl'
+  const active = attacks === B?.attack
+  const cycle = active ? B.p.stride : t * (crawl ? 7 : 10)
+  const step = Math.sin(cycle) * walk
+  const breath = Math.sin(t * 3)
+  const phase = active ? B.hop : (t / .9) % 1
+  const { hop, squash } = mode === 'bounce'
+    ? bouncePose(phase, active ? B.landing : Math.max(0, .18 - .9 * phase))
+    : { hop: 0, squash: 0 }
+  const lift = Math.cos(cycle) ** 2 * walk
+  const bodyLift = mode === 'walk' ? 2.1 * lift : crawl ? 1.6 * lift : 19 * hop
   c.save()
   c.translate(x, y)
   c.scale(scale, scale)
-  c.translate(0, -bounce + (mode === 'crawl' ? 1.4 * Math.abs(step) : 0))
-  if (legs >= 0)
-    for (let side of [-1, 1]) {
+  if (legs >= 0) {
+    for (const side of [-1, 1]) {
+      // Flex the knee during the returning half of a step. Keep the
+      // supporting ankle level while the shoulders move above the pelvis.
+      const reach = step * side
+      const up = Math.max(0, side * Math.cos(cycle)) ** 2 * walk
+      const turn = .34 * reach + breakup * side
+      const bend = -.32 * up - .09 * reach
       c.save()
-      c.translate(side * (7 + breakup * 43), -26 + breakup * 16)
-      limb(c, legs, side, side * (step * 0.4 + breakup), Math.max(0, side * step) * 0.6, -step * 0.18)
+      c.translate(side * (7 + breakup * 43), -27 + breakup * 16 - 3.6 * up + 1.1 * reach ** 2)
+      limb(c, legs, side, turn, bend, -.68 * (turn + bend))
       c.restore()
     }
-  c.translate(0, legs < 0 ? -4 : -22)
-  c.rotate(0.04 * Math.sin(t * 3) + step * (mode === 'crawl' ? .12 : .06))
-  if (!bare) stamp(c, 'part', chest, 0, -11 + breakup * 17, 32, 32, breakup * 2, true)
+  }
+  c.translate(crawl ? 1.4 * step : 1.25 * step, (legs < 0 ? -4 : -22) - bodyLift)
+  c.rotate(.024 * breath + step * (crawl ? .095 : .048) + lean * .065)
+  if (!bare) {
+    const height = 32 + .55 * breath - 4.5 * squash
+    stamp(c, 'part', chest, 0, 5 - height / 2 + breakup * 17, 32 + 3 * squash, height, breakup * 2, true)
+  }
   function drawArms() {
-    for (let k of [1, 2]) {
-      const side = k === 1 ? -1 : 1,
-        id = body[k]
+    for (const k of [1, 2]) {
+      const side = k === 1 ? -1 : 1, id = body[k]
       if (id < 0) continue
-      const p = attacks[k] || 0,
-        swing = p > 0.8 ? -(1 - p) * 1.35 : Math.sin(p * 3.92) * 1.24,
-        aim = attacks['a' + k] ?? (side > 0 ? 0 : Math.PI),
-        target = Math.atan2(-Math.cos(aim), Math.sin(aim)),
-        shoulderX = mode === 'crawl' ? (bare ? 16 : 15) : bare ? 12 : 13,
-        shoulderY = mode === 'crawl' ? (bare ? -26 : -24) : bare ? -8 : -22
+      const duration = attacks['duration' + k] || .42
+      const elapsed = (1 - (attacks[k] || 0)) * duration
+      const swing = ease(elapsed / .09) * ease((duration - elapsed) / (duration - .09))
+      const aim = attacks['a' + k] ?? (side > 0 ? 0 : Math.PI)
+      const target = Math.atan2(-Math.cos(aim), Math.sin(aim))
+      const shoulderX = crawl ? (bare ? 18 : 15) : bare ? 12 : 13
+      const shoulderY = crawl ? -24 : bare ? -8 : -22
+      const reach = side * step
+      const catching = Math.max(0, side * Math.cos(cycle)) ** 2 * walk
+      const pull = crawl ? -.36 * reach - .12 * lean : -.21 * reach
+      const rest = side * ((crawl ? -.38 : -.06) + .045 * breath + breakup * 4) + pull
       c.save()
-      c.translate(side * (shoulderX + breakup * 65), shoulderY + breakup * 6)
+      c.translate(side * (shoulderX + breakup * 65),
+        shoulderY + breakup * 6 + (crawl ? bodyLift - catching * 4 : 0))
       limb(
-        c,
-        id,
-        side,
-        side * (0.16 + 0.07 * Math.sin(t * 3) + breakup * 4) +
-          (mode === 'crawl' ? look * (.35 - .48 * step * side) : step * .21) + target * swing,
-        side * (0.1 + step * (mode === 'crawl' ? .35 : .19) + swing * 0.34),
-        side * (0.12 * Math.sin(t * 3) - swing * 0.3),
+        c, id, side,
+        rest + (target - rest) * swing,
+        side * (.1 + (crawl ? .32 * catching : .14 * step) + .29 * swing),
+        side * (.09 * Math.sin(t * 3 - .45) - .25 * swing) - pull * .4,
       )
       c.restore()
     }
   }
-  if (mode !== 'crawl') drawArms()
+  drawArms()
   c.save()
-  c.translate(0, (bare ? -17 : -37) - Math.sin(t * 3) * 1.25 - breakup * 36)
-  c.scale(look, 1)
-  const tilt = .045 * Math.sin(t * 3.5) - step * .09 + breakup * 3
-  stamp(c, 'heads', active ? combatFace(face) : face, 0, 0, 42, 42, tilt)
+  c.translate(lean * 1.15, (bare ? -19 : -39) - Math.sin(t * 3 - .42) * .86 - breakup * 36
+    + squash * (bare ? 11 : 4) + step * .8)
+  c.rotate(.032 * Math.sin(t * 3.5) - Math.sin(cycle - .46) * walk * .076 + breakup * 3)
+  c.scale(42 / 76, 42 / 76)
+  santaFace(c, active ? combatFace(face) : face, bare ? squash : 0)
   const transform = active && B.tongue ? c.getTransform() : null
   c.restore()
-  if (mode === 'crawl') drawArms()
   c.restore()
   if (transform) {
     const local = c.getTransform().inverse().multiply(transform)
-    drawHeadStrike(local.e,local.f,42*scale,Math.atan2(local.b*look,local.a*look)+tilt*look)
+    drawHeadStrike(local.e, local.f, 42 * scale, Math.atan2(local.b, local.a))
   }
 }

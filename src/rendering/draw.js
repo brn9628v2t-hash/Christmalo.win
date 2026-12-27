@@ -98,6 +98,10 @@ function scenery() {
     stamp(c, 'objects', o.id, o.x, o.y - 5, 76)
   }
 }
+function followImpact(p) {
+  const offset = pushWeight(p)
+  if (offset) c.translate(p.push.x * offset, p.push.y * offset)
+}
 function monster(e) {
   let w = e.boss
     ? [153, 179, 162, 185, 148, 158, 151, 177, 172, 185][R.boss]
@@ -109,16 +113,20 @@ function monster(e) {
   if (e.wind > 0) {
     stamp(c, 'fx', 26, e.x, e.y, w, w, clock * 1.6)
     if (e.wind > 0.48) return
-    c.globalAlpha = 1 - e.wind * 2
+    c.globalAlpha = ease(1 - e.wind * 2)
   }
   let y = e.y + e.r
+  c.save()
+  followImpact(e)
+  if (e.gone) c.globalAlpha *= 1 - ease((B.time - e.fellAt) / .26)
   soft({ x: e.x, y }, w * 0.35)
   animateMonster(e, w, y)
-  c.globalAlpha = 1
-  if (e.cd < 0.55 && !e.st[1] && !e.st[5]) ink('!', e.x, y - w * 0.88, 22, '#ff7057')
-  if (!e.boss && e.hp < e.max) bar(e.x - 19, y + 4, 38, 4, e.hp / e.max)
+  if (!e.gone && e.cd < 0.55 && !e.st[1] && !e.st[5]) ink('!', e.x, y - w * 0.88, 22, '#ff7057')
+  if (!e.gone && !e.boss && e.hp < e.max) bar(e.x - 19, y + 4, 38, 4, e.hp / e.max)
   let j = 0
   for (let i = 0; i < 8; i++) if (e.st[i]) stamp(c, 'ui', 17 + i, e.x - 11 + j++ * 13, y - w * 0.84, 19)
+  c.restore()
+  c.globalAlpha = 1
 }
 function bar(x, y, w, h, t) {
   c.fillStyle = '#140c0a'
@@ -190,37 +198,48 @@ function drawBattle() {
       stamp(c, 'ui', 1, d.x - 22, d.y + 44, 20)
     }
   }
+  for (const e of B.fallen) monster(e)
   for (let e of B.en) monster(e)
   const face = B.dead ? 7 : B.assemble > 0 ? 8 : p.inv > .44 ? 6 : 0
-  if (p.inv > 0 && Math.sin(clock * 46) < 0) c.globalAlpha = 0.38
+  c.save()
+  followImpact(p)
+  if (p.inv > 0 && !B.dead) c.globalAlpha = 1 - .46 * Math.sin(p.inv * 18) ** 2
   if (headOnly()) drawHead(p, face)
   else {
     const mode = locomotionMode(R.body)
-    const flight = Math.max(0, Math.min(1, (B.hop - .2) / .8))
-    soft({ x: p.x, y: p.y + 23 }, mode === 'bounce' ? 30 - 12 * 4 * flight * (1 - flight) : 27)
+    const { hop } = bouncePose(B.hop, B.landing)
+    soft({ x: p.x, y: p.y + 23 }, mode === 'bounce' ? 30 - 12 * hop : 27)
     puppet(
       c,
       R.body,
       p.x,
       p.y + 24,
       R.body[3] < 0 || R.body[0] < 0 ? 1.42 : 1.27,
-      clock,
-      p.walk,
+      B.time,
+      p.pace,
       B.attack,
       face,
-      B.dead ? 1 - B.dead / 1.25 : B.assemble > 0 ? B.assemble / 1.65 : 0,
-      p.look,
+      B.dead ? ease(1 - B.dead / 1.25) : B.assemble > 0 ? B.assemble / 1.65 : 0,
+      p.lean,
     )
   }
-  c.globalAlpha = 1
+  c.restore()
   if (B.shield > 0) circ(p.x, p.y, 35, '#fce294a1')
   if (family(0) === 6)
     for (let j = 0; j < 3; j++) {
       let q = vec(p, B.time * 2.2 + (tau * j) / 3, 58)
       stamp(c, 'fx', 6, q.x, q.y, 28, 28, clock * 4)
     }
-  for (let q of B.pets)
-    stamp(c, q.f === 1 || q.f === 2 ? 'foes' : 'fx', q.f === 1 ? 13 : q.f === 2 ? 20 : q.f, q.x, q.y, 32)
+  for (const [i, q] of B.pets.entries()) {
+    const phase = B.time * 4 + tau * i / B.pets.length
+    const bob = Math.sin(phase) * 3
+    const orbit = ease(B.time / .32)
+    const x = p.x + (q.x - p.x) * orbit, y = p.y + (q.y - p.y) * orbit + bob
+    if (q.f === 1 || q.f === 2) {
+      animateMonster({ art: q.f === 1 ? 13 : 20, x, st: [], cd: 1, swing: 0,
+        stride: B.time * 8, pace: .45 + .5 * p.pace, motionTime: B.time, seq: i, facing: 1 }, 32, y + 16)
+    } else stamp(c, 'fx', q.f, x, y, 32, 32, .11 * Math.cos(phase))
+  }
   for (let q of B.queue)
     if (q.bomb) {
       let t = 1 - q.delay

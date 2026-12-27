@@ -36,7 +36,7 @@
 | special | assets/backgrounds/special.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | boss | assets/characters/boss.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | foes | assets/characters/foes.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
-| heads | assets/characters/heads.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
+| heads | assets/characters/heads.webp | 산타 표정 9종 · 열매, 잎과 금색 방울 제거 | 원본 및 셀 좌표 교체 · 빌드 연결 |
 | items0 | assets/items/items0.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | items1 | assets/items/items1.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | items2 | assets/items/items2.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
@@ -296,7 +296,7 @@
 | cuts-2 | assets/ui/cuts.webp #2 | 설원가로길 | 생성 · 연결 |
 | cuts-3 | assets/ui/cuts.webp #3 | 하단계단 | 생성 · 연결 |
 | heads-0 | assets/characters/heads.webp #0 | 미소 | 생성 · 연결 |
-| heads-1 | assets/characters/heads.webp #1 | 착지 | 생성 · 연결 |
+| heads-1 | assets/characters/heads.webp #1 | 착지와 수염 복원 사이의 중간 자세 | 생성 · 연결 |
 | heads-2 | assets/characters/heads.webp #2 | 압축 | 생성 · 연결 |
 | heads-3 | assets/characters/heads.webp #3 | 채찍 | 생성 · 연결 |
 | heads-4 | assets/characters/heads.webp #4 | 물기 | 생성 · 연결 |

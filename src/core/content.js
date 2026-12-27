@@ -71,6 +71,13 @@ const tau = Math.PI * 2,
   dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y),
   angle = (p, q) => Math.atan2(q.y - p.y, q.x - p.x)
 const vec = (p, a, d) => ({ x: p.x + d * Math.cos(a), y: p.y + d * Math.sin(a) })
+function ease(t) {
+  t = clamp(t, 0, 1)
+  return t * t * (3 - 2 * t)
+}
+function follow(value, goal, rate, h) {
+  return goal + (value - goal) * Math.exp(-rate * h)
+}
 const times = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)),
   num = (arr, id) => arr.reduce((s, x) => s + (x === id), 0)
 let R,

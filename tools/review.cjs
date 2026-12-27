@@ -64,7 +64,9 @@ let script =
   ',images={};\n' +
   read('src/core/content.js') +
   '\n' +
-  read('src/animation/puppet.js')
+  read('src/animation/puppet.js') +
+  '\n' +
+  read('src/animation/monsters.js')
 let layout = `
 const c=document.querySelector('canvas').getContext('2d')
 const pages=[
@@ -75,7 +77,8 @@ function combo(i){
 }
 function show(p,t){
  let [title,cols,n,w,h]=pages[p]
- let cv=c.canvas;cv.width=cols*w;cv.height=Math.ceil(n/cols)*h+106
+ let cv=c.canvas
+ if(cv.width!==cols*w||cv.height!==Math.ceil(n/cols)*h+106){cv.width=cols*w;cv.height=Math.ceil(n/cols)*h+106}
  c.fillStyle='#1f2422';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#e9dabe';c.font='bold 32px serif';c.textAlign='center';c.fillText('Christmas in Pieces   /   '+title,cv.width/2,49)
  c.font='17px serif';c.fillText('판화 시안     ◆     '+(p===0?'생성 시트 1448 × 1086 기준   ·   칸당 약 362px   ·   작업용 512px 확대본 별도':'머리와 사지의 연결, 외곽선, 축소 가독성을 확인해 주세요'),cv.width/2,83)
  for(let i=0;i<n;i++){
@@ -83,20 +86,45 @@ function show(p,t){
  c.fillStyle=(i+(i/cols|0))%2?'#d5c4a6':'#e7dabe';c.fillRect(x-w/2,y,w,h)
  if(p===0||p>=5){
  let kind=p===0?'part':p===5?'foes':'item'
- stamp(c,kind,i,x,y+h*.408,w-20,h*.72)
+ if(p===5){
+   const time=t+i*.27, strike=time%3
+   animateMonster({art:i,x,big:i>=36,st:[],cd:3-strike,seq:i,stride:time*(i>=36?4:6),
+     pace:.82,motionTime:time,swing:Math.max(0,.36-strike),facing:1},h*.69,y+h*.765)
+ }else stamp(c,kind,i,x,y+h*.408,w-20,h*.72)
  label=String(i).padStart(2,'0')+'  '+(p===0?parts[i].name:p===5?foeNames[i]:items[i].name)
  }else{
  let j=i+[0,0,12,24,0][p],b=combo(j)
  let pulse=t%2
- puppet(c,b,x,y+h*.80,p===4?1:2.82,t,1,[0,Math.max(0,1-pulse*2),Math.max(0,1-Math.abs(pulse-1)*2)],pulse<.35?2:0)
+ puppet(c,b,x,y+h*.80,p===4?1:2.82,t,1,[0,Math.max(0,1-pulse*2),Math.max(0,1-Math.abs(pulse-1)*2)],0)
  label=(j<12?clans[j]:j>=24?['몸통 없음','팔만','다리만','머리만'][j-24]:'조합 '+(j-11))+'   '+b.map(x=>x<0?'–':x).join(' / ')
  }
  c.font='bold '+(p===6||p===4?15:20)+'px serif';c.fillStyle='#291e19';c.fillText(label,x,y+h-16,w-8)
  }
 }
+const sections=['parts','families','mixed','santa','scale','monsters','items']
 let page=1
-pages.forEach(([label],i)=>{let el=document.createElement('button');el.textContent=label;el.onclick=()=>page=i;document.querySelector('nav').append(el)})
-Promise.all(Object.entries(files).map(([n,src])=>{let a=images[n]=new Image;a.src=src;return a.decode()})).then(()=>{window.ready=true;setInterval(()=>show(page,performance.now()/1000),50)})
+function selectSection() {
+  const index=sections.indexOf(location.hash.slice(1))
+  page=index<0?1:index
+}
+selectSection()
+window.addEventListener('hashchange',selectSection)
+pages.forEach(([label],i)=>{
+  const el=document.createElement('button')
+  el.textContent=label
+  el.onclick=()=>{location.hash=sections[i]}
+  document.querySelector('nav').append(el)
+})
+Promise.all(Object.entries(files).map(([n,src])=>{let a=images[n]=new Image;a.src=src;return a.decode()})).then(()=>{
+ window.ready=true
+ let previous=-1
+ function frame(now) {
+   if(previous!==page || (page>0 && page<6)) show(page,now/1000)
+   previous=page
+   requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+})
 `
 let html =
   '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Christmas in Pieces · 원화 검수</title><style>body{background:#151410;color:wheat;margin:auto;max-width:1440px;text-align:center}nav{position:sticky;top:0;background:#151410}button{font:16px serif;padding:12px;background:#362724;color:wheat;border:1px solid #876}canvas{width:100%}</style><nav></nav><canvas></canvas><script>' +

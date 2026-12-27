@@ -43,6 +43,7 @@ function resetBoard() {
     route,
     time: 0,
     en: [],
+    fallen: [],
     shots: [],
     next: { regen: 5, terror: 8, bell: 6, gun: 4, rumble: 4, treat: 3, bait: 10, mend: 4 },
     fx: [],
@@ -63,9 +64,11 @@ function resetBoard() {
       x,
       y,
       walk: 0,
+      pace: 0,
+      stride: 0,
+      lean: 0,
       run: 0,
       inv: 0,
-      look: entry?.dx === 1 ? -1 : 1,
       slow: 0,
     },
     attack: [0, 0, 0],
@@ -122,6 +125,9 @@ function enemy(kind, boss = false, elite = false, point) {
     stride: 0,
     pace: 0,
     swing: 0,
+    rush: 0,
+    recoil: 0,
+    yaw: v.x > B.p.x ? 1 : -1,
     facing: v.x > B.p.x ? 1 : -1,
     seq: rng() * tau,
   })
@@ -258,7 +264,10 @@ function foes(h) {
     const oldX = e.x, oldY = e.y
     e.motionTime += h * (e.st[0] ? 1 - e.cold : 1)
     e.swing = Math.max(0, e.swing - h)
-    if (Math.abs(target.x - e.x) > 10) e.facing = e.x > target.x ? 1 : -1
+    if (e.dash <= 0 && Math.abs(target.x - e.x) > 14) e.facing = e.x > target.x ? 1 : -1
+    e.yaw = follow(e.yaw, e.facing, 12, h)
+    e.rush = follow(e.rush, e.dash > 0 ? 1 : 0, 16, h)
+    e.recoil = follow(e.recoil, e.flash / .105, 23, h)
     let v = e.speed * (e.st[0] ? 1 - e.cold : 1) * (family(0) === 1 && d < 115 ? 0.75 : 1)
     if (e.dash > 0) {
       e.dash -= h
@@ -283,8 +292,8 @@ function foes(h) {
     }
     constrain(e)
     const stride = e.st[4] ? 0 : Math.min(100 * h, Math.hypot(e.x - oldX, e.y - oldY))
-    e.stride += stride * (e.big ? 0.105 : 0.175)
-    e.pace += (Math.min(1, stride / (h * 27 || 1)) - e.pace) * Math.min(1, h * 13)
+    e.stride += Math.min(stride * (e.big ? .101 : .153), h * (e.big ? 8 : 12))
+    e.pace = follow(e.pace, Math.min(1, stride / (h * 27 || 1)), 12, h)
     if (dist(e, p) < e.r + 14) {
       if (e.touch < B.time) {
         e.touch = B.time + 0.55
@@ -307,12 +316,12 @@ function move(h, x, y) {
   let p = B.p,
     n = Math.hypot(x, y),
     l = family(3)
+  const oldX = p.x, oldY = p.y
   p.walk = n > 0.1 ? 1 : 0
   p.run = p.walk ? p.run + h : 0
   p.inv = Math.max(0, p.inv - h)
   p.slow -= h
   if (p.walk) {
-    if (Math.abs(x) > 0.1) p.look = Math.sign(x)
     let boost =
       (p.run > 2 ? 0.13 * (count(48) + bolt(3, 93)) + (l === 4 ? 0.42 : 0) : 0) +
       (l === 6 && B.time % 5 < 1 ? 0.36 : 0) +
@@ -330,6 +339,11 @@ function move(h, x, y) {
     if (l !== 9) obstacles(p, 12)
     constrain(p)
   }
+  // Use travel after collision. A blocked stick should not keep the feet moving.
+  const distance = Math.min(180 * h, Math.hypot(p.x - oldX, p.y - oldY))
+  p.stride += distance * (locomotionMode(R.body) === 'crawl' ? .065 : .086)
+  p.pace = follow(p.pace, Math.min(1, distance / (h * 86 || 1)), 15, h)
+  p.lean = follow(p.lean, clamp((p.x - oldX) / (h * 104 || 1), -1, 1), 13, h)
   hopHead(h)
   for (let q of B.loot)
     if (dist(p, q) < 29) {
@@ -359,7 +373,7 @@ function hopHead(h) {
   B.hop += h / .9
   if (B.hop < 1) return
   B.hop -= 1
-  B.landing = .18
+  B.landing = Math.max(0, .18 - .9 * B.hop)
   if (!headOnly()) return
   const previous = B.stains.at(-1)
   if (!previous || dist(previous, B.p) > 8 || B.time - previous.at > .8) {
@@ -380,9 +394,17 @@ function stepBoard(h, x, y) {
     return
   }
   B.time += h
+  if (B.fallen.length) B.fallen = B.fallen.filter((e) => B.time - e.fellAt < .26)
+  // Let the arm return to rest even after the final hit of a wave.
+  for (let k = 1; k <= 2; k++)
+    B.attack[k] = Math.max(0, B.attack[k] - h / (B.attack['duration' + k] || .42))
   for (let f of B.fx) f.life -= h
   B.fx = B.fx.filter((f) => f.life > 0)
   move(h, x, y)
+  for (const [i, pet] of B.pets.entries()) {
+    const phase = B.time * 1.3 + tau * i / B.pets.length
+    Object.assign(pet, vec(B.p, phase, 48))
+  }
   tongueAttack(h)
   if (R.clear) return travel()
   if (B.gap > 0) {

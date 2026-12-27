@@ -81,7 +81,6 @@ function attack(k, h) {
   if (f < 0) return
   let at = (i) => bolt(k, i),
     close = [4, 7, 8, 10].includes(f)
-  B.attack[k] = Math.max(0, B.attack[k] - h * 2.4)
   if ((B.cd[k] -= h) > 0) return
   let multi = 1 + count(22) + at(77)
   let range =
@@ -99,6 +98,7 @@ function attack(k, h) {
   B.attack[k] = 1
   B.attack['a' + k] = a
   B.cd[k] = Math.max(0.18, F[f][3] / (stats().haste + 0.25 * at(70)))
+  B.attack['duration' + k] = Math.min(.42, B.cd[k])
   let repeats = Math.min(6, 1 + count(29)),
     n = f === 3 ? 3 : 1
   for (let t = 0; t < repeats; t++)
@@ -174,7 +174,7 @@ function passive(h) {
     })
   if (count(54) || body(71))
     pulse('magnet', 4, () => {
-      for (let e of B.en) place(e, angle(e, p), Math.min(dist(e, p), 58 * (count(54) + body(71))))
+      for (let e of B.en) knockback(e, angle(e, p), Math.min(dist(e, p), 58 * (count(54) + body(71))))
     })
   if (!p.walk && count(52))
     pulse('still', 2.3, () => {
@@ -248,7 +248,6 @@ function passive(h) {
   }
   B.traps = B.traps.filter((t) => t.time > 0)
   B.pets.forEach((pet, i) => {
-    Object.assign(pet, vec(p, B.time * 1.3 + (tau * i) / B.pets.length, 48))
     let target = nearest(p)
     if (!target) return
     if (pet.f === 21)
@@ -317,10 +316,7 @@ function tongueAttack(h) {
           }
         } else if (d <= Math.min(range, reach + 22) + e.r && Math.cos(delta) >= .82) {
           hit(e, 17 * damage, -1, -1, a)
-          if (!e.boss) {
-            place(e, angle(p, e), 18)
-            constrain(e)
-          }
+          if (!e.boss) knockback(e, angle(p, e), 18, constrain)
         }
       }
     }

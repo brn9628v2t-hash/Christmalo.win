@@ -12,14 +12,14 @@ const pw = require('playwright'),
       hasTouch: true,
     })
     let failed = false
-    await page.route('**/foes.webp', async (route) => {
+    await page.route(/\/foes\.webp(?:\?.*)?$/, async (route) => {
       if (failed) return route.continue()
       failed = true
       await route.abort()
     })
     let errors = []
     page.on('pageerror', (e) => errors.push(e.message))
-    await page.goto('http://127.0.0.1:3000/')
+    await page.goto(process.env.BASE || 'http://127.0.0.1:3000/')
     await page.tap('[data-do=new]')
     for (let i = 0; i < 10; i++) await page.touchscreen.tap(380, 140)
     await page.waitForFunction(() => mode === 'missing')

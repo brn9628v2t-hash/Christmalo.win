@@ -13,65 +13,83 @@ const monsterRig = [
 function animateMonster(e, width, ground) {
   const a = tile('foes', e.art)
   if (!a) return
+  // A profile briefly narrows and turns through both views. The frontal
+  // illustrations keep their orientation when crossing the player's axis.
+  const yaw = e.yaw ?? e.facing
+  const profile = [21, 31, 36, 38, 42, 44, 45].includes(e.art)
+  const mix = profile ? ease((yaw + .6) / 1.2) : 1
+  const breadth = profile ? .78 + .22 * yaw ** 2 : 1
+  if (mix < 1) monsterPose(e, a, width, ground, yaw, -1, breadth, 1 - mix ** 2)
+  if (mix > 0) monsterPose(e, a, width, ground, yaw, 1, breadth, mix)
+}
+function monsterPose(e, a, width, ground, yaw, facing, breadth, opacity) {
   const [im, x, y, sw, sh] = a
   const scale = width / Math.max(sw, sh), w = sw * scale, h = sh * scale
   const [style, neck, hip] = monsterRig[e.art]
   const bird = style === 'wing', ghost = style === 'float', spider = style === 'spider'
-  const beat = e.motionTime * (e.big ? 2.7 : 4.3) + e.seq
-  const breath = Math.sin(beat), stride = Math.sin(e.stride + e.seq) * e.pace
-  const planted = style === 'march' ? Math.sign(stride) * Math.sqrt(Math.abs(stride)) : stride
-  const prep = e.st[5] ? 0 : clamp(1 - e.cd / .55, 0, 1)
-  const strike = Math.sin(Math.PI * Math.sqrt(e.swing / .36))
-  const flinch = e.flash / .105
-  const float = bird || ghost ? 9 + 5 * breath : 0
-  const lift = Math.abs(planted) * (style === 'roll' ? 1 : e.big ? 3.6 : 2.5)
-  const tilt = prep * .12 - strike * .19 + flinch * .13 - (e.dash > 0 ? .18 : 0)
+  const beast = style === 'beast', march = style === 'march'
+  const beat = e.motionTime * (e.big ? 2.55 : 3.55) + e.seq
+  const breath = Math.sin(beat), cycle = e.stride + e.seq
+  const stride = Math.sin(cycle), pace = e.pace
+  const swing = (march ? 1.2 - .2 * stride ** 2 : 1) * stride * pace
+  const weight = stride * stride * pace
+  // The attack starts in the same pose where anticipation left off.
+  const elapsed = .36 - e.swing
+  const prep = e.swing > 0 ? 1 - ease(elapsed / .105) : e.st[5] ? 0 : ease(1 - e.cd / .55)
+  const strike = ease(elapsed / .115) * ease(e.swing / .245)
+  const rush = e.rush || 0, flinch = e.recoil || 0
+  const tilt = prep * .105 - strike * .16 + flinch * .16 - rush * .14
+  const flap = Math.sin(e.motionTime * (e.art === 10 ? 14 : 10) + e.seq)
+  const float = bird ? 10 + 3 * breath - 2.4 * flap : ghost ? 9 + 5 * breath : 0
+  const lean = tilt * yaw * facing
+  const bob = hip ? h * weight * (beast ? .051 : march ? .04 : .031) : 0
+  const fall = e.gone ? ease((B.time - e.fellAt) / .26) : 0
   c.save()
-  c.translate(e.x, ground - float - lift)
-  c.scale(e.facing, 1)
-  c.rotate(tilt * .64 + planted * .05 + breath * (ghost ? .07 : .018))
-  if (e.flash > 0) c.globalAlpha *= .82
-
-  // Each paper segment pivots around its attachment. A small overlap at
-  // connected edges keeps the paper continuous even at the ends of a stride.
-  function piece(l, t, r, b, px = 0, py = 0, rotation = 0, rise = 0) {
+  c.translate(e.x, ground - float + fall * float)
+  c.scale(facing * breadth, 1 - .33 * fall)
+  c.rotate(fall * .32 * yaw)
+  c.globalAlpha *= (1 - .22 * flinch) * opacity
+  // Rotate around the joints of each illustration, with narrow overlaps.
+  function piece(l, t, r, b, px, py, rotation, rise = 0) {
     c.save()
     c.translate((px - .5) * w, (py - 1) * h - rise)
-    if (rotation) c.rotate(rotation)
+    c.rotate(rotation)
     c.drawImage(im, x + l * sw, y + t * sh, (r-l)*sw, (b-t)*sh,
       (l-px)*w, (t-py)*h, (r-l)*w, (b-t)*h)
     c.restore()
   }
   if (bird || spider) {
-    // Symmetric wing beats, alternating planted outer legs on spiders.
-    const flap = Math.sin(e.motionTime * (e.art === 10 ? 17 : 12) + e.seq)
+    c.rotate(lean * .64 + .024 * breath + .029 * swing)
     for (const side of [-1, 1]) {
       const joint = .5 + side * (.5 - neck)
-      const bend = bird ? side * (.41 * flap - .19 * prep + .24 * strike)
-        : .12 * stride + side * (.03 * breath - .08 * prep + .12 * strike)
-      piece(side < 0 ? 0 : joint - .025, 0, side < 0 ? joint + .025 : 1, 1,
-        joint, bird ? .46 : .53, bend, spider ? Math.max(0, stride * side) * 3 : 0)
+      const bend = bird ? side * (.39 * flap - .16 * prep + .21 * strike)
+        : .105 * swing + side * (.025 * breath - .075 * prep + .11 * strike)
+      const lift = spider ? h * .052 * pace * Math.max(0, side * Math.cos(cycle)) ** 2 : 0
+      piece(side < 0 ? 0 : joint - .023, 0, side < 0 ? joint + .023 : 1, 1,
+        joint, bird ? .46 : .53, bend, lift)
     }
-    piece(neck - .025, 0, 1 - neck + .025, 1, .5, .55, .05 * breath,
-      bird ? 1.5 * flap : breath)
+    piece(neck - .022, 0, 1 - neck + .022, 1, .5, .55, .032 * breath, bird ? flap : breath)
   } else {
     if (hip) {
+      // The planted foot carries the body while the other clears the ground.
       for (const side of [-1, 1]) {
-        const step = side * planted
-        piece(side < 0 ? 0 : .5, hip - .025, side < 0 ? .5 : 1, 1,
-          .5 + side * .18, hip, step * (style === 'beast' ? .23 : .16),
-          Math.max(0, step) * h * .067)
+        const lift = Math.max(0, side * Math.cos(cycle)) ** 2 * pace
+        const bend = side * swing * (beast ? .26 : march ? .21 : .17)
+        piece(side < 0 ? 0 : .5, hip - .03, side < 0 ? .5 : 1, 1,
+          .5 + side * .18, hip, bend, lift * h * (march ? .1 : .071))
       }
     }
-    const sway = style === 'root' ? .09 : style === 'rock' ? .074 : .033
-    const join = hip || 1
-    c.translate(0, (join - 1) * h)
-    c.rotate(sway * breath - planted * .04 + tilt * .36)
-    c.translate(0, (1 - join) * h)
-    const rise = h * (.013 * breath - .052 * prep + .028 * strike)
-    piece(0, neck - .027, 1, hip ? hip + .035 : 1, .5, join, 0, hip ? rise * .42 : 0)
-    const nod = .063 * Math.sin(beat + .8) + .048 * planted + tilt * .42
-    piece(0, 0, 1, neck + .04, .5, neck, nod, rise)
+    const sway = style === 'root' ? .059 : style === 'rock' ? .063 : ghost ? .075 : .027
+    const pivot = hip || 1
+    const wheel = style === 'roll' ? Math.sin(cycle * 2) * pace : 0
+    const shift = hip ? swing * w * .021 : ghost ? Math.sin(beat + .8) * w * .035 : 0
+    const rise = bob + h * (.013 * breath - .038 * prep + .022 * strike + .012 * wheel)
+    c.translate(shift, (pivot - 1) * h)
+    c.rotate(sway * breath - .034 * swing + lean)
+    c.translate(0, (1 - pivot) * h)
+    piece(0, neck - .024, 1, hip ? hip + .041 : 1, .5, pivot, 0, hip ? rise * .55 : 0)
+    const nod = .043 * Math.sin(beat - .55) + .036 * swing + .28 * lean
+    piece(0, 0, 1, neck + .035, .5, neck, nod, rise)
   }
   c.restore()
 }

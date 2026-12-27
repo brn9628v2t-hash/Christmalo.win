@@ -9,6 +9,7 @@ const fs = require('node:fs')
   await page.evaluate(async () => {
     startRun()
     B.assemble = 0
+    B.titleIntro = false
     B.en = []
     B.p.x = 480
     B.p.y = 310
@@ -28,15 +29,14 @@ const fs = require('node:fs')
       B.hop = 0
       B.landing = 0
       B.stains = []
-      B.p.walk = 1
+      Object.assign(B.p, { walk: 0, stride: 0, lean: 0, pace: 0 })
     }, body)
     for (let j = 0; j < 72; j++) {
       const png = await page.evaluate((i) => {
         clock += 1 / 60
         B.time += 1 / 60
-        B.p.walk = 1
-        B.p.run += 1 / 60
-        hopHead(1 / 60)
+        move(1 / 60, 1, 0)
+        B.p.x = 480
         render()
         if (![5, 20, 30, 41, 54, 58, 62, 68].includes(i)) return null
         const frame = document.createElement('canvas')
