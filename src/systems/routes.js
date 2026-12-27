@@ -1,10 +1,29 @@
 // Clockwise from north. Arena and grid coordinates share the same direction index.
 const cardinal = [
-  { dx: 0, dy: -1, x: 480, y: 124 },
-  { dx: 1, dy: 0, x: 878, y: 292 },
-  { dx: 0, dy: 1, x: 480, y: 464 },
-  { dx: -1, dy: 0, x: 82, y: 292 },
+  { dx: 0, dy: -1 },
+  { dx: 1, dy: 0 },
+  { dx: 0, dy: 1 },
+  { dx: -1, dy: 0 },
 ]
+// Rooms remain rectangular. The scenery and physical edges use this one layout.
+function roomBounds(run = R) {
+  const shape = [0, 1, 2, 3].includes(run.shape) ? run.shape : 0
+  return [
+    { left: 48, right: 912, top: 84, bottom: 500 },
+    { left: 42, right: 918, top: 146, bottom: 438 },
+    { left: 190, right: 770, top: 84, bottom: 500 },
+    { left: 90, right: 870, top: 106, bottom: 478 },
+  ][shape]
+}
+function roomGate(dir, run = R) {
+  const b = roomBounds(run), x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2
+  return [
+    { x, y: b.top - 22 },
+    { x: b.right + 22, y },
+    { x, y: b.bottom + 22 },
+    { x: b.left - 22, y },
+  ][dir]
+}
 const routeTrees = new Map()
 function routeTree(map) {
   const widths = map.slice(1).map((r) => r.length).concat(1)
@@ -44,7 +63,8 @@ function chartRoute(run) {
     const options = branches.slice()
     const exits = (run.map[step + 1] || [9]).map((type, i) => {
       const { dir } = options.splice(Math.floor(random() * options.length), 1)[0]
-      const { dx, dy, x, y } = cardinal[dir]
+      const { dx, dy } = cardinal[dir]
+      const { x, y } = roomGate(dir, run)
       return { dir, type, i, x, y, col: trail[step].col + dx, row: trail[step].row + dy }
     })
     if (step === run.step) {

@@ -19,6 +19,7 @@ function shot(p, a, d, f, k = -1, seen = [], enemy = null) {
   })
 }
 function shots(h) {
+  const bounds = roomBounds()
   for (let q of B.shots) {
     let { enemy, k, f, d } = q
     if (!enemy && q.home) {
@@ -32,7 +33,7 @@ function shots(h) {
     let steps = Math.max(1, Math.ceil((h * q.speed) / 14))
     for (let j = 0; j < steps && q.life > 0; j++) {
       Object.assign(q, vec(q, q.a, (h * q.speed) / steps))
-      if (q.x < 12 || q.y < 43 || q.x > 948 || q.y > 527) {
+      if (q.x < bounds.left || q.y < bounds.top || q.x > bounds.right || q.y > bounds.bottom) {
         q.life = 0
         break
       }

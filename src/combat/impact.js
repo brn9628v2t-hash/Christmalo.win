@@ -31,8 +31,8 @@ function area(p, r, d, state = -1) {
 }
 function place(p, a, d) {
   let v = vec(p, a, d)
-  p.x = clamp(v.x, 48, 912)
-  p.y = clamp(v.y, 88, 496)
+  p.x = clamp(v.x, 12, 948)
+  p.y = clamp(v.y, 42, 528)
 }
 function trap(p, id, state, time, r, d) {
   if (B.traps.length < 96) B.traps.push({ x: p.x, y: p.y, id, state, time, r, d, tick: 0 })

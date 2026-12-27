@@ -15,6 +15,7 @@ require('./engine.cjs')(() => {
     }
     // Breadth-first search for a corridor, then send only movement vectors.
     const room = B,
+      bounds = roomBounds(),
       queue = [{ x: B.p.x, y: B.p.y }],
       checked = new Set()
     let target
@@ -29,7 +30,8 @@ require('./engine.cjs')(() => {
         const index = Math.round(q.x / 12) * 80 + Math.round(q.y / 12)
         if (checked.has(index)) continue
         checked.add(index)
-        if (q.x < 48 || q.y < 88 || q.x > 912 || q.y > 496) continue
+        if (q.x < Math.max(12, bounds.left - 48) || q.y < Math.max(42, bounds.top - 48) ||
+            q.x > Math.min(948, bounds.right + 48) || q.y > Math.min(528, bounds.bottom + 48)) continue
         let next = { ...q }
         constrain(next)
         if (dist(q, next) > 1) continue

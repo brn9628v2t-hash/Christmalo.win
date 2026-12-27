@@ -133,7 +133,7 @@ const pw = require('playwright'),
       R.clear = true
       B.time = 2
       for (let type = 0; type < 10; type++) {
-        B.route.exits = [{ ...cardinal[0], dir: 0, type }]
+        B.route.exits = [{ ...cardinal[0], ...roomGate(0), dir: 0, type }]
         drawExits()
       }
       stage(0)
@@ -152,7 +152,8 @@ const pw = require('playwright'),
       R.routeSeed = 0
       while (chartRoute(R).exits[0].dir !== dir) R.routeSeed++
       resetBoard()
-      const {dx, dy, x, y} = cardinal[dir]
+      const {dx, dy} = cardinal[dir]
+      const {x, y} = roomGate(dir)
       Object.assign(B.p, { x: x - dx * 80, y: y - dy * 80 })
       B.time = 1
     }, dir)

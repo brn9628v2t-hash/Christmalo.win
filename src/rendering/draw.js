@@ -45,25 +45,42 @@ function snow(n, rain = false) {
 function scenery() {
   let special = [2, 3, 4, 5].includes(R.type),
     a = img(special ? 'special' : R.type === 9 ? 'lair' + R.s : 'field' + R.s)
+  const b = roomBounds(), roomWidth = b.right - b.left, roomHeight = b.bottom - b.top
+  c.fillStyle = '#5c574b'
+  c.fillRect(0, 0, 960, 540)
   if (a.naturalWidth) {
-    if (special) {
-      let j = R.type - 2,
-        w = a.width / 2,
-        h = a.height / 2
-      c.drawImage(a, (j % 2) * w + 2, (j >> 1) * h + 2, w - 4, h - 4, 0, 0, 960, 540)
+    const j = R.type - 2, variant = R.type === 9 ? 0 : R.variant
+    let sx = special ? (j % 2) * (a.width / 2) + 2 : 0,
+      sy = special ? (j >> 1) * (a.height / 2) + 2 : 0,
+      sw = special ? a.width / 2 - 4 : a.width,
+      sh = special ? a.height / 2 - 4 : a.height
+    const sourceRatio = sw / sh, roomRatio = roomWidth / roomHeight
+    if (sourceRatio > roomRatio) {
+      const crop = sh * roomRatio
+      sx += (sw - crop) / 2
+      sw = crop
     } else {
-      let v = R.type === 9 ? 0 : R.variant
-      c.save()
-      if (v === 1) {
-        c.translate(960, 0)
-        c.scale(-1, 1)
-      }
-      c.drawImage(a, 0, 0, 960, 540)
-      c.restore()
-      c.fillStyle = R.type === 9 ? '#4d020327' : v === 2 ? '#0c24322e' : '#110d0a10'
-      c.fillRect(0, 0, 960, 540)
+      const crop = sw / roomRatio
+      sy += (sh - crop) / 2
+      sh = crop
     }
+    c.save()
+    c.globalAlpha = .28
+    c.drawImage(a, sx, sy, sw, sh, 0, 0, 960, 540)
+    c.restore()
+    c.save()
+    if (!special && variant === 1) {
+      c.translate(b.left + b.right, 0)
+      c.scale(-1, 1)
+      c.drawImage(a, sx, sy, sw, sh, b.left, b.top, roomWidth, roomHeight)
+    } else c.drawImage(a, sx, sy, sw, sh, b.left, b.top, roomWidth, roomHeight)
+    c.restore()
+    c.fillStyle = R.type === 9 ? '#4d020327' : variant === 2 ? '#0c24322e' : '#110d0a10'
+    c.fillRect(b.left, b.top, roomWidth, roomHeight)
   }
+  c.strokeStyle = '#b5a483'
+  c.lineWidth = 3
+  c.strokeRect(b.left + 1.5, b.top + 1.5, roomWidth - 3, roomHeight - 3)
   let g = c.createLinearGradient(0, 0, 0, 86)
   g.addColorStop(0, '#0d0b09f5')
   g.addColorStop(1, '#0e080500')
@@ -73,36 +90,6 @@ function scenery() {
     c.globalAlpha = 0.16
     stamp(c, 'fx', 26, 480, 295, 371, 371, clock * 0.04)
     c.globalAlpha = 1
-  }
-  if ([0, 1].includes(R.type) && [1, 2].includes(R.shape)) {
-    c.save()
-    c.fillStyle = '#100d0bc7'
-    c.beginPath()
-    c.rect(0, 0, 960, 540)
-    if (R.shape === 1) {
-      c.moveTo(957, 292)
-      c.ellipse(480, 292, 477, 246, 0, 0, tau)
-    } else {
-      let pts = [
-        [0, 173],
-        [182, 173],
-        [182, 0],
-        [778, 0],
-        [778, 173],
-        [960, 173],
-        [960, 413],
-        [778, 413],
-        [778, 540],
-        [182, 540],
-        [182, 413],
-        [0, 413],
-      ]
-      c.moveTo(...pts[0])
-      for (let p of pts) c.lineTo(...p)
-      c.closePath()
-    }
-    c.fill('evenodd')
-    c.restore()
   }
   drawExits()
   drawStains()

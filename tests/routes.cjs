@@ -92,6 +92,24 @@ require('./engine.cjs')(() => {
       transitions++
     }
   }
+  const wide = roomBounds({ shape: 1 }), tall = roomBounds({ shape: 2 })
+  assert((wide.right - wide.left) / (wide.bottom - wide.top) > 2.8)
+  assert((tall.right - tall.left) / (tall.bottom - tall.top) < 1.5)
+  for (const shape of [0, 1, 2, 3]) {
+    init()
+    R.shape = shape
+    resetBoard()
+    const b = roomBounds()
+    for (const corner of [
+      { x: b.left - 40, y: b.top - 40 },
+      { x: b.right + 40, y: b.bottom + 40 },
+    ]) {
+      constrain(corner)
+      assert(corner.x >= b.left && corner.x <= b.right)
+      assert(corner.y >= b.top && corner.y <= b.bottom)
+    }
+    for (const g of gates()) assert.deepEqual({x:g.x,y:g.y}, roomGate(g.dir))
+  }
   init()
   const e = B.en[0]
   e.wind = e.cd = 0

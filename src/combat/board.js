@@ -36,8 +36,9 @@ function resetBoard() {
         ][R.shape]
   const route = chartRoute(R)
   const entry = cardinal[route.entry]
-  const x = entry ? 480 + entry.dx * 344 : 480
-  const y = entry ? 292 + entry.dy * 124 : R.clear || ![0, 1, 9].includes(R.type) ? 405 : 324
+  const entryGate = entry ? roomGate(route.entry) : null
+  const x = entry ? entryGate.x - entry.dx * 70 : 480
+  const y = entry ? entryGate.y - entry.dy * 70 : R.clear || ![0, 1, 9].includes(R.type) ? 405 : 324
   B = {
     route,
     time: 0,
@@ -220,20 +221,20 @@ function enemyAction(e) {
 // The field boundary is shared by locomotion, knockback and spawning.
 function constrain(p) {
   confinePassages(p)
-  if (![0, 1].includes(R.type)) return
-  if (R.shape === 1) {
-    let rx = (p.x - 480) / 453,
-      ry = (p.y - 292) / 224,
-      n = Math.hypot(rx, ry)
-    if (n > 1) {
-      p.x = 480 + (453 * rx) / n
-      p.y = 292 + (224 * ry) / n
-    }
+  const b = roomBounds()
+  let left = b.left, right = b.right, top = b.top, bottom = b.bottom
+  const opening = passageProgress()
+  if (opening) for (const g of B.route.exits) {
+    const { dx, dy } = cardinal[g.dir]
+    const lateral = Math.abs((p.x - g.x) * dy - (p.y - g.y) * dx)
+    if (lateral >= passageRadius * opening) continue
+    if (g.dir === 0) top -= 48 * opening
+    if (g.dir === 1) right += 48 * opening
+    if (g.dir === 2) bottom += 48 * opening
+    if (g.dir === 3) left -= 48 * opening
   }
-  if (R.shape === 2 && Math.abs(p.x - 480) > 276 && Math.abs(p.y - 293) > 97) {
-    if (Math.abs(p.x - 480) - 276 < Math.abs(p.y - 293) - 97) p.x = 480 + 276 * Math.sign(p.x - 480)
-    else p.y = 293 + 97 * Math.sign(p.y - 293)
-  }
+  p.x = clamp(p.x, left, right)
+  p.y = clamp(p.y, top, bottom)
 }
 function obstacles(p, r) {
   for (let o of B.obs) {

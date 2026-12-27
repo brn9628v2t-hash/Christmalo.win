@@ -6600,11 +6600,30 @@ async function sound(n) {
 
 // Clockwise from north. Arena and grid coordinates share the same direction index.
 const cardinal = [
-  { dx: 0, dy: -1, x: 480, y: 124 },
-  { dx: 1, dy: 0, x: 878, y: 292 },
-  { dx: 0, dy: 1, x: 480, y: 464 },
-  { dx: -1, dy: 0, x: 82, y: 292 },
+  { dx: 0, dy: -1 },
+  { dx: 1, dy: 0 },
+  { dx: 0, dy: 1 },
+  { dx: -1, dy: 0 },
 ]
+// Rooms remain rectangular. The scenery and physical edges use this one layout.
+function roomBounds(run = R) {
+  const shape = [0, 1, 2, 3].includes(run.shape) ? run.shape : 0
+  return [
+    { left: 48, right: 912, top: 84, bottom: 500 },
+    { left: 42, right: 918, top: 146, bottom: 438 },
+    { left: 190, right: 770, top: 84, bottom: 500 },
+    { left: 90, right: 870, top: 106, bottom: 478 },
+  ][shape]
+}
+function roomGate(dir, run = R) {
+  const b = roomBounds(run), x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2
+  return [
+    { x, y: b.top - 22 },
+    { x: b.right + 22, y },
+    { x, y: b.bottom + 22 },
+    { x: b.left - 22, y },
+  ][dir]
+}
 const routeTrees = new Map()
 function routeTree(map) {
   const widths = map.slice(1).map((r) => r.length).concat(1)
@@ -6644,7 +6663,8 @@ function chartRoute(run) {
     const options = branches.slice()
     const exits = (run.map[step + 1] || [9]).map((type, i) => {
       const { dir } = options.splice(Math.floor(random() * options.length), 1)[0]
-      const { dx, dy, x, y } = cardinal[dir]
+      const { dx, dy } = cardinal[dir]
+      const { x, y } = roomGate(dir, run)
       return { dir, type, i, x, y, col: trail[step].col + dx, row: trail[step].row + dy }
     })
     if (step === run.step) {
@@ -7082,8 +7102,8 @@ function area(p, r, d, state = -1) {
 }
 function place(p, a, d) {
   let v = vec(p, a, d)
-  p.x = clamp(v.x, 48, 912)
-  p.y = clamp(v.y, 88, 496)
+  p.x = clamp(v.x, 12, 948)
+  p.y = clamp(v.y, 42, 528)
 }
 function trap(p, id, state, time, r, d) {
   if (B.traps.length < 96) B.traps.push({ x: p.x, y: p.y, id, state, time, r, d, tick: 0 })
@@ -7306,6 +7326,7 @@ function shot(p, a, d, f, k = -1, seen = [], enemy = null) {
   })
 }
 function shots(h) {
+  const bounds = roomBounds()
   for (let q of B.shots) {
     let { enemy, k, f, d } = q
     if (!enemy && q.home) {
@@ -7319,7 +7340,7 @@ function shots(h) {
     let steps = Math.max(1, Math.ceil((h * q.speed) / 14))
     for (let j = 0; j < steps && q.life > 0; j++) {
       Object.assign(q, vec(q, q.a, (h * q.speed) / steps))
-      if (q.x < 12 || q.y < 43 || q.x > 948 || q.y > 527) {
+      if (q.x < bounds.left || q.y < bounds.top || q.x > bounds.right || q.y > bounds.bottom) {
         q.life = 0
         break
       }
@@ -7652,8 +7673,9 @@ function resetBoard() {
         ][R.shape]
   const route = chartRoute(R)
   const entry = cardinal[route.entry]
-  const x = entry ? 480 + entry.dx * 344 : 480
-  const y = entry ? 292 + entry.dy * 124 : R.clear || ![0, 1, 9].includes(R.type) ? 405 : 324
+  const entryGate = entry ? roomGate(route.entry) : null
+  const x = entry ? entryGate.x - entry.dx * 70 : 480
+  const y = entry ? entryGate.y - entry.dy * 70 : R.clear || ![0, 1, 9].includes(R.type) ? 405 : 324
   B = {
     route,
     time: 0,
@@ -7836,20 +7858,20 @@ function enemyAction(e) {
 // The field boundary is shared by locomotion, knockback and spawning.
 function constrain(p) {
   confinePassages(p)
-  if (![0, 1].includes(R.type)) return
-  if (R.shape === 1) {
-    let rx = (p.x - 480) / 453,
-      ry = (p.y - 292) / 224,
-      n = Math.hypot(rx, ry)
-    if (n > 1) {
-      p.x = 480 + (453 * rx) / n
-      p.y = 292 + (224 * ry) / n
-    }
+  const b = roomBounds()
+  let left = b.left, right = b.right, top = b.top, bottom = b.bottom
+  const opening = passageProgress()
+  if (opening) for (const g of B.route.exits) {
+    const { dx, dy } = cardinal[g.dir]
+    const lateral = Math.abs((p.x - g.x) * dy - (p.y - g.y) * dx)
+    if (lateral >= passageRadius * opening) continue
+    if (g.dir === 0) top -= 48 * opening
+    if (g.dir === 1) right += 48 * opening
+    if (g.dir === 2) bottom += 48 * opening
+    if (g.dir === 3) left -= 48 * opening
   }
-  if (R.shape === 2 && Math.abs(p.x - 480) > 276 && Math.abs(p.y - 293) > 97) {
-    if (Math.abs(p.x - 480) - 276 < Math.abs(p.y - 293) - 97) p.x = 480 + 276 * Math.sign(p.x - 480)
-    else p.y = 293 + 97 * Math.sign(p.y - 293)
-  }
+  p.x = clamp(p.x, left, right)
+  p.y = clamp(p.y, top, bottom)
 }
 function obstacles(p, r) {
   for (let o of B.obs) {
@@ -8198,25 +8220,42 @@ function snow(n, rain = false) {
 function scenery() {
   let special = [2, 3, 4, 5].includes(R.type),
     a = img(special ? 'special' : R.type === 9 ? 'lair' + R.s : 'field' + R.s)
+  const b = roomBounds(), roomWidth = b.right - b.left, roomHeight = b.bottom - b.top
+  c.fillStyle = '#5c574b'
+  c.fillRect(0, 0, 960, 540)
   if (a.naturalWidth) {
-    if (special) {
-      let j = R.type - 2,
-        w = a.width / 2,
-        h = a.height / 2
-      c.drawImage(a, (j % 2) * w + 2, (j >> 1) * h + 2, w - 4, h - 4, 0, 0, 960, 540)
+    const j = R.type - 2, variant = R.type === 9 ? 0 : R.variant
+    let sx = special ? (j % 2) * (a.width / 2) + 2 : 0,
+      sy = special ? (j >> 1) * (a.height / 2) + 2 : 0,
+      sw = special ? a.width / 2 - 4 : a.width,
+      sh = special ? a.height / 2 - 4 : a.height
+    const sourceRatio = sw / sh, roomRatio = roomWidth / roomHeight
+    if (sourceRatio > roomRatio) {
+      const crop = sh * roomRatio
+      sx += (sw - crop) / 2
+      sw = crop
     } else {
-      let v = R.type === 9 ? 0 : R.variant
-      c.save()
-      if (v === 1) {
-        c.translate(960, 0)
-        c.scale(-1, 1)
-      }
-      c.drawImage(a, 0, 0, 960, 540)
-      c.restore()
-      c.fillStyle = R.type === 9 ? '#4d020327' : v === 2 ? '#0c24322e' : '#110d0a10'
-      c.fillRect(0, 0, 960, 540)
+      const crop = sw / roomRatio
+      sy += (sh - crop) / 2
+      sh = crop
     }
+    c.save()
+    c.globalAlpha = .28
+    c.drawImage(a, sx, sy, sw, sh, 0, 0, 960, 540)
+    c.restore()
+    c.save()
+    if (!special && variant === 1) {
+      c.translate(b.left + b.right, 0)
+      c.scale(-1, 1)
+      c.drawImage(a, sx, sy, sw, sh, b.left, b.top, roomWidth, roomHeight)
+    } else c.drawImage(a, sx, sy, sw, sh, b.left, b.top, roomWidth, roomHeight)
+    c.restore()
+    c.fillStyle = R.type === 9 ? '#4d020327' : variant === 2 ? '#0c24322e' : '#110d0a10'
+    c.fillRect(b.left, b.top, roomWidth, roomHeight)
   }
+  c.strokeStyle = '#b5a483'
+  c.lineWidth = 3
+  c.strokeRect(b.left + 1.5, b.top + 1.5, roomWidth - 3, roomHeight - 3)
   let g = c.createLinearGradient(0, 0, 0, 86)
   g.addColorStop(0, '#0d0b09f5')
   g.addColorStop(1, '#0e080500')
@@ -8226,36 +8265,6 @@ function scenery() {
     c.globalAlpha = 0.16
     stamp(c, 'fx', 26, 480, 295, 371, 371, clock * 0.04)
     c.globalAlpha = 1
-  }
-  if ([0, 1].includes(R.type) && [1, 2].includes(R.shape)) {
-    c.save()
-    c.fillStyle = '#100d0bc7'
-    c.beginPath()
-    c.rect(0, 0, 960, 540)
-    if (R.shape === 1) {
-      c.moveTo(957, 292)
-      c.ellipse(480, 292, 477, 246, 0, 0, tau)
-    } else {
-      let pts = [
-        [0, 173],
-        [182, 173],
-        [182, 0],
-        [778, 0],
-        [778, 173],
-        [960, 173],
-        [960, 413],
-        [778, 413],
-        [778, 540],
-        [182, 540],
-        [182, 413],
-        [0, 413],
-      ]
-      c.moveTo(...pts[0])
-      for (let p of pts) c.lineTo(...p)
-      c.closePath()
-    }
-    c.fill('evenodd')
-    c.restore()
   }
   drawExits()
   drawStains()
