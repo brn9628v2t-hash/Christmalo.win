@@ -12,7 +12,7 @@ function shot(p, a, d, f, k = -1, seen = [], enemy = null) {
     enemy,
     born: B.time,
     life: enemy ? 6 : 3.4,
-    speed: enemy ? 111 + R.s * 9 : (f === 2 ? 440 : 310) * (1 + 0.15 * count(6)),
+    speed: enemy ? 111 + R.s * 9 : (f === 2 ? 520 : 365) * (1 + 0.15 * count(6)),
     r: enemy ? 7 : 8 * (1 + count(13) * 0.25),
     bounce: (f === 6 ? 1 : 0) + count(27) + mod(81) * 2,
     pierce: (f === 9 ? 30 : 0) + count(23) + mod(78) * 2,
@@ -98,7 +98,7 @@ function attack(k, h) {
   let a = angle(hand, e)
   B.attack[k] = 1
   B.attack['a' + k] = a
-  B.cd[k] = Math.max(0.18, F[f][3] / (stats().haste + 0.25 * at(70)))
+  B.cd[k] = Math.max(0.18, armInterval(f) / (stats().haste + 0.25 * at(70)))
   B.attack['duration' + k] = Math.min(.42, B.cd[k])
   let repeats = Math.min(6, 1 + count(29)),
     n = f === 3 ? 3 : 1
@@ -283,7 +283,7 @@ function tongueAttack(h) {
     const type = gap < 36 ? 'bite' : gap < 230 ? 'lash' : 'beam'
     const armed = family(1) >= 0 || family(2) >= 0
     B.tongue = { target, type, t: 0, x: target.x, y: target.y, strength: armed ? .45 : 1 }
-    B.cd[0] = (type === 'beam' ? 1.35 : .8) * (armed ? 2 : 1)
+    B.cd[0] = (type === 'beam' ? beamInterval : lashInterval) * (armed ? 2 : 1)
     sound(type === 'beam' ? 'a9' : 'a8')
   }
   const move = B.tongue

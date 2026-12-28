@@ -4,13 +4,12 @@ function faceDirection(p) {
 }
 function combatFace(face) {
   const m = B.tongue
-  if (!m || B.dead || B.assemble > 0) return face
+  if (!m || B.dead) return face
   if (m.type === 'beam') return m.t > .09 ? 5 : 0
   if (m.type === 'bite') return m.t < .15 ? 4 : 0
   return 3
 }
 function drawHead(p, face) {
-  const rising = Math.max(0, B.assemble || 0) / 1.65
   const { hop, squash } = bouncePose(B.hop, B.landing)
   const move = !B.dead && B.tongue
   const death = B.dead ? ease(1 - B.dead / 1.25) : 0
@@ -18,7 +17,7 @@ function drawHead(p, face) {
   const pose = combatFace(face)
   const size = 109
   const scale = size / 76
-  const floor = p.y + 23 - hop * 27 - 48 * Math.sin(Math.PI * rising)
+  const floor = p.y + 23 - hop * 27
   const bite = move?.type === 'bite' ? Math.sin(Math.PI * clamp(move.t / .3, 0, 1)) ** 2 : 0
   const lunge = bite ? vec(p, angle(p, move), 16 * bite) : p
   const x = lunge.x + 2 * p.lean * hop, nose = floor - (42 - 21 * squash) * scale + lunge.y - p.y
@@ -34,7 +33,7 @@ function drawHead(p, face) {
 }
 function drawHeadStrike(x,y,size,tilt) {
   const m = B.tongue
-  if (!m || B.dead || B.assemble > 0) return
+  if (!m || B.dead) return
   const ground = B.p.y + 23
   // The face is upright but targets are on the floor. Convert the visual
   // end point into the same space as the nose without moving the hitbox.

@@ -193,7 +193,7 @@ function drawDrop(d) {
 }
 function drawSanta() {
   const p = B.p
-  const face = B.dead ? 7 : B.assemble > 0 ? 8 : p.inv > .44 ? 6 : 0
+  const face = B.dead ? 7 : p.inv > .44 ? 6 : 0
   c.save()
   followImpact(p)
   if (B.shield > 0) drawWard(p.x, p.y - 10, B.time)
@@ -213,7 +213,7 @@ function drawSanta() {
       p.pace,
       B.attack,
       face,
-      B.dead ? ease(1 - B.dead / 1.25) : B.assemble > 0 ? B.assemble / 1.65 : 0,
+      B.dead ? ease(1 - B.dead / 1.25) : 0,
       p.lean,
     )
   }
@@ -269,11 +269,10 @@ function drawCombatEffects(p) {
 function chapterTitle() {
   if (B.titleAt === undefined) B.titleAt = B.time
   const elapsed = B.time - B.titleAt
-  // B.time stays still during the opening pose. Clear the centre before
-  // the first enemies finish materialising at 0.9 seconds.
+  // Input is live from the first frame. Leave the centre before enemies act.
   const still = reducedMotion.matches
-  const lift = still ? 0 : ease(elapsed / .7)
-  const opacity = 1 - (still ? ease(elapsed / .8) : ease((elapsed - .44) / 1.36))
+  const lift = still ? 0 : ease((elapsed - .08) / .45)
+  const opacity = 1 - (still ? ease(elapsed / .55) : ease((elapsed - .43) / 1.1))
   if (opacity > 0) {
     c.save()
     c.globalAlpha = opacity

@@ -21,7 +21,7 @@ const pw = require('playwright'),
     page.on('pageerror', (e) => errors.push(e.message))
     await page.goto(process.env.BASE || 'http://127.0.0.1:3000/')
     await page.tap('[data-do=new]')
-    for (let i = 0; i < 10; i++) await page.touchscreen.tap(380, 140)
+    for (let i = 0; i < 8; i++) await page.touchscreen.tap(380, 140)
     await page.waitForFunction(() => mode === 'missing')
     await page.waitForTimeout(400)
     assert.deepEqual(await page.evaluate(() => [R.hp, B.time]), [30, 0])

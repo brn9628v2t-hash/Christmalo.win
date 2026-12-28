@@ -8,7 +8,6 @@ const fs = require('node:fs')
   await page.goto(process.env.BASE || 'http://127.0.0.1:3081/')
   await page.evaluate(async () => {
     startRun()
-    B.assemble = 0
     await Promise.all(roomArt.map((name) => img(name).decode()))
     roomReady()
   })

@@ -201,9 +201,9 @@ require('./engine.cjs')(() => {
     B.gap = 5
     B.en = []
     accent(0, false)
-    assert.equal(B.hold, .04)
+    assert.equal(B.hold, .025)
     accent(Math.PI, true)
-    assert.equal(B.hold, .056)
+    assert.equal(B.hold, .045)
     advancePlay(.04, 0, 0)
     assert.equal(B.time, 0)
     assert.equal(B.gap, 5)
@@ -211,10 +211,10 @@ require('./engine.cjs')(() => {
       if (i === 3) accent(0, false)
       advancePlay(1 / hz, 0, 0)
     }
-    assert(Math.abs(B.time - .484) < 1e-7)
+    assert(Math.abs(B.time - .495) < 1e-7)
     accent(0, true)
     advancePlay(.03, 0, 0, true)
-    assert(Math.abs(B.time - .514) < 1e-7)
+    assert(Math.abs(B.time - .525) < 1e-7)
   }
   init()
   B.en = []

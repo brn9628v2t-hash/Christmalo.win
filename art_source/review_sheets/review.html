@@ -1578,10 +1578,14 @@ const memories = [
   '“자루는 요정들이 들었어. 널 묻은 건 나야.” 루돌프가 고개를 떨군다.',
   '“우린 모두 네 것이었지. 단 하루만이라도 우리 것이 되고 싶었어.”',
 ]
+// Share the base recovery times with the inventory and pause screen.
+const armInterval = (familyId) => Math.round(F[familyId][3] * 90) / 100
+const lashInterval = .64
+const beamInterval = 1.08
 const parts = Array.from({ length: 48 }, (_, i) => {
   let f = i >> 2,
     k = i % 4,
-    [stage, h, d, t, v, b, a, l] = F[f]
+    [stage, h, d, , v, b, a, l] = F[f]
   return {
     name: clans[f] + ' ' + slots[k],
     stage,
@@ -1590,7 +1594,7 @@ const parts = Array.from({ length: 48 }, (_, i) => {
         ? '체력 ' + h + ' · ' + b
         : k === 3
           ? '속도 ' + v + ' · ' + l
-          : a + ' · ' + d + (f === 3 ? '×3' : '') + ' / ' + t + '초',
+          : a + ' · ' + d + (f === 3 ? '×3' : '') + ' / ' + armInterval(f) + '초',
   }
 })
 const events = [
@@ -2361,13 +2365,12 @@ function faceDirection(p) {
 }
 function combatFace(face) {
   const m = B.tongue
-  if (!m || B.dead || B.assemble > 0) return face
+  if (!m || B.dead) return face
   if (m.type === 'beam') return m.t > .09 ? 5 : 0
   if (m.type === 'bite') return m.t < .15 ? 4 : 0
   return 3
 }
 function drawHead(p, face) {
-  const rising = Math.max(0, B.assemble || 0) / 1.65
   const { hop, squash } = bouncePose(B.hop, B.landing)
   const move = !B.dead && B.tongue
   const death = B.dead ? ease(1 - B.dead / 1.25) : 0
@@ -2375,7 +2378,7 @@ function drawHead(p, face) {
   const pose = combatFace(face)
   const size = 109
   const scale = size / 76
-  const floor = p.y + 23 - hop * 27 - 48 * Math.sin(Math.PI * rising)
+  const floor = p.y + 23 - hop * 27
   const bite = move?.type === 'bite' ? Math.sin(Math.PI * clamp(move.t / .3, 0, 1)) ** 2 : 0
   const lunge = bite ? vec(p, angle(p, move), 16 * bite) : p
   const x = lunge.x + 2 * p.lean * hop, nose = floor - (42 - 21 * squash) * scale + lunge.y - p.y
@@ -2391,7 +2394,7 @@ function drawHead(p, face) {
 }
 function drawHeadStrike(x,y,size,tilt) {
   const m = B.tongue
-  if (!m || B.dead || B.assemble > 0) return
+  if (!m || B.dead) return
   const ground = B.p.y + 23
   // The face is upright but targets are on the floor. Convert the visual
   // end point into the same space as the nose without moving the hitbox.

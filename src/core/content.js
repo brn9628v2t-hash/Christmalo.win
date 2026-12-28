@@ -18,10 +18,14 @@ const memories = [
   '“자루는 요정들이 들었어. 널 묻은 건 나야.” 루돌프가 고개를 떨군다.',
   '“우린 모두 네 것이었지. 단 하루만이라도 우리 것이 되고 싶었어.”',
 ]
+// Share the base recovery times with the inventory and pause screen.
+const armInterval = (familyId) => Math.round(F[familyId][3] * 90) / 100
+const lashInterval = .64
+const beamInterval = 1.08
 const parts = Array.from({ length: 48 }, (_, i) => {
   let f = i >> 2,
     k = i % 4,
-    [stage, h, d, t, v, b, a, l] = F[f]
+    [stage, h, d, , v, b, a, l] = F[f]
   return {
     name: clans[f] + ' ' + slots[k],
     stage,
@@ -30,7 +34,7 @@ const parts = Array.from({ length: 48 }, (_, i) => {
         ? '체력 ' + h + ' · ' + b
         : k === 3
           ? '속도 ' + v + ' · ' + l
-          : a + ' · ' + d + (f === 3 ? '×3' : '') + ' / ' + t + '초',
+          : a + ' · ' + d + (f === 3 ? '×3' : '') + ' / ' + armInterval(f) + '초',
   }
 })
 const events = [

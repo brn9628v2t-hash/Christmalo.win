@@ -197,10 +197,6 @@ function resumeRoom(newRoom = false) {
   resetBoard()
   if (newRoom && R.s === 0 && R.step === 0) B.titleIntro = true
   if (!R.clear && [0, 1, 9].includes(R.type)) {
-    if (newRoom && R.s === 0 && !R.step) {
-      B.assemble = 1.65
-      sound('rise')
-    }
     wave()
   } else if (!R.clear) specialRoom()
   music(

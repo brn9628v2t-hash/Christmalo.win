@@ -109,7 +109,7 @@ function gates() {
 
 // Gate-local depth increases toward the outside of the map. The same aperture
 // controls the two thorn banks, body collision and passage to the next room.
-const passageTime = 0.78
+const passageTime = .52
 const passageRadius = 38
 function passageProgress() {
   if (!R.clear) return 0

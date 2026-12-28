@@ -89,7 +89,7 @@ function enemy(kind, boss = false, elite = false, point) {
     r: boss ? 48 : elite ? 32 : kind === 3 ? 13 : 17,
     speed: (boss ? 38 : elite ? 53 : [43, 38, 35, 71, 39, 27][kind]) + R.s * 3,
     cd: boss ? 1 : 1 + rng() * 2,
-    wind: boss ? 1.65 : 0.9,
+    wind: boss ? 1.65 : .62,
     st: Array(8).fill(0),
     immune: Array(8).fill(0),
     stacks: [],
@@ -257,6 +257,9 @@ function foes(h) {
       a = e.a
       v = 320
     } else {
+      // Close empty space more quickly without speeding up close-range
+      // dodges, boss patterns or dashes.
+      if (!e.big && !e.st[5]) v *= 1 + .2 * ease((d - 125) / 100)
       if (e.st[5]) a += Math.PI
       else if (e.kind === 1 && !e.big && d < 187) a += d < 140 ? Math.PI : 1.56
       else if (e.kind === 3 || e.art === 38) a += 0.65 * Math.sin(B.time * 4 + e.seq)
@@ -310,12 +313,15 @@ function move(h, x, y) {
       (p.run > 2 ? 0.13 * (count(48) + bolt(3, 93)) + (l === 4 ? 0.42 : 0) : 0) +
       (l === 6 && B.time % 5 < 1 ? 0.36 : 0) +
       (bolt(3, 74) && B.time % 4 < 1 ? 0.5 : 0)
+    // Only boost sustained movement at full tilt after combat. Short drags
+    // remain precise when choosing adjacent rewards or crossing a shop.
+    const travelBoost = R.clear ? .3 * ease((p.run - .15) / .35) * ease((n - .6) / .4) : 0
     place(
       p,
       Math.atan2(y, x),
       h *
         stats().speed *
-        1.62 *
+        2.025 * (1 + travelBoost) *
         (1 + boost) *
         Math.min(1, n) *
         (p.slow > 0 ? 1 - 0.42 * (bolt(3, 94) ? 0.2 : 1) : 1),
@@ -373,10 +379,6 @@ function stepBoard(h, x, y) {
     }
     return
   }
-  if (B.assemble > 0) {
-    B.assemble -= h
-    return
-  }
   B.time += h
   if (B.fallen.length) B.fallen = B.fallen.filter((e) => B.time - e.fellAt < .26)
   // Let the arm return to rest even after the final hit of a wave.
@@ -407,7 +409,7 @@ function stepBoard(h, x, y) {
   if (B.dead) return
   kills()
   if (!B.en.length) {
-    if (B.wave < R.waves) B.gap = 1.1
+    if (B.wave < R.waves) B.gap = .48
     else clearBattle()
   }
 }

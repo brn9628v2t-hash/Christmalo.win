@@ -26,7 +26,7 @@ const pw = require('playwright'),
   await shot('cover')
   await page.tap('[data-do=new]')
   await shot('intro')
-  for (let i = 0; i < 10; i++) await page.touchscreen.tap(390, 130)
+  for (let i = 0; i < 8; i++) await page.touchscreen.tap(390, 130)
   await page.waitForTimeout(2900)
   await shot('field')
   console.log(await page.evaluate(() => [mode, R?.hp, ctx.state, !!source, B?.time]))

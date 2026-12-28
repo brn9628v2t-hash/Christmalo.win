@@ -19,11 +19,11 @@ module.exports = (fn) =>
  function sound(){}function music(){}function screen(type){mode=type}function play(){mode='play'}function panel(){}function illustration(){}function btn(){}function icon(){}function promptDrop(){}function story(k){mode=k}function setTimeout(){}
  let seq=7;Math.random=()=>((seq=(Math.imul(1664525,seq)+1013904223)>>>0)/4294967296)
  M=fresh()
- function init(){R=null;M=fresh();startRun();B.assemble=0}
+ function init(){R=null;M=fresh();startRun()}
  function direct(stage,type=0,boss=null,randomWaves=false){
  R.s=stage;R.type=type;R.clear=false;R.boss=boss??(stage<4?stage*2:stage+4);R.waves=type===9?1:(randomWaves?int(2,3):2)+(type===1?1:0);resetBoard();wave()
  }
- function auto(policy,h=.08){
+ function auto(policy,h=.08,advance=stepBoard){
  let p=B.p,e=nearest(p),x=0,y=0
  if(policy&&e){
  let a=angle(p,e),d=dist(p,e)-e.r
@@ -40,7 +40,7 @@ module.exports = (fn) =>
  if(p.x<bounds.left+70)x+=1.2;if(p.x>bounds.right-70)x-=1.2
  if(p.y<bounds.top+56)y+=1.2;if(p.y>bounds.bottom-70)y-=1.2
  }
- stepBoard(h,x,y)
+ advance(h,x,y)
  }
  ;(` +
       fn.toString() +

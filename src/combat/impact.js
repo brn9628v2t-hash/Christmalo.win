@@ -10,7 +10,7 @@ function accent(a, heavy) {
     if (!heavy || B.contact.heavy || B.time !== B.contact.at) return
   }
   B.contact = { at: B.time, a, heavy }
-  B.hold = heavy ? .056 : .04
+  B.hold = heavy ? .045 : .025
 }
 function recoilOffset(e) {
   if (!e.impact) return 0

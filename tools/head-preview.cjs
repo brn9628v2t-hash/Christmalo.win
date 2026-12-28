@@ -14,7 +14,6 @@ const fs = require('node:fs')
     startRun()
     await Promise.all(roomArt.map((n) => img(n).decode()))
     roomReady()
-    while (B.assemble > 0) stepBoard(1 / 60, 0, 0)
     render()
   })
   const dir = process.argv[2]

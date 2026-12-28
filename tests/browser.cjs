@@ -55,8 +55,16 @@ const pw = require('playwright'),
   await setHeight('')
   await shot('title')
   await tap('new')
-  for (let i = 0; i < 10; i++) await page.touchscreen.tap(380, 150)
-  await page.waitForFunction(() => mode === 'play' && B.assemble <= 0 && !!source)
+  const opening = [...Array.from({ length: 6 }, (_, i) => ['prologue', i]),
+    ['graveyard', 0], ['graveyard', 1]]
+  assert.deepEqual(await Ev(() => film.scenes), opening)
+  for (const frame of opening) {
+    assert.deepEqual(await Ev(() => film.scenes[film.index]), frame)
+    await page.touchscreen.tap(380, 150)
+  }
+  await page.waitForFunction(() => mode === 'play' && !waitingForArt && B.time > 0 && !!source)
+  assert(await Ev(() => M.intro && !lastFX.rise))
+  console.log('Eight opening images end in the grave and lead straight to live play')
   assert(await Ev(() => headOnly() && images.traces.naturalWidth > 0 && R.coins === 0))
   assert.deepEqual(await Ev(() => [R.hp, stats().max]), [30, 30])
   const mapUi = await Ev(() => {
@@ -79,7 +87,7 @@ const pw = require('playwright'),
       const visible = labels.slice()
       const mapSquares = squares.slice()
       const time = B.time
-      B.time += .9
+      B.time += .62
       drawBattle()
       const centreClear = titles.length === 1 || titles[1] < 150
       B.time += 1
@@ -138,6 +146,12 @@ const pw = require('playwright'),
   assert.equal(await Ev(() => mode), 'pause')
   await tap('home')
   await page.reload()
+  const saved = await Ev(() => snapshot)
+  await tap('settings')
+  await tap('replay')
+  assert.deepEqual(await Ev(() => film.scenes), opening)
+  for (let i = 0; i < opening.length; i++) await page.touchscreen.tap(380, 150)
+  assert.deepEqual(await Ev(() => [mode, snapshot, !!lastFX.rise]), ['home', saved, false])
   await tap('continue')
   assert.deepEqual(await Ev(() => [R.hp, stats().max, ...R.body]), [30, 30, -1, -1, -1, -1])
   await page.setViewportSize({ width: 1280, height: 720 })
@@ -212,11 +226,16 @@ const pw = require('playwright'),
       resetBoard()
       Object.assign(B.p, { x: 480, y: 292 })
       Object.assign(B.focus, { x: 480, y: 292 })
-      const before = roomView(), transform = c.getTransform().toString()
-      for (let n = 0; n < (dx ? 340 : 180); n++) stepBoard(1 / 60, dx, dy)
+      const room = B, before = roomView(), transform = c.getTransform().toString()
+      // Measure a fixed distance inside the room. At running speed a fixed
+      // frame count would cross the exit and reset the camera.
+      const travel = () => (B.p.x - 480) * dx + (B.p.y - 292) * dy
+      for (let n = 0; n < 360 && B === room && travel() < (dx ? 640 : 340); n++)
+        stepBoard(1 / 60, dx, dy)
       const after = roomView()
       drawBattle()
       results.push(
+        B === room && travel() >= (dx ? 640 : 340),
         dx ? B.p.x < 0 || B.p.x > 960 : B.p.y < 0 || B.p.y > 540,
         (after.x - before.x) * dx + (after.y - before.y) * dy > 120,
         B.p.x > after.x && B.p.x < after.x + after.w &&
@@ -227,7 +246,7 @@ const pw = require('playwright'),
     stage(0)
     return results
   })
-  assert.deepEqual(scrolling, Array(16).fill(true))
+  assert.deepEqual(scrolling, Array(20).fill(true))
   console.log('Travel beyond all four former limits, camera follow and fixed HUD transform OK')
   const perspective = await Ev(() => {
     const santa = drawSanta, prop = drawSetting, foe = monster, draw = c.drawImage
@@ -394,7 +413,6 @@ const pw = require('playwright'),
       R.body = [24, 25, 6, 15]
       R.hp = 100
       stage(s)
-      B.assemble = 0
       B.en.forEach((e) => (e.wind = 0))
       B.p.walk = 1
     }, i)
@@ -444,7 +462,6 @@ const pw = require('playwright'),
           e.wind = 0
           e.hp = 0
         })
-        B.assemble = 0
         stepBoard(0.016, 0, 0)
         if (B.gap > 0) {
           B.gap = 0
@@ -496,7 +513,7 @@ const pw = require('playwright'),
     await page.setContent(html)
     await page.waitForFunction(() => images.cover.naturalWidth > 0)
     await tap('new')
-    for (let i = 0; i < 10; i++) await page.touchscreen.tap(360, 150)
+    for (let i = 0; i < opening.length; i++) await page.touchscreen.tap(360, 150)
     await page.waitForFunction(() => mode === 'play' && images.parts2.naturalWidth > 0 && source)
     assert.deepEqual(errors, [])
     console.log('inline build OK')

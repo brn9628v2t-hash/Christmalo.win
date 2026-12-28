@@ -2,15 +2,15 @@
 
 가로 화면에서 즐기는 한국어 자동 전투 로그라이트. 크리스마스 이브, 이름 없는 묘지에 버려진 산타가 자신의 몸을 다시 꿰맨다.
 
-[픽셀아트 검수판 바로 시작](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/?v=4b97ac1) · [산타와 몬스터 동작 비교](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/art_source/review_sheets/review.html?v=4b97ac1#motion) · [첫 전투 영상](docs/screens/depth-combat.mp4)
+[픽셀아트 검수판 바로 시작](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/?v=ce12073) · [산타와 몬스터 동작 비교](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/art_source/review_sheets/review.html?v=ce12073#motion) · [오프닝 마지막 장면과 첫 전투](docs/screens/opening-pace.mp4)
 
 ![타이틀](docs/screens/title.png)
 
 ## 실행하기
 압축을 풀고 `out/Christmas_in_Pieces.html`을 브라우저에서 열면 오프라인으로 실행된다. 여러 파일을 쓰는 웹 버전은 프로젝트 루트에서 `python3 -m http.server 3000`을 실행하고 http://localhost:3000 에 접속한다. iOS 파일 미리보기는 스크립트를 제한할 수 있어 웹 버전을 권한다. 현재 빌드는 검수 전 작업 폴더의 신체 시안을 사용한다.
 
-- 휴대폰을 가로로 돌린다. 오프닝은 화면을 눌러 넘긴다. 한 번 감상하면 다음 여정부터 생략된다. 설정에서 다시 볼 수 있다.
-- 왼쪽 화면을 끌거나 WASD 또는 방향키로 움직인다. 머리만 있는 동안 가까운 적에게 혀를 뻗는다. 팔을 얻으면 장착한 팔로 자동 공격한다. 붉은 문양과 투사체에서 벗어난다.
+- 휴대폰을 가로로 돌린다. 오프닝은 화면을 눌러 넘긴다. 여덟 번째 삽화를 넘기면 바로 움직일 수 있다. 한 번 감상하면 다음 여정부터 생략된다. 설정에서 다시 볼 수 있다.
+- 왼쪽 화면을 끌거나 WASD 또는 방향키로 움직인다. 클리어한 방에서는 길게 이동하면 가속한다. 머리만 있는 동안 가까운 적에게 혀를 뻗는다. 팔을 얻으면 장착한 팔로 자동 공격한다. 붉은 문양과 투사체에서 벗어난다.
 - 바닥의 물건에 다가가 획득을 누른다. 키보드에서는 E 또는 스페이스도 된다. 갈림길에서는 가시덤불이 걷힌 뒤 원하는 그림이 보이는 통로로 걸어간다. 미니맵의 산타는 현재 위치, 갈색 칸은 지나온 방, 검은색 물음표 칸은 아직 방문하지 않은 방이다.
 - 빈 곳에는 신체가 바로 붙는다. 부위 교환과 부착물 관리는 봉합실에서 한다. 도감은 발견 기록을 보존한다.
 - 우측 상단이나 Esc로 멈춘다. 전투 중 나가면 그 방의 진입 시점이 복원된다. 도감, 설정, 시도는 브라우저 출처별로 저장된다. 구버전과는 별개다.
@@ -36,9 +36,9 @@ Node 22 이상에서 `npm install`, `npm run build`, `npm test` 순서로 실행
 ## 첫 전투
 ![묘지에서 혀를 휘두르는 산타](docs/screens/depth-graveyard.jpg)
 
-[가로로 긴 방에서 첫 전투와 카메라 이동 보기](docs/screens/depth-combat.mp4)
+[구덩이에 버려진 머리에서 첫 전투까지 11초 영상 보기](docs/screens/opening-pace.mp4)
 
-[동작 비교](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/art_source/review_sheets/review.html?v=4b97ac1#motion)에서 머리, 몸통, 한 팔, 양팔, 다리, 전신 상태의 움직임과 적 6종의 처치 장면을 볼 수 있다. 같은 화면의 전투 효과 탭에서는 공격과 반응을 비교할 수 있다.
+[동작 비교](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/art_source/review_sheets/review.html?v=ce12073#motion)에서 머리, 몸통, 한 팔, 양팔, 다리, 전신 상태의 움직임과 적 6종의 처치 장면을 볼 수 있다. 같은 화면의 전투 효과 탭에서는 공격과 반응을 비교할 수 있다.
 
 새 여정과 부활은 체력 30/30의 산타 머리로 시작한다. 착지하면서 남기는 핏자국은 피해를 주지 않는다. 처치한 적의 단추는 즉시 합산된다. 첫 전투 보상인 팔을 챙긴 뒤 빛나는 길을 따라간다. 두 번째 전투에서 몸통을 얻을 기회가 있다. 이어하기는 이전에 장착한 신체를 유지한다.
 

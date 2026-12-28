@@ -167,7 +167,7 @@ require('./engine.cjs')(() => {
             break
           case 74:
             B.time = 8.2
-            approx(speed(), 125 * 0.162 * 1.5)
+            approx(speed(), 125 * 0.2025 * 1.5)
             break
           case 76:
             trail()
@@ -185,11 +185,11 @@ require('./engine.cjs')(() => {
             break
           case 93:
             p.run = 2
-            approx(speed(), 125 * 0.162 * 1.13)
+            approx(speed(), 125 * 0.2025 * 1.13)
             break
           case 94:
             p.slow = 1
-            approx(speed(), 125 * 0.162 * 0.916)
+            approx(speed(), 125 * 0.2025 * 0.916)
             break
           default:
             assert.fail('unverified legs')
@@ -218,7 +218,7 @@ require('./engine.cjs')(() => {
             break
           case 70:
             fire()
-            approx(B.cd[k], 0.56)
+            approx(B.cd[k], 0.63 / 1.25)
             break
           case 71:
             struck()
@@ -280,7 +280,7 @@ require('./engine.cjs')(() => {
           break
         case 2:
           fire()
-          approx(B.cd[1], 0.7 / 1.1)
+          approx(B.cd[1], 0.63 / 1.1)
           break
         case 3:
           approx(stats().speed, 135)
@@ -294,7 +294,7 @@ require('./engine.cjs')(() => {
           approx(R.hp, 50.5)
           break
         case 6:
-          approx(fire().speed, 506)
+          approx(fire().speed, 598)
           break
         case 7:
           status(e, 6, 10)
@@ -350,7 +350,7 @@ require('./engine.cjs')(() => {
           break
         case 18:
           fire()
-          approx(B.cd[1], 0.56)
+          approx(B.cd[1], 0.63 / 1.25)
           break
         case 19:
           approx(stats().max, 160)
@@ -487,7 +487,7 @@ require('./engine.cjs')(() => {
           break
         case 48:
           p.run = 2
-          approx(speed(), 125 * 0.162 * 1.13)
+          approx(speed(), 125 * 0.2025 * 1.13)
           break
         case 49:
           assert.equal(trail().id, 5)

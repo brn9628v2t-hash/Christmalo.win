@@ -340,7 +340,7 @@
 | heads-5 | assets/characters/heads.webp #5 | 광선 | 생성 · 연결 |
 | heads-6 | assets/characters/heads.webp #6 | 피격 | 생성 · 연결 |
 | heads-7 | assets/characters/heads.webp #7 | 사망 | 생성 · 연결 |
-| heads-8 | assets/characters/heads.webp #8 | 부활 | 생성 · 연결 |
+| heads-8 | assets/characters/heads.webp #8 | 부활 | 시트 수록 · 예비 |
 | strikes-0 | assets/ui/strikes.webp #0 | 타격광 | 생성 · 연결 |
 | strikes-1 | assets/ui/strikes.webp #1 | 잉크방울 | 생성 · 연결 |
 | strikes-2 | assets/ui/strikes.webp #2 | 리본 | 생성 · 연결 |
@@ -463,12 +463,12 @@
 | prologue-3 | assets/story/prologue.webp #3 | 방문 | 생성 · 연결 |
 | prologue-4 | assets/story/prologue.webp #4 | 습격 | 생성 · 연결 |
 | prologue-5 | assets/story/prologue.webp #5 | 폭우 | 생성 · 연결 |
-| graveyard-0 | assets/story/graveyard.webp #0 | 투척 | 생성 · 연결 |
-| graveyard-1 | assets/story/graveyard.webp #1 | 사체 | 생성 · 연결 |
-| graveyard-2 | assets/story/graveyard.webp #2 | 출토 | 생성 · 연결 |
-| graveyard-3 | assets/story/graveyard.webp #3 | 묘지 | 생성 · 연결 |
-| graveyard-4 | assets/story/graveyard.webp #4 | 그림자 | 생성 · 연결 |
-| graveyard-5 | assets/story/graveyard.webp #5 | 회수 | 생성 · 연결 |
+| graveyard-0 | assets/story/graveyard.webp #0 | 투척 | 오프닝 · 사망 |
+| graveyard-1 | assets/story/graveyard.webp #1 | 구덩이 | 오프닝 마지막 · 사망 |
+| graveyard-2 | assets/story/graveyard.webp #2 | 출토 | 사망 후 부활 전용 |
+| graveyard-3 | assets/story/graveyard.webp #3 | 묘지 | 시트 수록 · 예비 |
+| graveyard-4 | assets/story/graveyard.webp #4 | 그림자 | 사망 전용 |
+| graveyard-5 | assets/story/graveyard.webp #5 | 회수 | 사망 전용 |
 | finale-0 | assets/story/finale.webp #0 | 복귀 | 생성 · 연결 |
 | finale-1 | assets/story/finale.webp #1 | 고정된미소 | 생성 · 연결 |
 | finale-2 | assets/story/finale.webp #2 | 복종 | 생성 · 연결 |

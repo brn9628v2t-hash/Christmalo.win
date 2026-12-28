@@ -189,7 +189,7 @@ function pause() {
         s.max +
         ' · 속도 ' +
         Math.round(s.speed) +
-        (headOnly() ? '<br>혀 공격 · 피해 17 · 0.8초 간격' : '') +
+        (headOnly() ? '<br>혀 공격 · 피해 17 · ' + lashInterval + '초 간격' : '') +
         '<br>공격력 ×' +
         power().toFixed(2) +
         ' · 공속 ×' +
@@ -300,14 +300,20 @@ function story(kind, watch = false) {
   notice = ''
   until = 0
   toast.textContent = ''
-  let scenes =
+  // Leave the head in the earth. The emergence belongs to the death story.
+  const scenes =
     kind === 'opening'
-      ? times(10, (i) => [i < 6 ? 'prologue' : 'graveyard', i % 6])
+      ? [...times(6, (i) => ['prologue', i]), ['graveyard', 0], ['graveyard', 1]]
       : kind === 'death'
         ? [4, 5, 1, 0, 2].map((i) => ['graveyard', i])
         : times(6, (i) => ['finale', i])
   film = { kind, scenes, index: 0, at: clock, watch }
   scenes.forEach(([n]) => img(n))
+  if (kind === 'opening' && !watch) {
+    // Start loading the first room while the player reads the opening.
+    img('field0')
+    loadArt()
+  }
   music(kind === 'ending' ? 'ending' : kind === 'death' ? 'grave' : 'opening')
   screen('story', '')
 }
@@ -334,8 +340,8 @@ function turn() {
   }
   sound(
     f.kind === 'opening'
-      ? { 3: 'door', 4: 'hit', 5: 'thunder', 6: 'rain', 8: 'rise' }[f.index] || 'page'
-      : 'page',
+      ? { 3: 'door', 4: 'hit', 5: 'thunder', 6: 'rain' }[f.index] || 'page'
+      : f.kind === 'death' && f.scenes[f.index][1] === 2 ? 'rise' : 'page',
   )
 }
 function act(id) {
