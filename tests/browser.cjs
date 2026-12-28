@@ -153,7 +153,25 @@ const pw = require('playwright'),
   for (let i = 0; i < opening.length; i++) await page.touchscreen.tap(380, 150)
   assert.deepEqual(await Ev(() => [mode, snapshot, !!lastFX.rise]), ['home', saved, false])
   await tap('continue')
+  assert.equal(await Ev(() => mode), 'play')
   assert.deepEqual(await Ev(() => [R.hp, stats().max, ...R.body]), [30, 30, -1, -1, -1, -1])
+  // A returning player may have both a saved run and the intro flag.
+  await page.reload()
+  assert(await Ev(() => M.intro && !!R))
+  await tap('new')
+  assert.equal(await Ev(() => mode), 'confirm')
+  await tap('begin')
+  assert.deepEqual(await Ev(() => [mode, film.kind, film.watch, film.index, film.scenes]),
+    ['story', 'opening', false, 0, opening])
+  await page.waitForFunction(() => images.prologue.naturalWidth && clock - film.at > .3)
+  assert(await Ev(() => {
+    const pixels = c.getImageData(cv.width / 2 - 40, cv.height / 2 - 40, 80, 80).data
+    return pixels.some((value, i) => i % 4 === 0 && value > 80)
+  }))
+  for (let i = 0; i < opening.length; i++) await page.touchscreen.tap(380, 150)
+  await page.waitForFunction(() => mode === 'play' && !waitingForArt)
+  assert(await Ev(() => headOnly() && R.hp === 30 && M.runs === 2 && !lastFX.rise))
+  console.log('Returning player sees the first illustration and all eight scenes on confirmed New Game')
   await page.setViewportSize({ width: 1280, height: 720 })
   await Ev(async () => {
     await Promise.all(
@@ -487,6 +505,13 @@ const pw = require('playwright'),
   for (let i = 0; i < 6; i++) await page.touchscreen.tap(465, 180)
   assert.equal(await Ev(() => mode), 'credits')
   await tap('home')
+  assert(await Ev(() => M.intro && !R))
+  await tap('new')
+  assert.deepEqual(await Ev(() => [mode, film.kind, film.index, film.scenes[0]]),
+    ['story', 'opening', 0, ['prologue', 0]])
+  await page.keyboard.press('Escape')
+  assert.equal(await Ev(() => mode), 'play')
+  await page.reload()
   await tap('book')
   await shot('book')
   let clips = await Ev(async () => {
