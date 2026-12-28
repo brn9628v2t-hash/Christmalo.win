@@ -9882,10 +9882,8 @@ function act(id) {
           btn('home', '취소'),
       ),
     )
-  if (a === 'new' || a === 'begin') {
-    if (M.intro) return startRun()
-    return story('opening')
-  }
+  // A prior viewing enables manual skipping, never automatic skipping.
+  if (a === 'new' || a === 'begin') return story('opening')
   if (a === 'retry') {
     for (const n of roomArt) if (!images[n]?.naturalWidth) delete images[n]
     return play()
