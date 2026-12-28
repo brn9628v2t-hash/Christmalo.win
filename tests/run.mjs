@@ -9,7 +9,7 @@ const sample = await pixels(sharp({ create: {
 } }))
 const rgb = await sharp(sample).raw().toBuffer()
 assert(Math.abs(rgb[0] - rgb[2] - 150 * .82) <= 5)
-const sheets = { heads: 9, foes: 36, boss: 12, props: 16, parts0: 12, parts1: 12, parts2: 12, parts3: 12 }
+const sheets = { heads: 9, foes: 36, boss: 12, props: 16, winter: 16, parts0: 12, parts1: 12, parts2: 12, parts3: 12 }
 for (const [name, count] of Object.entries(sheets)) {
   const { metadata, size, cols, rows } = require('../art_source/metadata/' + name + '.json')
   assert.equal(metadata.length, count)

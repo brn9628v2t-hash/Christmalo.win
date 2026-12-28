@@ -51,26 +51,26 @@ function scenery() {
     c.globalAlpha = 1
   }
   drawExits()
-  for (const prop of roomSetting()) {
-    if (prop.light) {
-      const light = prop.light
-      glow(light.x, prop.y, 145 * light.strength, .42 * flicker(prop.x), .58)
-    }
-    if (prop.obstacle) soft(prop, 41)
-  }
+  groundMist()
+  floorLights()
   drawStains()
 }
 function followImpact(p) {
   const offset = pushWeight(p)
   if (offset) c.translate(p.push.x * offset, p.push.y * offset)
+  const kick = recoilOffset(p)
+  if (kick) c.translate(Math.cos(p.impact.a) * kick, Math.sin(p.impact.a) * groundScale * kick)
 }
-function monster(e) {
+function enemySize(e) {
   let w = e.boss
     ? [153, 179, 162, 185, 148, 158, 151, 177, 172, 185][R.boss]
     : e.big
       ? 114
       : [67, 64, 65, 49, 77, 92][e.kind]
-  w *= e.big ? 1.28 : 1.47
+  return w * (e.big ? 1.28 : 1.47)
+}
+function monster(e) {
+  const w = enemySize(e)
   if (e.wind > 0) {
     c.save()
     c.globalAlpha *= ease(e.wind / .42)
@@ -84,7 +84,8 @@ function monster(e) {
   c.save()
   followImpact(e)
   if (e.gone) c.globalAlpha *= 1 - ease((B.time - e.fellAt) / .26)
-  soft({ x: e.x, y }, w * 0.35)
+  const floats = ['skull', 'float', 'wing'].includes(monsterRig[e.art][0])
+  soft({ x: e.x, y }, w * (floats ? .27 - .031 * Math.sin(e.motionTime * 3.55 + e.seq) : .35))
   if (e.rush > .05 && !e.gone) {
     c.save()
     c.translate(e.x, e.y)
@@ -164,11 +165,11 @@ function drawBattle() {
   for (let d of R.drops) {
     upright(d.y, () => drawDrop(d))
   }
-  drawSceneDepth()
+  drawSceneDepth(view)
   drawCombatEffects(p)
   c.restore()
   darkenCorners()
-  if ([0, 2, 4].includes(R.s)) snow(50)
+  wind(view)
   edgeHints(view)
   hud(view)
   if (B.titleIntro && mode === 'play') chapterTitle()
@@ -207,7 +208,7 @@ function drawSanta() {
       R.body,
       p.x,
       p.y + 24,
-      R.body[3] < 0 || R.body[0] < 0 ? 1.64 : 1.49,
+      R.body[3] < 0 || R.body[0] < 0 ? 1.82 : 1.66,
       B.time,
       p.pace,
       B.attack,
@@ -251,7 +252,10 @@ function drawCombatEffects(p) {
       )
     }
   for (const q of B.shots) if (!q.enemy) drawProjectile(q, B.time)
-  for (const f of B.fx) drawEffect(f)
+  for (const f of B.fx) {
+    if (f.kind === 'fall') upright(f.y, () => drawEffect(f))
+    else drawEffect(f)
+  }
   for (const f of B.fx) {
     if (!f.text) continue
     const t = 1 - f.life / f.ttl
@@ -265,15 +269,28 @@ function drawCombatEffects(p) {
 function chapterTitle() {
   if (B.titleAt === undefined) B.titleAt = B.time
   const elapsed = B.time - B.titleAt
-  const opacity = clamp((3.4 - elapsed) / 1.8, 0, 1)
+  // B.time stays still during the opening pose. Clear the centre before
+  // the first enemies finish materialising at 0.9 seconds.
+  const still = reducedMotion.matches
+  const lift = still ? 0 : ease(elapsed / .7)
+  const opacity = 1 - (still ? ease(elapsed / .8) : ease((elapsed - .44) / 1.36))
   if (opacity > 0) {
     c.save()
     c.globalAlpha = opacity
-    c.fillStyle = '#100b0abb'
-    c.fillRect(screenWidth / 2 - 234, 219, 468, 64)
-    ink('1장 이름 없는 묘지', screenWidth / 2, 251, 33)
+    const x = screenWidth / 2, y = Math.round(251 - 124 * lift)
+    const wash = c.createRadialGradient(x, 0, 0, x, 0, 264)
+    wash.addColorStop(0, '#100b19c9')
+    wash.addColorStop(.56, '#100b1991')
+    wash.addColorStop(1, '#100b1900')
+    c.save()
+    c.translate(0, y)
+    c.scale(1, .21)
+    c.fillStyle = wash
+    c.fillRect(x - 264, -264, 528, 528)
     c.restore()
-  } else if (elapsed >= 3.4) B.titleIntro = false
+    ink('1장 이름 없는 묘지', x, y, Math.round(33 - 5 * lift))
+    c.restore()
+  } else B.titleIntro = false
 }
 function drawStory() {
   let f = film,

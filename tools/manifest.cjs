@@ -23,6 +23,7 @@ function add(id, name, kind, cell = '', state = '생성 · 빌드 연결') {
     ' |\n'
 }
 const namedSheets = {
+  winter: '사선 돌담과 계단, 전경, 낙엽 및 재질별 파편 16종',
   props: '픽셀 지형 장식, 등불 및 화면 표시 16종',
   lodge: '휴식 공간',
   heads: '산타 표정 9종 · 열매, 잎과 금색 방울 제거',
@@ -45,6 +46,7 @@ rules.items.forEach(({ name }, i) => add('I' + i, 'items' + ((i / 25) | 0), name
 foeNames.forEach((n, i) => add('E' + i, i < 36 ? 'foes' : 'boss', n, i < 36 ? i : i - 36))
 events.forEach(([n], i) => add('V' + i, 'events' + ((i / 15) | 0), n, i % 15))
 for (let [sheet, list] of Object.entries({
+  winter: '눈덮인돌담 석조계단 철책 양초 무성한가지 묘비무리 관목 매달린등불 단풍잎 참나무잎 뼈 나무조각 과자조각 톱니바퀴 얼음조각 천조각',
   props: '눈덮인묘비 붉은관 등불기둥 가로등 철책 고목 가시덤불 십자가 심장 단추 일시정지 등불 호박 선물 전나무 수정',
   traces: '늘어나는혀 착지핏자국 구형돌길',
   passages: '묘지계단 가시덤불 설원계단 뿌리계단',

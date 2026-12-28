@@ -1,7 +1,11 @@
+function faceDirection(p) {
+  const dx = B.tongue ? B.tongue.x - p.x : 0
+  return Math.abs(dx) > 12 ? Math.sign(dx) : p.facing || 1
+}
 function combatFace(face) {
   const m = B.tongue
   if (!m || B.dead || B.assemble > 0) return face
-  if (m.type === 'beam') return 5
+  if (m.type === 'beam') return m.t > .09 ? 5 : 0
   if (m.type === 'bite') return m.t < .15 ? 4 : 0
   return 3
 }
@@ -12,19 +16,19 @@ function drawHead(p, face) {
   const death = B.dead ? ease(1 - B.dead / 1.25) : 0
   const tilt = (.031 * Math.sin(B.time * 4.2) + .12 * hop * p.lean) * (1 - squash) + death * .94
   const pose = combatFace(face)
-  const size = 98
+  const size = 109
   const scale = size / 76
   const floor = p.y + 23 - hop * 27 - 48 * Math.sin(Math.PI * rising)
   const bite = move?.type === 'bite' ? Math.sin(Math.PI * clamp(move.t / .3, 0, 1)) ** 2 : 0
   const lunge = bite ? vec(p, angle(p, move), 16 * bite) : p
   const x = lunge.x + 2 * p.lean * hop, nose = floor - (42 - 21 * squash) * scale + lunge.y - p.y
-  const dir = p.facing || 1
-  soft({ x: p.x, y: p.y + 23 }, 38 - 11 * hop + 5 * squash)
+  const dir = faceDirection(p)
+  soft({ x: p.x, y: p.y + 23 }, 42 - 15 * hop + 5 * squash)
   c.save()
   c.translate(x, nose)
   c.rotate(tilt)
   c.scale(dir * scale, scale)
-  santaFace(c, pose, squash)
+  santaFace(c, pose, squash, B.time, dir * p.lean, Math.sin(B.hop * tau))
   c.restore()
   drawHeadStrike(x + dir * .1 * size * Math.cos(tilt), nose + dir * .1 * size * Math.sin(tilt), size, tilt)
 }
@@ -34,7 +38,7 @@ function drawHeadStrike(x,y,size,tilt) {
   const ground = B.p.y + 23
   // The face is upright but targets are on the floor. Convert the visual
   // end point into the same space as the nose without moving the hitbox.
-  paintHeadAttack({ ...m, y: ground + (m.y - ground) * groundScale }, x, y, size, tilt)
+  paintHeadAttack({ ...m, facing: faceDirection(B.p), y: ground + (m.y - ground) * groundScale }, x, y, size, tilt)
 }
 function paintHeadAttack(m, x, y, size, tilt) {
   const anchor = (u,v) => ({
@@ -42,7 +46,7 @@ function paintHeadAttack(m, x, y, size, tilt) {
     y:y+size*(u*Math.sin(tilt)+v*Math.cos(tilt))
   })
   if (m.type === 'lash') {
-    const sweep = clamp((m.t-.15)*6,-1,1)*.65
+    const sweep = m.t < .15 ? -.60 * (1 - ease(m.t / .15)) : .48 * ease((m.t - .18) / .2)
     const mouth = anchor(0,.13)
     drawTongue(mouth,{...vec(mouth,angle(mouth,m)+sweep,dist(mouth,m)),t:m.t})
     return
@@ -62,10 +66,24 @@ function paintHeadAttack(m, x, y, size, tilt) {
     c.restore()
     return
   }
-  // The two engraved rays ignite on the same tick as the piercing hit.
+  // Both eyes charge before the piercing hit, even when running away.
   const charge = ease(m.t / .24), fade = ease((.4 - m.t) / .11)
   for (const side of [-1, 1]) {
-    const eye = anchor(side * .115, -.065)
+    const eye = anchor((side * .126 - .019) * (m.facing || 1), -.07)
+    const heat = charge * fade
+    if (heat > 0) {
+      c.save()
+      c.globalCompositeOperation = 'lighter'
+      const r = size * (.08 + .16 * heat)
+      const light = c.createRadialGradient(eye.x, eye.y, 0, eye.x, eye.y, r)
+      light.addColorStop(0, '#ffb45c')
+      light.addColorStop(.28, '#fb2a16cd')
+      light.addColorStop(1, '#d8171000')
+      c.globalAlpha *= heat
+      c.fillStyle = light
+      c.fillRect(eye.x - r, eye.y - r, r * 2, r * 2)
+      c.restore()
+    }
     if (m.t >= .24) {
       const length = dist(eye, m)
       c.save()
@@ -81,7 +99,7 @@ function paintHeadAttack(m, x, y, size, tilt) {
 }
 function drawTongue(mouth, lash) {
   const t = lash.t
-  const extension = ease(t / .15) * ease((.4 - t) / .2)
+  const extension = ease(t / .15) * ease((.4 - t) / .21)
   const length = dist(mouth, lash) * extension
   const a = tile('traces', 0)
   if (!a || length < 2) return
@@ -89,7 +107,13 @@ function drawTongue(mouth, lash) {
   const segments = Math.max(2, Math.ceil(length / 12))
   const bend = Math.min(length * .12, 14) * Math.cos(13 * t)
     + Math.max(0, -Math.sin(angle(mouth, lash) * 2)) * Math.min(18, length * .14)
-  const thickness = 9 + 3 * extension
+  // A travelling kink runs back to the mouth once the tip makes contact.
+  const recoil = ease((t - .14) / .06) * ease((.36 - t) / .13)
+  function arc(u) {
+    return Math.sin(Math.PI * u) * (bend + recoil * Math.min(18, .14 * length)
+      * Math.sin(tau * (u + (t - .15) * 4)))
+  }
+  const thickness = 9 + 3 * extension + 2 * recoil
   c.save()
   c.translate(mouth.x, mouth.y)
   c.rotate(angle(mouth, lash))
@@ -104,8 +128,8 @@ function drawTongue(mouth, lash) {
   // Arc endpoints remain pinned to the mouth and contact point.
   for (let j = 0; j < segments; j++) {
     const u = j / segments, v = (j + 1) / segments
-    const start = bend * Math.sin(Math.PI * u)
-    const dy = bend * Math.sin(Math.PI * v) - start, dx = length / segments
+    const start = arc(u)
+    const dy = arc(v) - start, dx = length / segments
     c.save()
     c.translate(length * u, start)
     c.rotate(Math.atan2(dy, dx))

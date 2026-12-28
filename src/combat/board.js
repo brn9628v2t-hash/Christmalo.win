@@ -354,7 +354,7 @@ function hopHead(h) {
     return
   }
   if (B.dead) return
-  B.hop += h / .9
+  B.hop += h / (headOnly() ? .9 : 1.05)
   if (B.hop < 1) return
   B.hop -= 1
   B.landing = Math.max(0, .18 - .9 * B.hop)

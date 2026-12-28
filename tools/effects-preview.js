@@ -52,7 +52,8 @@ function showEffects(time) {
     cv.width = width
     cv.height = totalHeight
   }
-  c.fillStyle = '#191813'
+  c.imageSmoothingEnabled = false
+  c.fillStyle = '#191324'
   c.fillRect(0, 0, width, totalHeight)
   function title(label, y) {
     c.font = 'bold 32px serif'
@@ -69,7 +70,7 @@ function showEffects(time) {
     c.beginPath()
     c.rect(0, 0, 472, 221)
     c.clip()
-    c.drawImage(images.field0, 440, 260, 720, 340, 0, 0, 472, 221)
+    c.drawImage(images.field0, 141, 90, 336, 157, 0, 0, 472, 221)
     c.scale(1.58, 1.58)
     effectExample(i, time * .52)
     c.restore()

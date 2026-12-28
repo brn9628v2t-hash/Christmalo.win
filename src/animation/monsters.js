@@ -1,7 +1,7 @@
 // Values are fractions of the ink bounds returned by tile(). Neck and hip
 // positions follow the actual illustrations, including the eleven large figures.
 const monsterRig = [
-  ['walk', .42, .68], ['float', .47], ['walk', .43, .7], ['wing', .37], ['float', .34], ['root', .52],
+  ['crawl', .46, .64], ['skull', .47], ['limp', .43, .7], ['wing', .37], ['float', .34], ['root', .52],
   ['spider', .28], ['root', .35], ['walk', .49, .72], ['walk', .31, .65], ['wing', .35], ['walk', .26, .67],
   ['walk', .34, .59], ['rock', .35], ['walk', .37, .66], ['walk', .25, .74], ['walk', .38, .66], ['walk', .32, .7],
   ['walk', .34, .62], ['march', .41, .62], ['march', .29, .64], ['roll', .35], ['march', .35, .65], ['march', .26, .65],
@@ -29,8 +29,11 @@ function monsterPose(e, a, width, ground, yaw, facing, breadth, opacity) {
   const [style, neck, hip] = monsterRig[e.art]
   const bird = style === 'wing', ghost = style === 'float', spider = style === 'spider'
   const beast = style === 'beast', march = style === 'march'
-  const beat = e.motionTime * (e.big ? 2.55 : 3.55) + e.seq
-  const breath = Math.sin(beat), cycle = e.stride + e.seq
+  const root = style === 'root', skull = style === 'skull', limp = style === 'limp'
+  const beat = e.motionTime * (e.big ? 2.55 : 3.55) * (.91 + (e.art % 7) * .03) + e.seq
+  const breath = Math.sin(beat)
+  const phase = e.stride * (root ? .76 : beast ? 1.21 : 1) + e.seq
+  const cycle = limp ? phase + .46 * Math.sin(phase) : phase
   const stride = Math.sin(cycle), pace = e.pace
   const swing = (march ? 1.2 - .2 * stride ** 2 : 1) * stride * pace
   const weight = stride * stride * pace
@@ -41,7 +44,8 @@ function monsterPose(e, a, width, ground, yaw, facing, breadth, opacity) {
   const rush = e.rush || 0, flinch = e.recoil || 0
   const tilt = prep * .105 - strike * .16 + flinch * .16 - rush * .14
   const flap = Math.sin(e.motionTime * (e.art === 10 ? 14 : 10) + e.seq)
-  const float = bird ? 10 + 3 * breath - 2.4 * flap : ghost ? 9 + 5 * breath : 0
+  const float = bird ? 12 + 3 * breath - 2.4 * flap : ghost ? 10 + 6 * breath :
+    skull ? 13 + 5 * breath + 3 * Math.sin(beat * 1.63) + 6 * prep - 7 * strike : 0
   const lean = tilt * yaw * facing
   const bob = hip ? h * weight * (beast ? .051 : march ? .04 : .031) : 0
   const fall = e.gone ? ease((B.time - e.fellAt) / .26) : 0
@@ -59,7 +63,42 @@ function monsterPose(e, a, width, ground, yaw, facing, breadth, opacity) {
       (l-px)*w, (t-py)*h, (r-l)*w, (b-t)*h)
     c.restore()
   }
-  if (bird || spider) {
+  if (style === 'crawl' || root) {
+    // Alternate planted claws/roots. The top follows a fraction of a
+    // stride later, so the fingers reach before the skull comes forward.
+    const split = root ? .71 : hip
+    for (const side of [-1, 1]) {
+      const bend = side * swing * (root ? .18 : .31)
+      const lift = Math.max(0, side * Math.cos(cycle)) ** 2 * pace
+      piece(side < 0 ? 0 : .49, split - .045, side < 0 ? .51 : 1, 1,
+        .5 + side * .16, split, bend, h * lift * (root ? .083 : .117))
+    }
+    const roll = Math.sin(cycle - .45) * pace
+    const heave = h * (.026 * breath + .03 * weight - .043 * prep + .04 * strike)
+    c.translate(.028 * w * roll, 0)
+    piece(0, neck - .028, 1, split + .05, .5, split, lean + .06 * roll, heave * .41)
+    piece(0, 0, 1, neck + .036, .5, neck,
+      lean * 1.1 + .061 * Math.sin(beat - .57) + .08 * Math.sin(cycle - .83) * pace, heave)
+  } else if (skull) {
+    // Tip the antlers back during anticipation and dive into the shot.
+    c.translate(3 * Math.sin(beat * 1.5), -.52 * h)
+    c.rotate(.077 * breath - .28 * prep + .37 * strike + .12 * flinch)
+    c.drawImage(im, x, y, sw, sh, -w / 2, -.48 * h, w, h)
+  } else if (ghost) {
+    // The head leads, the three sections of the shroud follow in sequence.
+    c.rotate(lean + .065 * breath)
+    for (let i = 3; i >= 1; i--) {
+      const from = neck + (1 - neck) * (i - 1) / 3
+      const to = neck + (1 - neck) * i / 3
+      const wave = Math.sin(beat - i * .74)
+      c.save()
+      c.globalAlpha *= 1 - .044 * i * (1 + wave)
+      c.translate(.013 * i * w * wave, 0)
+      piece(0, from - .027, 1, Math.min(1, to + .022), .5, from, .025 * i * wave)
+      c.restore()
+    }
+    piece(0, 0, 1, neck + .028, .5, neck, .055 * breath, -h * .025 * prep)
+  } else if (bird || spider) {
     c.rotate(lean * .64 + .024 * breath + .029 * swing)
     for (const side of [-1, 1]) {
       const joint = .5 + side * (.5 - neck)
@@ -75,18 +114,19 @@ function monsterPose(e, a, width, ground, yaw, facing, breadth, opacity) {
       // The planted foot carries the body while the other clears the ground.
       for (const side of [-1, 1]) {
         const lift = Math.max(0, side * Math.cos(cycle)) ** 2 * pace
-        const bend = side * swing * (beast ? .26 : march ? .21 : .17)
+        const drag = limp && side < 0
+        const bend = side * swing * (drag ? .055 : beast ? .26 : march ? .21 : .17)
         piece(side < 0 ? 0 : .5, hip - .03, side < 0 ? .5 : 1, 1,
-          .5 + side * .18, hip, bend, lift * h * (march ? .1 : .071))
+          .5 + side * .18, hip, bend, lift * h * (drag ? .012 : march ? .103 : .071))
       }
     }
-    const sway = style === 'root' ? .059 : style === 'rock' ? .063 : ghost ? .075 : .027
+    const sway = style === 'rock' ? .063 : limp ? .068 : .027
     const pivot = hip || 1
     const wheel = style === 'roll' ? Math.sin(cycle * 2) * pace : 0
-    const shift = hip ? swing * w * .021 : ghost ? Math.sin(beat + .8) * w * .035 : 0
+    const shift = hip ? swing * w * (limp ? .038 : .021) : 0
     const rise = bob + h * (.013 * breath - .038 * prep + .022 * strike + .012 * wheel)
     c.translate(shift, (pivot - 1) * h)
-    c.rotate(sway * breath - .034 * swing + lean)
+    c.rotate(sway * breath - (limp ? .102 : .034) * swing + lean)
     c.translate(0, (1 - pivot) * h)
     piece(0, neck - .024, 1, hip ? hip + .041 : 1, .5, pivot, 0, hip ? rise * .55 : 0)
     const nod = .043 * Math.sin(beat - .55) + .036 * swing + .28 * lean

@@ -196,4 +196,38 @@ require('./engine.cjs')(() => {
   assert.equal(B.fallen.length, 0)
   assert.equal(B.attack[1], 0)
   console.log('Stride at 30/60/120 Hz, wall stop, chained impacts and post-battle recovery OK')
+  for (const hz of [30, 60, 120]) {
+    init()
+    B.gap = 5
+    B.en = []
+    accent(0, false)
+    assert.equal(B.hold, .04)
+    accent(Math.PI, true)
+    assert.equal(B.hold, .056)
+    advancePlay(.04, 0, 0)
+    assert.equal(B.time, 0)
+    assert.equal(B.gap, 5)
+    for (let i = 0; i < hz / 2; i++) {
+      if (i === 3) accent(0, false)
+      advancePlay(1 / hz, 0, 0)
+    }
+    assert(Math.abs(B.time - .484) < 1e-7)
+    accent(0, true)
+    advancePlay(.03, 0, 0, true)
+    assert(Math.abs(B.time - .514) < 1e-7)
+  }
+  init()
+  B.en = []
+  enemy(5, false, false, { x: B.p.x + 120, y: B.p.y })
+  const tree = B.en[0]
+  tree.wind = 0
+  hit(tree, 1, -1, -1, Math.PI)
+  B.time += .055
+  assert(recoilOffset(tree) > 0 && tree.impact.a === Math.PI)
+  B.time += .2
+  assert.equal(recoilOffset(tree), 0)
+  tree.hp = 0
+  kills()
+  assert(B.fx.some(f => f.kind === 'fall' && f.art === 5))
+  console.log('Hit pause timing, reduced motion, recoil and enemy-specific debris OK')
 })

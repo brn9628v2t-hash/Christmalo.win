@@ -93,15 +93,49 @@ function scatter(f, t, image, count, radius, size, spread = tau, gravity = 0) {
       size * (1 + .26 * Math.sin(turn)) * (1 - .42 * t), turn + t * (i % 2 ? 4 : -4), 1 - ease((t - .53) / .47))
   }
 }
+// One entry per bestiary ID. Bones, bark, cookie, brass, ice and cloth
+// use winter cells 10–15. Wraiths dissolve, birds shed feathers.
+const remains = [
+  10, 10, 15, 'wing', 'mist', 11, 11, 11, 8, 10, 'wing', 10,
+  12, 14, 15, 15, 12, 8, 15, 11, 13, 13, 13, 12,
+  10, 14, 14, 'mist', 14, 13, 15, 'wing', 'mist', 11, 'mist', 14,
+  10, 10, 10, 15, 15, 12, 15, 13, 14, 'mist', 13,
+]
+function drawRemains(f, t) {
+  const material = remains[f.art] ?? 10
+  const s = f.size
+  const mist = material === 'mist', light = mist || material === 'wing' || material === 15 || material === 8
+  const count = f.light ? 3 : s > 115 ? 12 : 7
+  mark(marks.smoke, 0, -s * (.29 + .28 * t), s * (.62 + .78 * t), -.22 * t, (mist ? .9 : .43) * (1 - t))
+  for (let j = 0; j < count; j++) {
+    const spin = j % 2 ? 1 : -1
+    const phase = j * 2.4 + f.art * .27
+    const r = s * (.37 + .28 * Math.sin(phase * 2 + 1) ** 2)
+    const u = Math.min(1, t * (1 + .1 * Math.cos(phase)))
+    const spread = 1 - (1 - u) ** 2
+    const x = (r * Math.cos(phase) + .29 * s * Math.cos(f.a)) * spread
+    const y = (r * .49 * Math.sin(phase) + .21 * s * Math.sin(f.a)) * spread
+    // The first arc lands at 70%. Hard material bounces once on the floor.
+    const flight = u / .7, bounce = (u - .7) / .26
+    const lift = light ? .23 + .22 * Math.sin(u * Math.PI) + (mist ? u : -.12 * u)
+      : u < .7 ? (.18 + 1.32 * flight) * (1 - flight) : Math.max(0, .29 * bounce * (1 - bounce))
+    const z = (.17 + .105 * (j % 3) / 2) * Math.min(s, 106)
+    const turn = phase + spin * (light ? 3.1 : 5.5) * spread
+    c.save()
+    c.globalAlpha *= 1 - ease((u - .64) / .36)
+    if (mist || material === 'wing') {
+      mark(mist ? marks.smoke : marks.feather, x, y - s * lift, mist ? z * 2.3 : z, turn, .85)
+    } else {
+      stamp(c, 'winter', material, x, y - s * lift, z, z, turn)
+    }
+    c.restore()
+  }
+}
 function drawImpact(f, t) {
-  const death = f.kind === 'fall', hurt = f.kind === 'hurt'
+  const hurt = f.kind === 'hurt'
   const s = f.size, kick = 1 - (1 - t) ** 4
   if (f.kind === 'lash' || f.kind === 'beam' || f.kind === 'bite') c.translate(0, -18)
-  if (death) {
-    mark(marks.smoke, 0, -14 * t, s * (.35 + .55 * kick), -.22 * t, .74 * (1 - t))
-    scatter(f, t, marks.feather, 5, .85 * s, 17, tau, s * .32)
-    return
-  }
+  if (f.kind === 'fall') return drawRemains(f, t)
   if (f.kind !== 'beam') {
     const r = kick * s * .35
     mark(marks.spatter, r * Math.cos(f.a), r * Math.sin(f.a), s * (1.25 * kick),

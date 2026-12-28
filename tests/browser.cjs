@@ -61,9 +61,13 @@ const pw = require('playwright'),
   assert.deepEqual(await Ev(() => [R.hp, stats().max]), [30, 30])
   const mapUi = await Ev(() => {
     const originalInk = ink, originalFill = c.fillRect
-    const labels = [], squares = []
+    const labels = [], squares = [], titles = []
     try {
-      ink = (label, ...args) => { labels.push(label); originalInk(label, ...args) }
+      ink = (label, ...args) => {
+        if (label === '1장 이름 없는 묘지') titles.push(args[1])
+        labels.push(label)
+        originalInk(label, ...args)
+      }
       c.fillRect = (x, y, w, h) => {
         if (w === h && ['#050505', '#943b31', '#65503d'].includes(c.fillStyle))
           squares.push([c.fillStyle, w, h])
@@ -75,17 +79,21 @@ const pw = require('playwright'),
       const visible = labels.slice()
       const mapSquares = squares.slice()
       const time = B.time
-      B.time += 3.5
+      B.time += .9
+      drawBattle()
+      const centreClear = titles.length === 1 || titles[1] < 150
+      B.time += 1
       labels.length = 0
       drawBattle()
       B.time = time
-      return { labels: visible, faded: !labels.includes('1장 이름 없는 묘지'), squares: mapSquares, exits: B.route.exits.length }
+      return { labels: visible, centreClear, faded: !labels.includes('1장 이름 없는 묘지'), squares: mapSquares, exits: B.route.exits.length }
     } finally {
       ink = originalInk
       c.fillRect = originalFill
     }
   })
   assert(mapUi.labels.includes('1장 이름 없는 묘지'))
+  assert(mapUi.centreClear)
   assert(mapUi.faded)
   assert(!mapUi.labels.some((s) => s.includes('1 / 8') || s.includes('방향키') || s.includes('공격')))
   assert.equal(mapUi.squares.filter(([color]) => color === '#050505').length, mapUi.exits)
@@ -267,6 +275,33 @@ const pw = require('playwright'),
   })
   assert.deepEqual(perspective, [true, true, true, true])
   console.log('Nearest-neighbour pixels, depth order, aspect and foreground visibility OK')
+  const accents = await Ev(() => {
+    R.shape = 1
+    R.type = 0
+    resetBoard()
+    B.p.x = B.focus.x = 480.295
+    const plain = roomView(), px = plain.x * cv.width / plain.w
+    B.contact = { at: B.time, a: 0, heavy: false }
+    const light = roomView()
+    B.contact.heavy = true
+    const strong = roomView()
+    B.time += .2
+    const stable = roomView()
+    const seed = R.seed, transform = c.getTransform().toString()
+    for (let art = 0; art < 47; art++)
+      drawEffect({ art, kind: 'fall', id: 25, size: 80, ttl: 1, life: .6, x: 120, y: 120, a: 0 })
+    const result = [
+      Math.abs(px - Math.round(px)) < 1e-6,
+      plain.x === light.x && stable.x === plain.x,
+      reducedMotion.matches ? strong.x === plain.x : strong.x < plain.x,
+      remains.length === 47 && new Set(remains).size === 9,
+      seed === R.seed && transform === c.getTransform().toString(),
+    ]
+    stage(0)
+    return result
+  })
+  assert.deepEqual(accents, Array(5).fill(true))
+  console.log('Pixel camera, heavy hits and all 47 death effects without changes to gameplay RNG OK')
   // Measure the actual display scale, including the browser's final stretch
   // of the backing buffer. Checking just the canvas matrix misses that step.
   for (const height of ['509px', '396px', '509px', '']) {

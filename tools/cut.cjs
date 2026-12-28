@@ -7,6 +7,7 @@ const out = 'art_source/pending/',
 const spec = {
   heads: [3, 3, 54],
   props: [4, 4, 70],
+  winter: [4, 4, 102],
   traces: [1, 3, 110],
   passages: [2, 2, 102],
   cuts: [2, 2, 102],

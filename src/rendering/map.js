@@ -14,9 +14,18 @@ function roomView() {
   const h = w / (ratio * groundScale)
   const x = clamp(B.focus.x, B.p.x - 40, B.p.x + 40)
   const y = clamp(B.focus.y, B.p.y - 40, B.p.y + 40)
+  // Quantise only the rendered origin to a physical pixel. Fractional
+  // motion is preserved in the simulation, including the smoothed focus.
+  const sx = cv.width / w, sy = cv.height / h
+  const strike = B.contact
+  const age = strike?.heavy ? (B.time - strike.at) / .16 : 1
+  const kick = age >= 1 || reducedMotion.matches ? 0 :
+    3.5 * (1 - age) ** 2 * Math.cos(age * tau * 1.65)
+  const ox = x - w / 2 - (kick ? Math.cos(strike.a) * kick : 0)
+  const oy = y - h * .55 - (kick ? Math.sin(strike.a) * kick : 0)
   return {
-    x: clamp(x - w / 2, b.left - verge.x, b.right + verge.x - w),
-    y: clamp(y - h * .55, b.top - verge.top, b.bottom + verge.bottom - h),
+    x: clamp(Math.round(ox * sx) / sx, b.left - verge.x, b.right + verge.x - w),
+    y: clamp(Math.round(oy * sy) / sy, b.top - verge.top, b.bottom + verge.bottom - h),
     w, h,
   }
 }
@@ -148,7 +157,11 @@ function drawExits() {
     c.rotate(Math.PI * .5 * g.dir)
     if (g.dir === 1) c.scale(-1, 1)
     const width = g.dir === 2 ? 176 : 208
-    c.drawImage(terrain, -width / 2, -depth - 10, width, depth + 56)
+    if (g.dir === 0 && (R.s === 0 || R.s === 4)) {
+      // Snow-capped stone stairs are part of the north bank. Thorns
+      // slide aside to reveal the steps as the actual exit opens.
+      stamp(c, 'winter', 1, 0, -63, 163, 146)
+    } else c.drawImage(terrain, -width / 2, -depth - 10, width, depth + 56)
     // Two interlocked tangles pull back into the banks, with a little recoil.
     const gap = (passageRadius + 7) * open
     for (const side of [-1, 1]) {

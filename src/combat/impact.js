@@ -1,6 +1,37 @@
 function fx(p, id, size = 38, life = 0.36, text = '', a = 0, kind = '') {
   if (B.fx.length < 96)
-    B.fx.push({ x: p.x, y: p.y, id, size, life, ttl: life, text, a, kind, light: B.fx.length >= 12 })
+    B.fx.push({ x: p.x, y: p.y, id, size, life, ttl: life, text, a, kind,
+      art: kind === 'fall' ? p.art : undefined, light: B.fx.length >= 12 })
+}
+// Many pellets can land on a single tick. Accentuate just one contact,
+// and allow a heavy strike on that tick to supersede a light one.
+function accent(a, heavy) {
+  if (B.contact && B.time - B.contact.at < .34) {
+    if (!heavy || B.contact.heavy || B.time !== B.contact.at) return
+  }
+  B.contact = { at: B.time, a, heavy }
+  B.hold = heavy ? .056 : .04
+}
+function recoilOffset(e) {
+  if (!e.impact) return 0
+  const age = B.time - e.impact.at
+  return e.impact.distance * ease(age / .055) * (1 - ease((age - .055) / .16))
+}
+// Consume the pause in real time. No simulation time, attack cooldowns or
+// hazards pass during it. A low-refresh frame can span both sides of a hit.
+function advancePlay(seconds, x, y, reduced = false) {
+  while (seconds > 1e-8 && mode === 'play') {
+    if (reduced) B.hold = 0
+    if (B.hold > 0) {
+      const held = Math.min(seconds, B.hold)
+      B.hold -= held
+      seconds -= held
+    } else {
+      const h = Math.min(1 / 60, seconds)
+      stepBoard(h, x, y)
+      seconds -= h
+    }
+  }
 }
 function nearest(p, range = 999, omit = []) {
   let winner = null
@@ -146,7 +177,11 @@ function hit(e, d, k, f, a) {
     (e.st[4] ? 0.3 * count(37) : 0) +
     0.1 * count(38) * e.st.filter(Boolean).length
   wound(e, d)
-  fx(e, 25, 36, .23, '', a, k === -1 && f === -1 ? B.tongue?.type : '')
+  const kind = k === -1 && f === -1 ? B.tongue?.type : ''
+  const heavy = d >= 22 || kind === 'bite' || [4, 5, 8].includes(f) || (e.big && e.hp <= 0)
+  e.impact = { at: B.time, a, distance: (heavy ? 12 : 7) * (e.big ? .52 : 1) }
+  accent(a, heavy)
+  fx(e, 25, heavy ? 54 : 42, .23, '', a, kind)
   if (f === 1 || at(65) || at(75)) status(e, 0, d, f === 1 && !!at(65))
   if (f === 7 || at(66) || rng() < 0.15 * count(31)) status(e, 3, d)
   if (at(67) || rng() < 0.15 * count(30)) status(e, 2, d)
@@ -192,6 +227,7 @@ function take(d, e, ranged = false, hazard = false) {
   R.hp -= d * (1 - Math.min(0.8, reduce))
   p.inv = 0.7
   sound('hurt')
+  accent(e ? angle(e, p) : 0, d >= 6)
   fx(p, 25, 54, .32, '', e ? angle(e, p) : 0, 'hurt')
   if (e && family(3) !== 2) knockback(p, angle(e, p), 16)
   if (e && e.art % 5 === 1 && family(3) !== 0) p.slow = 1.6
@@ -214,7 +250,9 @@ function kills() {
       B.fallen.push(e)
       M.kills++
       sound('kill')
-      fx(e, e.boss ? 12 : 25, e.big ? 128 : 60, .48, '', 0, 'fall')
+      const direction = e.impact?.a ?? angle(B.p, e)
+      if (e.boss) accent(direction, true)
+      fx(e, 25, e.boss ? 172 : e.big ? 119 : 72, e.big ? .84 : .65, '', direction, 'fall')
       // Carry fractional bonuses as hundredths between kills and rooms.
       const base = e.boss ? int(40, 60) : e.big ? int(15, 25) : e.kind === 4 ? int(3, 5) : int(1, 2)
       const bonus = (R.coinFraction || 0) + base * (15 * count(9) + 30 * count(62))

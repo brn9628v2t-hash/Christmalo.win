@@ -59,6 +59,7 @@
 | strikes | assets/ui/strikes.webp | 전투 효과 16종 | 생성 · 빌드 연결 |
 | traces | assets/ui/traces.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
 | ui | assets/ui/ui.webp | 배경 또는 스프라이트 시트 | 생성 · 빌드 연결 |
+| winter | assets/ui/winter.webp | 사선 돌담과 계단, 전경, 낙엽 및 재질별 파편 16종 | 생성 · 빌드 연결 |
 | parts0 | art_source/pending/parts0.webp | 배경 또는 스프라이트 시트 | 시안 · 검수 빌드 |
 | parts1 | art_source/pending/parts1.webp | 배경 또는 스프라이트 시트 | 시안 · 검수 빌드 |
 | parts2 | art_source/pending/parts2.webp | 배경 또는 스프라이트 시트 | 시안 · 검수 빌드 |
@@ -288,6 +289,22 @@
 | V27 | assets/story/events1.webp #12 | 그림자 | 생성 · 빌드 연결 |
 | V28 | assets/story/events1.webp #13 | 가시 왕관 | 생성 · 빌드 연결 |
 | V29 | assets/story/events1.webp #14 | 마지막 계약 | 생성 · 빌드 연결 |
+| winter-0 | assets/ui/winter.webp #0 | 눈덮인돌담 | 생성 · 연결 |
+| winter-1 | assets/ui/winter.webp #1 | 석조계단 | 생성 · 연결 |
+| winter-2 | assets/ui/winter.webp #2 | 철책 | 생성 · 연결 |
+| winter-3 | assets/ui/winter.webp #3 | 양초 | 생성 · 연결 |
+| winter-4 | assets/ui/winter.webp #4 | 무성한가지 | 생성 · 연결 |
+| winter-5 | assets/ui/winter.webp #5 | 묘비무리 | 생성 · 연결 |
+| winter-6 | assets/ui/winter.webp #6 | 관목 | 생성 · 연결 |
+| winter-7 | assets/ui/winter.webp #7 | 매달린등불 | 생성 · 연결 |
+| winter-8 | assets/ui/winter.webp #8 | 단풍잎 | 생성 · 연결 |
+| winter-9 | assets/ui/winter.webp #9 | 참나무잎 | 생성 · 연결 |
+| winter-10 | assets/ui/winter.webp #10 | 뼈 | 생성 · 연결 |
+| winter-11 | assets/ui/winter.webp #11 | 나무조각 | 생성 · 연결 |
+| winter-12 | assets/ui/winter.webp #12 | 과자조각 | 생성 · 연결 |
+| winter-13 | assets/ui/winter.webp #13 | 톱니바퀴 | 생성 · 연결 |
+| winter-14 | assets/ui/winter.webp #14 | 얼음조각 | 생성 · 연결 |
+| winter-15 | assets/ui/winter.webp #15 | 천조각 | 생성 · 연결 |
 | props-0 | assets/ui/props.webp #0 | 눈덮인묘비 | 생성 · 연결 |
 | props-1 | assets/ui/props.webp #1 | 붉은관 | 생성 · 연결 |
 | props-2 | assets/ui/props.webp #2 | 등불기둥 | 생성 · 연결 |

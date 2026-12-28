@@ -2,7 +2,7 @@
 
 가로 화면에서 즐기는 한국어 자동 전투 로그라이트. 크리스마스 이브, 이름 없는 묘지에 버려진 산타가 자신의 몸을 다시 꿰맨다.
 
-[픽셀아트 검수판 바로 시작](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/?v=0118320) · [모바일 가로 화면](docs/screens/viewport-after.png) · [첫 전투 영상](docs/screens/pixel-combat.mp4)
+[픽셀아트 검수판 바로 시작](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/?v=4b97ac1) · [산타와 몬스터 동작 비교](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/art_source/review_sheets/review.html?v=4b97ac1#motion) · [첫 전투 영상](docs/screens/depth-combat.mp4)
 
 ![타이틀](docs/screens/title.png)
 
@@ -34,9 +34,11 @@ Node 22 이상에서 `npm install`, `npm run build`, `npm test` 순서로 실행
 전투 중에는 입구를 가시덤불이 가로막는다. 클리어하면 양쪽으로 걷히고 그림이 나타난다. 교차한 검은 일반 전투, 투구는 정예, 퍼즐 조각은 퍼즐, 봉투는 사건이다. 그림과 미니맵이 같은 방향을 가리킨다. 선택 보상이 남아 있다면 먼저 획득한다.
 
 ## 첫 전투
-![묘지에서 혀를 휘두르는 산타](docs/screens/pixel-graveyard.jpg)
+![묘지에서 혀를 휘두르는 산타](docs/screens/depth-graveyard.jpg)
 
-[가로로 긴 방에서 첫 전투와 카메라 이동 보기](docs/screens/pixel-combat.mp4)
+[가로로 긴 방에서 첫 전투와 카메라 이동 보기](docs/screens/depth-combat.mp4)
+
+[동작 비교](https://brn9628v2t-hash.github.io/Christmalo.win/cip-review/art_source/review_sheets/review.html?v=4b97ac1#motion)에서 머리, 몸통, 한 팔, 양팔, 다리, 전신 상태의 움직임과 적 6종의 처치 장면을 볼 수 있다. 같은 화면의 전투 효과 탭에서는 공격과 반응을 비교할 수 있다.
 
 새 여정과 부활은 체력 30/30의 산타 머리로 시작한다. 착지하면서 남기는 핏자국은 피해를 주지 않는다. 처치한 적의 단추는 즉시 합산된다. 첫 전투 보상인 팔을 챙긴 뒤 빛나는 길을 따라간다. 두 번째 전투에서 몸통을 얻을 기회가 있다. 이어하기는 이전에 장착한 신체를 유지한다.
 

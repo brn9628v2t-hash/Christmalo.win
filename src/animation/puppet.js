@@ -86,8 +86,10 @@ const nosePins = [
   [.665, .485], [.69, .55], [.63, .53], [.665, .48], [.67, .49],
   [.665, .5], [.66, .49], [.65, .495], [.655, .49],
 ]
-function santaFace(ctx, face, squash = 0) {
+function santaFace(ctx, face, squash = 0, time = 0, swing = 0, lift = 0) {
   const bottom = 42 - 21 * squash
+  const blink = face ? 0 : ease(1 - Math.abs(time % 3.85 - 2.64) / .116)
+  const lag = Math.sin(time * 3.1 - .8)
   function draw(id) {
     const source = tile('heads', id)
     if (!source) return
@@ -100,8 +102,30 @@ function santaFace(ctx, face, squash = 0) {
     const split = Math.round(h * v * (1 + chin / 34))
     // Slightly offset the nose toward the facing side of the three-quarter face.
     const left = 7.6 - u * width
-    ctx.drawImage(im, x, y, w, split, left, -34, width, 34 + chin)
-    ctx.drawImage(im, x, y + split, w, h - split, left, chin - .4, width, bottom - chin + .4)
+    if (!id) {
+      // The hat folds above the ear. The landing cels already contain
+      // their own fold, so articulate only the tail on the resting cel.
+      const dy = (34 + chin) / split
+      const fold = 11, cut = left + width * fold / w
+      ctx.save()
+      ctx.translate(cut, -34 + 13 * dy)
+      ctx.rotate(.085 * lag + .19 * swing + .24 * lift)
+      ctx.drawImage(im, x, y, fold + 1, 29, left - cut, -13 * dy,
+        width * (fold + 1) / w, 29 * dy)
+      ctx.restore()
+      // The smiling eyelids briefly close without shifting the nose.
+      const lid = blink * 2.6, span = width + left - cut
+      ctx.drawImage(im, x + fold, y, w - fold, 16, cut, -34, span, 16 * dy + lid)
+      ctx.drawImage(im, x + fold, y + 16, w - fold, 5, cut, -34 + 16 * dy + lid - .2,
+        span, 5 * dy - lid + .4)
+      ctx.drawImage(im, x + fold, y + 21, w - fold, split - 21, cut,
+        -34 + 21 * dy, span, (split - 21) * dy)
+    } else ctx.drawImage(im, x, y, w, split, left, -34, width, 34 + chin)
+    ctx.save()
+    ctx.translate(0, chin - .75)
+    ctx.transform(1, 0, (.045 * lag - swing * .12) * (1 - squash), 1, 0, 0)
+    ctx.drawImage(im, x, y + split, w, h - split, left, 0, width, bottom - chin + .75)
+    ctx.restore()
   }
   if (face || !squash) return draw(face)
   const frame = squash < .42 ? 0 : 1
@@ -132,14 +156,22 @@ function puppet(
   const mode = locomotionMode(body), crawl = mode === 'crawl'
   const active = attacks === B?.attack
   const cycle = active ? B.p.stride : t * (crawl ? 7 : 10)
-  const step = Math.sin(cycle) * walk
+  const single = crawl && (body[1] < 0 || body[2] < 0)
+  const stride = cycle + (single ? .32 * Math.sin(cycle) : 0)
+  const step = Math.sin(stride) * walk
+  const support = single ? (body[1] < 0 ? 1 : -1) : 0
+  const gait = legs >> 2
+  const highStep = gait === 2 || gait === 4
+  const stiff = gait === 6 || gait === 7
   const breath = Math.sin(t * 3)
   const phase = active ? B.hop : (t / .9) % 1
   const { hop, squash } = mode === 'bounce'
     ? bouncePose(phase, active ? B.landing : Math.max(0, .18 - .9 * phase))
     : { hop: 0, squash: 0 }
-  const lift = Math.cos(cycle) ** 2 * walk
-  const bodyLift = mode === 'walk' ? 2.1 * lift : crawl ? 1.6 * lift : 19 * hop
+  const lift = Math.cos(stride) ** 2 * walk
+  const haul = single ? .5 * (1 + Math.cos(stride)) * walk : lift
+  const bodyLift = mode === 'walk' ? (highStep ? 3.1 : 2.2) * lift
+    : crawl ? (single ? 3.4 * (walk - haul) : 2.8 * haul) : 17 * hop
   c.save()
   c.translate(x, y)
   c.scale(scale, scale)
@@ -149,16 +181,18 @@ function puppet(
       // supporting ankle level while the shoulders move above the pelvis.
       const reach = step * side
       const up = Math.max(0, side * Math.cos(cycle)) ** 2 * walk
-      const turn = .34 * reach + breakup * side
-      const bend = -.32 * up - .09 * reach
+      const turn = (highStep ? .49 : .36) * reach + breakup * side
+      const bend = -(stiff ? .16 : .42) * up - .09 * reach
       c.save()
-      c.translate(side * (7 + breakup * 43), -27 + breakup * 16 - 3.6 * up + 1.1 * reach ** 2)
+      c.translate(side * (7 + breakup * 43) - 1.6 * step,
+        -27 + breakup * 16 - (highStep ? 5.1 : 3.6) * up + 1.1 * reach ** 2)
       limb(c, legs, side, turn, bend, -.68 * (turn + bend))
       c.restore()
     }
   }
-  c.translate(crawl ? 1.4 * step : 1.25 * step, (legs < 0 ? -4 : -22) - bodyLift)
-  c.rotate(.024 * breath + step * (crawl ? .095 : .048) + lean * .065)
+  const sway = single ? 2.8 * step * lean + support * 1.8 * haul : step * (crawl ? 2.6 : 1.4)
+  c.translate(sway, (legs < 0 ? -4 : -22) - bodyLift)
+  c.rotate(.019 * breath + (single ? support * (.08 - .17 * haul) : step * (crawl ? .105 : .048)) + lean * .065)
   if (!bare) {
     const height = 32 + .55 * breath - 4.5 * squash
     stamp(c, 'part', chest, 0, 5 - height / 2 + breakup * 17, 32 + 3 * squash, height, breakup * 2, true)
@@ -172,20 +206,36 @@ function puppet(
       const swing = ease(elapsed / .09) * ease((duration - elapsed) / (duration - .09))
       const aim = attacks['a' + k] ?? (side > 0 ? 0 : Math.PI)
       const target = Math.atan2(-Math.cos(aim), Math.sin(aim))
-      const shoulderX = crawl ? (bare ? 18 : 15) : bare ? 12 : 13
-      const shoulderY = crawl ? -24 : bare ? -8 : -22
-      const reach = side * step
-      const catching = Math.max(0, side * Math.cos(cycle)) ** 2 * walk
-      const pull = crawl ? -.36 * reach - .12 * lean : -.21 * reach
-      const rest = side * ((crawl ? -.38 : -.06) + .045 * breath + breakup * 4) + pull
+      const shoulderX = crawl ? (bare ? 11 : 13) : bare ? 12 : 13
+      const shoulderY = crawl ? (bare ? -17 : -19) : bare ? -8 : -22
+      // One arm plants and hauls once per cycle. Two hands alternate.
+      const phase = stride + (!single && side < 0 ? Math.PI : 0)
+      const reach = Math.sin(phase) * walk
+      const catching = Math.max(0, Math.cos(phase)) ** 2 * walk
+      let rest = side * (-.06 + .035 * breath - .21 * step)
+      let elbow = side * (.1 + .14 * step), wrist = side * .09 * Math.sin(t * 3 - .45)
+      if (crawl) {
+        // Solve the shoulder and elbow from the desired palm position.
+        // Plant at floor height through the pulling half of each cycle.
+        const m = rig[id], length = m.render[1]
+        const upper = length * (m.cut[0] - m.pivot[1])
+        const lower = length * (.92 - m.cut[0])
+        const dx = side * (bare ? 13 : 10) + (single ? 6.5 : 5) * reach * (active ? B.p.facing : 1)
+        const dy = 3 - shoulderY + .26 * bodyLift - (single ? 7 : 5) * catching
+        const cosine = (dx * dx + dy * dy - upper * upper - lower * lower) / (2 * upper * lower)
+        elbow = side * Math.acos(clamp(cosine, -.92, .985))
+        rest = -Math.atan2(dx, dy) - Math.atan2(lower * Math.sin(elbow), upper + lower * Math.cos(elbow))
+        wrist = -.85 * (rest + elbow) + side * .21 * catching
+      }
+      rest += side * breakup * 4
       c.save()
-      c.translate(side * (shoulderX + breakup * 65),
-        shoulderY + breakup * 6 + (crawl ? bodyLift - catching * 4 : 0))
+      c.translate(side * (shoulderX + breakup * 65) - (crawl ? .48 * sway : 0),
+        shoulderY + breakup * 6 + (crawl ? .74 * bodyLift : 0))
       limb(
         c, id, side,
         rest + (target - rest) * swing,
-        side * (.1 + (crawl ? .32 * catching : .14 * step) + .29 * swing),
-        side * (.09 * Math.sin(t * 3 - .45) - .25 * swing) - pull * .4,
+        elbow * (1 - swing) + side * .39 * swing,
+        wrist * (1 - swing) - side * .25 * swing,
       )
       c.restore()
     }
@@ -195,9 +245,10 @@ function puppet(
   c.translate(lean * 1.15, (bare ? -19 : -39) - Math.sin(t * 3 - .42) * .86 - breakup * 36
     + squash * (bare ? 11 : 4) + step * .8)
   c.rotate(.032 * Math.sin(t * 3.5) - Math.sin(cycle - .46) * walk * .076 + breakup * 3)
-  const direction = active ? B.p.facing || 1 : 1
+  const direction = active ? faceDirection(B.p) : 1
   c.scale(direction * 49 / 76, 49 / 76)
-  santaFace(c, active ? combatFace(face) : face, bare ? squash : 0)
+  santaFace(c, active ? combatFace(face) : face, bare ? squash : 0, t,
+    direction * (lean + .38 * step), mode === 'bounce' ? Math.sin(tau * phase) : .32 * step)
   c.translate(7.6, 0)
   c.scale(direction, 1)
   const transform = active && B.tongue ? c.getTransform() : null

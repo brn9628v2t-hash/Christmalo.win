@@ -124,6 +124,7 @@ window.addEventListener('keydown', (e) => {
   control[key] = 1
 })
 window.addEventListener('keyup', (e) => delete control[e.code])
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 let prev = 0
 function frame(now) {
   dt = Math.min(0.075, Math.max(0, (now - prev) / 1000))
@@ -139,8 +140,7 @@ function frame(now) {
       x *= gain
       y *= gain / groundScale
     }
-    let slices = Math.ceil(dt * 60)
-    for (let j = 0; j < slices && mode === 'play'; j++) stepBoard(dt / slices, x, y)
+    advancePlay(dt, x, y, reducedMotion.matches)
   }
   render()
   requestAnimationFrame(frame)
