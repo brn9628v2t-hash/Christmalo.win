@@ -108,3 +108,42 @@ for(let f of [6,7,9]){
  }
 }
 `,c)
+
+// Verify the same image and cells are used in the battle canvas and the UI.
+const sheet=fs.readFileSync(vm.runInContext('atlas.src',c));
+assert.equal(sheet.toString('ascii',8,16),'WEBPVP8X');
+assert.ok(sheet[20]&0x10,'character sheet requires alpha');
+c.sheetW=1+sheet.readUIntLE(24,3);
+c.sheetH=1+sheet.readUIntLE(27,3);
+vm.runInContext(`
+{
+ assert.deepEqual(actorGrid,{columns:6,rows:7,count:37});
+ atlas.naturalWidth=sheetW;atlas.naturalHeight=sheetH;atlas.onload();
+ assert.equal(sprites.length,actorGrid.count);
+ assert.deepEqual(sprites[0],{x:0,y:0,size:320});
+ assert.deepEqual(sprites[35],{x:1600,y:1600,size:320});
+ assert.deepEqual(sprites[36],{x:0,y:1920,size:320});
+ assert(stamp(0).includes('background-size:600% 700%;background-position:0% 0%'));
+ assert(stamp(36).includes('background-position:0% 100%'));
+ assert.deepEqual(bossArt,[30,31,32,7,14,16,17,18,34,35]);
+ const seen=new Set([0,...bossArt]);
+ for(let s=0;s<chapters.length;s++){
+  begin();r.s=s;r.room='elite';r.boss=-1;r.seed=27;battle();
+  for(let w=1;w<=B.waves;w++){
+   const start=B.en.length;
+   wave();
+   if(s===2){
+    const gifts=B.en.slice(start).filter(e=>e.kind===3);
+    assert(gifts.length>0 && gifts.every(e=>e.art===(w%2?15:36)));
+   }
+  }
+  for(const e of B.en)seen.add(e.art);
+  if(s===2){
+   const gifts=B.en.filter(e=>e.kind===3);
+   for(const key of ['hp','spd','rad'])assert(gifts.every(e=>e[key]===gifts[0][key]));
+  }
+ }
+ assert.deepEqual([...seen].sort((a,b)=>a-b),Array.from({length:37},(_,i)=>i));
+ console.log('PASS transparent sheet, 37 reachable cells, boss portraits and gift variants');
+}
+`,c)

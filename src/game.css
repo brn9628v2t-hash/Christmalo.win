@@ -82,7 +82,7 @@ h1 span{font-size:1.25em;letter-spacing:.013em}
 .card .price{padding:.15em 1.3em;background:#372818;color:#f2daa0}
 .card .seal,.seal{border-radius:50%;box-shadow:inset 0 0 0 3px #e6d6b3,inset 0 0 0 4px #8a7455;border:1px solid #503724;background:#e8d9b6;display:grid;place-items:center;width:clamp(42px,12vh,120px);aspect-ratio:1;padding:5px;flex-shrink:0}
 .seal img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
-.stamp{background-image:url('../assets/art/actors.webp');background-size:600% 600%;mix-blend-mode:multiply;width:100%;height:100%;border-radius:50%}
+.stamp{background-image:url('../assets/art/actors-ink.webp');background-repeat:no-repeat;width:100%;aspect-ratio:1;align-self:center;justify-self:center}
 .road{display:flex;align-items:center;justify-content:center;width:100%;padding:1.2vh 0}
 .road span{display:grid;place-items:center;border:1px solid #c4a26c;width:clamp(29px,3.55vw,59px);aspect-ratio:1;border-radius:50%;background:#150e0b;color:#dfbf8a}
 .road span.done{background:#d4b989;color:#150e0b}
@@ -141,5 +141,5 @@ h1 span{font-size:1.25em;letter-spacing:.013em}
 @media(max-height:335px){.mark{display:none}.title{transform:translateY(-46%)}.kicker{margin:1.2vh 0 3vh}.book{height:89vh}.seal{width:36px}.tabs button{min-height:32px}.top h2{font-size:20px}}
 @media(orientation:portrait){#rotate{display:flex!important;flex-direction:column;align-items:center;justify-content:center;font-size:19px;letter-spacing:.05em;color:#f0dcb8;background:linear-gradient(#100b05b0,#100b05ef),url('../assets/art/cover.webp') 76% center/cover;z-index:5}#rotate:before{content:'↻';font:5rem Georgia}#screen{visibility:hidden}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.snow{display:none}}
-.stamp.item{background-image:url('../assets/art/items.webp');width:95%;height:95%;border-radius:22%}
+.stamp.item{mix-blend-mode:multiply;background-image:url('../assets/art/items.webp');width:95%;height:95%;border-radius:22%}
 @media(max-aspect-ratio:8/5){#screen.home{background:linear-gradient(90deg,#0006 24%,#0003 46%,transparent 59%)}.title{left:5%}}

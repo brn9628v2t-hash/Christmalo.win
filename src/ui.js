@@ -37,7 +37,12 @@ const icons={sound:'M3 9h4l5-5v16l-5-5H3z M15 8q4 4 0 8 M18 5q7 7 0 14',mute:'M3
 function icon(id){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'"/></svg>'}
 function btn(act,s,c='btn',disabled=false,aria=''){return '<button data-do="'+act+'" class="'+c+'" '+(disabled?'disabled':'')+(aria?' aria-label="'+aria+'"':'')+'>'+s+'</button>'}
 const row=s=>'<div class="row">'+s+'</div>',tag=s=>'<div class="tag">'+s+'</div>',box=s=>'<div class="wrap">'+s+'</div>',panel=s=>'<div class="panel">'+s+'</div>',title=s=>'<h2>'+s+'</h2>',doll=(c='')=>'<div class="dollbox '+c+'"><canvas id="doll" width="340" height="310"></canvas>'+(c?stamp(29):'')+'</div>';
-const stamp=a=>'<span class="stamp" style="background-position:'+a%6*20+'% '+Math.floor(a/6)*20+'%"></span>',seal=a=>'<span class="seal">'+(a>=100?itemStamp(a-100):stamp(a))+'</span>';
+function stamp(a){
+ const {columns,rows}=actorGrid;
+ const x=a%columns*100/(columns-1),y=Math.floor(a/columns)*100/(rows-1);
+ return '<span class="stamp" style="background-size:'+columns*100+'% '+rows*100+'%;background-position:'+x+'% '+y+'%"></span>'
+}
+const seal=a=>'<span class="seal">'+(a>=100?itemStamp(a-100):stamp(a))+'</span>';
 function itemCrop(id){
  const x=[69,196,319,441,565,687,808,935,1061,1186][id%10],y=[78,214,351,482,615,745,874,993,1104,1205][Math.floor(id/10)],size=id<60?122:id<90?113:98;
  return {x,y,size}

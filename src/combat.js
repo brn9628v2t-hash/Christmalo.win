@@ -28,7 +28,10 @@ function spawn(kind,boss=-1,elite=false){
  const side=Math.floor(rand()*4),x=side<2?(side?1330:110):150+rand()*1130,y=side>=2?(side===2?120:610):115+rand()*490;
  let q={x,y};if(dist(q,B.p)<330){q.x=1440-B.p.x;q.y=B.p.y>365?110:610}
  const hp=boss>=0?[245,410,610,795,1050,1300][r.s]:elite?85+46*r.s:10+r.s*5+kind*1.35;
- B.en.push({...q,id:++B.seq,kind,boss,elite,art:boss>=0?bossArt[boss]:foeArt[r.s][kind],hp,max:hp,rad:boss>=0?47:elite?32:21,spd:(boss>=0?49:elite?66:kind===3?109:kind===2?52:76)+r.s*7,cd:boss>=0?1.4:1+rand()*2,turn:0,st:{},immune:{},react:{},wind:.5,flash:0})
+ // The sack alternates with the box in chapter 3, without consuming a random roll.
+ const baseArt=boss>=0?bossArt[boss]:foeArt[r.s][kind];
+ const art=baseArt===15 && boss<0 && B.wave%2===0 ? 36 : baseArt;
+ B.en.push({...q,id:++B.seq,kind,boss,elite,art,hp,max:hp,rad:boss>=0?47:elite?32:21,spd:(boss>=0?49:elite?66:kind===3?109:kind===2?52:76)+r.s*7,cd:boss>=0?1.4:1+rand()*2,turn:0,st:{},immune:{},react:{},wind:.5,flash:0})
 }
 function wave(){
  B.wave++;if(r.boss>=0){spawn(5,r.boss);return}
