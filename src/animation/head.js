@@ -152,3 +152,89 @@ function drawStains() {
   }
   c.restore()
 }
+
+function emergenceShake(age) {
+  const tremor = ease((age - .17) / .21) * (1 - ease((age - .39) / .19))
+  const contact = ease((age - 1.14) / .04) * (1 - ease((age - 1.18) / .14))
+  return Math.sin(age * 96) * (2 * tremor + 2.8 * contact)
+}
+
+function drawEmergenceGround({ x, y, age }) {
+  const { crack, burst } = emergenceTiming
+  const open = ease((age - burst) / .15)
+  if (age >= crack && open < 1) {
+    const growth = ease((age - crack) / (burst - crack))
+    c.save()
+    c.globalAlpha = growth * (1 - open)
+    c.drawImage(img('spawncrack'), x - 38, y - 20, 76, 41)
+    c.restore()
+  }
+  if (open > 0) {
+    const w = 52 + 24 * open, h = w * .53
+    c.save()
+    c.globalAlpha = open
+    c.drawImage(img('spawnsoil'), x - w / 2, y - h / 2, w, h)
+    c.restore()
+  }
+}
+
+function drawEmergingHead({ x, y, age }) {
+  const { burst, impact } = emergenceTiming
+  if (age < burst) return
+  const air = clamp((age - burst) / (impact - burst), 0, 1)
+  const height = -54 + 431 * air - 377 * air * air
+  const land = age - impact
+  const squash = ease(land / .052) * (1 - ease((land - .052) / .145))
+  const rebound = 6 * Math.sin(Math.PI * clamp((land - .15) / .25, 0, 1))
+  const headX = x + 61 * ease(air)
+  const scale = 109 / 76
+  const tilt = Math.sin(Math.PI * air) * (.12 - .32 * air)
+  const face = air > .24 && air < .89 ? 4 : 0
+
+  if (air > .1) {
+    c.save()
+    c.globalAlpha *= ease((air - .1) / .22) * (1 - .6 * clamp(height / 70, 0, 1))
+    soft({ x: headX, y }, 42 - Math.max(0, height) * .21)
+    c.restore()
+  }
+
+  c.save()
+  if (height < 0) {
+    // Hide the part of the beard still below the lip of the opening.
+    c.beginPath()
+    c.rect(x - 125, y - 190, 250, 190)
+    c.clip()
+  }
+  c.translate(headX, y - height - rebound - (42 - 21 * squash) * scale)
+  c.rotate(tilt)
+  c.scale(scale, scale)
+  santaFace(c, face, squash, 2.64 + land - .31, tilt, Math.sin(tau * air))
+  c.restore()
+
+  if (!reducedMotion.matches) {
+    scatterEmergence(x, y, age - burst, 20, false)
+    scatterEmergence(x + 61, y, land, 10, true)
+  }
+}
+
+function scatterEmergence(x, y, age, count, snow) {
+  if (age < 0 || age > .78) return
+  c.save()
+  for (let i = 0; i < count; i++) {
+    const life = .27 + (i * 13 % 43) / 100
+    const t = age / life
+    if (t >= 1) continue
+    const a = i * 2.399963
+    const reach = (13 + (i * 37 % 53)) * t
+    const h = (snow ? 12 : 32 + i % 5 * 8) * 4 * t * (1 - t)
+    const px = Math.round(x + reach * Math.cos(a))
+    const py = Math.round(y + reach * Math.sin(a) * .38 - h)
+    const size = 2 + i % 4
+    c.globalAlpha = 1 - ease((t - .68) / .32)
+    c.fillStyle = snow ? '#cdbec1' : '#362830'
+    c.fillRect(px, py + 1, size, size)
+    c.fillStyle = snow ? '#e4dbd1' : ['#785444', '#8c6554', '#a87356'][i % 3]
+    c.fillRect(px, py, size - 1, Math.max(1, size - 2))
+  }
+  c.restore()
+}

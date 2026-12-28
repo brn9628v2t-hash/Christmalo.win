@@ -55,16 +55,18 @@ const pw = require('playwright'),
   await setHeight('')
   await shot('title')
   await tap('new')
-  const opening = [...Array.from({ length: 6 }, (_, i) => ['prologue', i]),
-    ['graveyard', 0], ['graveyard', 1]]
-  assert.deepEqual(await Ev(() => film.scenes), opening)
+  const opening = ['home', 'workshop', 'sleep', 'door', 'blackout', 'blood', 'grave', 'fall']
+  assert.deepEqual(await Ev(() => film.scenes.map(shot => shot.id)), opening)
   for (const frame of opening) {
-    assert.deepEqual(await Ev(() => film.scenes[film.index]), frame)
+    assert.equal(await Ev(() => film.scenes[film.index].id), frame)
     await page.touchscreen.tap(380, 150)
   }
-  await page.waitForFunction(() => mode === 'play' && !waitingForArt && B.time > 0 && !!source)
-  assert(await Ev(() => M.intro && !lastFX.rise))
-  console.log('Eight opening images end in the grave and lead straight to live play')
+  await page.waitForFunction(() => mode === 'play' && !waitingForArt && emerging())
+  assert(await Ev(() => M.intro && headOnly() && B.time === 0 && B.en.length === 0))
+  const emergenceX = await Ev(() => B.emergence.x)
+  await page.waitForFunction(() => !emerging() && B.time > 0 && !!source)
+  assert(await page.evaluate((x) => lastFX.rise && B.wave === 1 && B.emergence.x === x && B.p.x === x + 61, emergenceX))
+  console.log('The revised opening leads to the first-room emergence, then the first wave starts')
   assert(await Ev(() => headOnly() && images.traces.naturalWidth > 0 && R.coins === 0))
   assert.deepEqual(await Ev(() => [R.hp, stats().max]), [30, 30])
   const mapUi = await Ev(() => {
@@ -149,9 +151,35 @@ const pw = require('playwright'),
   const saved = await Ev(() => snapshot)
   await tap('settings')
   await tap('replay')
-  assert.deepEqual(await Ev(() => film.scenes), opening)
-  for (let i = 0; i < opening.length; i++) await page.touchscreen.tap(380, 150)
+  assert.deepEqual(await Ev(() => film.scenes.map(shot => shot.id)), opening)
+  // Real clock on both engines: the house should advance without any input.
+  await page.waitForFunction(() => film.index === 1)
+  await page.waitForFunction(() => film.scenes.flatMap(shot => shot.art)
+    .every(name => images[name].naturalWidth))
+  const cut = await Ev(async () => {
+    const pixel = () => [...c.getImageData(cv.width / 2, cv.height / 2, 1, 1).data.slice(0, 3)]
+    // Sample the transition at full red and after the last drip leaves.
+    film.index = 5
+    film.elapsed = 1.94
+    render()
+    const fullRed = pixel()
+    film.elapsed = 3.195
+    render()
+    const drained = pixel()
+    advanceOpening(.02)
+    const next = film.scenes[film.index].id
+    render()
+    const gray = pixel()
+    return { fullRed, drained, gray, next, rain: !!lastFX.rain }
+  })
+  assert(cut.fullRed[0] > 55 && cut.fullRed[0] > cut.fullRed[1] * 2)
+  assert.deepEqual(cut.drained, [0, 0, 0])
+  assert.equal(cut.next, 'grave')
+  assert(Math.max(...cut.gray) - Math.min(...cut.gray) <= 3)
+  assert(!cut.rain)
+  for (let i = 6; i < opening.length; i++) await page.touchscreen.tap(380, 150)
   assert.deepEqual(await Ev(() => [mode, snapshot, !!lastFX.rise]), ['home', saved, false])
+  console.log('The opening advances on its own, drains to black before the grayscale grave, and replays without changing the save')
   await tap('continue')
   assert.equal(await Ev(() => mode), 'play')
   assert.deepEqual(await Ev(() => [R.hp, stats().max, ...R.body]), [30, 30, -1, -1, -1, -1])
@@ -161,9 +189,9 @@ const pw = require('playwright'),
   await tap('new')
   assert.equal(await Ev(() => mode), 'confirm')
   await tap('begin')
-  assert.deepEqual(await Ev(() => [mode, film.kind, film.watch, film.index, film.scenes]),
+  assert.deepEqual(await Ev(() => [mode, film.kind, film.watch, film.index, film.scenes.map(shot => shot.id)]),
     ['story', 'opening', false, 0, opening])
-  await page.waitForFunction(() => images.prologue.naturalWidth && clock - film.at > .3)
+  await page.waitForFunction(() => images['opening-home'].naturalWidth && film.elapsed > .3)
   assert(await Ev(() => {
     const pixels = c.getImageData(cv.width / 2 - 40, cv.height / 2 - 40, 80, 80).data
     return pixels.some((value, i) => i % 4 === 0 && value > 80)
@@ -171,7 +199,7 @@ const pw = require('playwright'),
   for (let i = 0; i < opening.length; i++) await page.touchscreen.tap(380, 150)
   await page.waitForFunction(() => mode === 'play' && !waitingForArt)
   assert(await Ev(() => headOnly() && R.hp === 30 && M.runs === 2 && !lastFX.rise))
-  console.log('Returning player sees the first illustration and all eight scenes on confirmed New Game')
+  console.log('Returning player sees the revised house and all eight scenes on confirmed New Game')
   await page.setViewportSize({ width: 1280, height: 720 })
   await Ev(async () => {
     await Promise.all(
@@ -507,8 +535,8 @@ const pw = require('playwright'),
   await tap('home')
   assert(await Ev(() => M.intro && !R))
   await tap('new')
-  assert.deepEqual(await Ev(() => [mode, film.kind, film.index, film.scenes[0]]),
-    ['story', 'opening', 0, ['prologue', 0]])
+  assert.deepEqual(await Ev(() => [mode, film.kind, film.index, film.scenes[0].id]),
+    ['story', 'opening', 0, 'home'])
   await page.keyboard.press('Escape')
   assert.equal(await Ev(() => mode), 'play')
   await page.reload()

@@ -91,7 +91,7 @@ function home() {
   music('theme')
   img('cover')
   img('ui')
-  img('prologue')
+  img('opening-home')
   let fresh = btn('new', '새 게임'),
     resume = btn(R ? 'continue' : '', '이어하기')
   screen(
@@ -143,7 +143,8 @@ function play() {
   const scene = roomBackdrop()
   // Hold the combat clock until monsters, warnings and player sprites are visible.
   roomArt = [scene, ...Object.keys(atlas)]
-  img(scene)
+  if (B.emergence) roomArt.push('spawnsoil', 'spawncrack')
+  roomArt.forEach(img)
   waitingForArt = !roomArt.every((n) => images[n].complete && images[n].naturalWidth)
   for (const n of Object.keys(images)) {
     if (/^(field|lair)/.test(n) && n !== scene && n !== 'field' + R.s) delete images[n]
@@ -300,18 +301,23 @@ function story(kind, watch = false) {
   notice = ''
   until = 0
   toast.textContent = ''
-  // Leave the head in the earth. The emergence belongs to the death story.
+  // The new-run emergence plays in the first room.
   const scenes =
     kind === 'opening'
-      ? [...times(6, (i) => ['prologue', i]), ['graveyard', 0], ['graveyard', 1]]
+      ? openingShots
       : kind === 'death'
         ? [4, 5, 1, 0, 2].map((i) => ['graveyard', i])
         : times(6, (i) => ['finale', i])
-  film = { kind, scenes, index: 0, at: clock, watch }
-  scenes.forEach(([n]) => img(n))
+  film = { kind, scenes, index: 0, at: clock, elapsed: 0, watch }
+  if (kind === 'opening') {
+    for (const shot of scenes) shot.art.forEach(img)
+    if (ctx) buffer('opening-cut').catch(() => {})
+  } else scenes.forEach(([name]) => img(name))
   if (kind === 'opening' && !watch) {
     // Start loading the first room while the player reads the opening.
     img('field0')
+    img('spawnsoil')
+    img('spawncrack')
     loadArt()
   }
   music(kind === 'ending' ? 'ending' : kind === 'death' ? 'grave' : 'opening')
@@ -321,6 +327,7 @@ function turn() {
   if (mode !== 'story') return
   let f = film
   f.at = clock
+  f.elapsed = 0
   if (++f.index >= f.scenes.length) {
     if (f.kind === 'opening') {
       M.intro = true
@@ -336,13 +343,10 @@ function turn() {
             btn('home', '책 덮기'),
         ),
       )
-    return startRun()
+    return startRun(f.kind === 'opening')
   }
-  sound(
-    f.kind === 'opening'
-      ? { 3: 'door', 4: 'hit', 5: 'thunder', 6: 'rain' }[f.index] || 'page'
-      : f.kind === 'death' && f.scenes[f.index][1] === 2 ? 'rise' : 'page',
-  )
+  if (f.kind === 'opening') volume()
+  else sound(f.kind === 'death' && f.scenes[f.index][1] === 2 ? 'rise' : 'page')
 }
 function act(id) {
   let [a, b] = id.split('-'),

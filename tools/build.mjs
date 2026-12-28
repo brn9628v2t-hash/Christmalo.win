@@ -18,6 +18,7 @@ const scripts = [
   'rendering/map',
   'rendering/setting',
   'rendering/draw',
+  'rendering/opening',
   'ui/menu',
   'core/boot',
 ]

@@ -59,3 +59,25 @@ engine(() => {
   }
   console.log({ trials, clears, firstAttack: attacks / trials, firstRoom: seconds / trials })
 })
+
+engine(() => {
+  for (const reduced of [false, true]) {
+    init()
+    startRun(true)
+    const { x, duration } = B.emergence
+    const realDuration = duration / (reduced ? 3 : 1)
+    advancePlay(realDuration - .1, 1, 0, reduced)
+    assert(emerging())
+    assert.equal(B.p.x, x)
+    assert.equal(B.time, 0)
+    assert.equal(B.en.length, 0)
+    advancePlay(.125, 1, 0, reduced)
+    assert(!emerging())
+    assert.equal(B.wave, 1)
+    assert(B.p.x > x + 61)
+    assert(Math.abs(B.time - .025) < 1e-8)
+    resumeRoom()
+    assert(!B.emergence)
+  }
+  console.log('First-entry emergence locks combat, respects reduced motion and does not replay on resume')
+})

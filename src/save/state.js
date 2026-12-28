@@ -134,7 +134,7 @@ function save(checkpoint = true) {
     tell('기기에 진행을 저장할 수 없습니다')
   }
 }
-function startRun() {
+function startRun(emergence = false) {
   M.runs++
   R = {
     seed: Math.floor(Math.random() * 4294967296),
@@ -149,18 +149,18 @@ function startRun() {
     dice: {},
     drops: [],
   }
-  stage(0)
+  stage(0, emergence)
 }
-function stage(s) {
+function stage(s, emergence = false) {
   R.s = s
   M.level = Math.max(M.level, s + 1)
   R.map = [[0], [0, 1], [2, 6, 7], [3, 5, 8], [0, 1], [0, pick([6, 7, 8])], [4, 2, 1], [9]]
   R.routeSeed = R.seed
   R.path = []
   R.boss = s < 4 ? s * 2 + int(0, 1) : s + 4
-  enter(0)
+  enter(0, emergence)
 }
-function enter(index) {
+function enter(index, emergence = false) {
   let step = R.path.length,
     type = R.map[step][index]
   R.path.push(index)
@@ -191,13 +191,13 @@ function enter(index) {
     R.clear = true
   }
   save()
-  resumeRoom(true)
+  resumeRoom(true, emergence)
 }
-function resumeRoom(newRoom = false) {
-  resetBoard()
+function resumeRoom(newRoom = false, emergence = false) {
+  resetBoard(emergence)
   if (newRoom && R.s === 0 && R.step === 0) B.titleIntro = true
   if (!R.clear && [0, 1, 9].includes(R.type)) {
-    wave()
+    if (!B.emergence) wave()
   } else if (!R.clear) specialRoom()
   music(
     R.type === 9

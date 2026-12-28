@@ -19,7 +19,26 @@ function recoilOffset(e) {
 }
 // Consume the pause in real time. No simulation time, attack cooldowns or
 // hazards pass during it. A low-refresh frame can span both sides of a hit.
+const emergenceTiming = { crack: .23, burst: .53, impact: 1.17, end: 1.82 }
+function emerging() {
+  return B.emergence && B.emergence.age < B.emergence.duration
+}
 function advancePlay(seconds, x, y, reduced = false) {
+  if (emerging()) {
+    const opening = B.emergence
+    const rate = reduced ? 3 : 1
+    const spent = Math.min(seconds, (opening.duration - opening.age) / rate)
+    const before = opening.age
+    opening.age = Math.min(opening.duration, before + spent * rate)
+    if (before < emergenceTiming.crack && opening.age >= emergenceTiming.crack) sound('snap')
+    if (before < emergenceTiming.burst && opening.age >= emergenceTiming.burst) sound('rise')
+    if (before < emergenceTiming.impact && opening.age >= emergenceTiming.impact) sound('hit')
+    if (opening.age >= opening.duration) {
+      B.p.x = opening.x + 61
+      wave()
+    }
+    seconds -= spent
+  }
   while (seconds > 1e-8 && mode === 'play') {
     if (reduced) B.hold = 0
     if (B.hold > 0) {

@@ -141,7 +141,7 @@ function frame(now) {
       y *= gain / groundScale
     }
     advancePlay(dt, x, y, reducedMotion.matches)
-  }
+  } else if (mode === 'story' && film.kind === 'opening') advanceOpening(dt)
   render()
   requestAnimationFrame(frame)
 }

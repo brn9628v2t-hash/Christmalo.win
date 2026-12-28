@@ -1,3 +1,11 @@
+## 수정 시안 오프닝 에셋
+
+원화는 `art_source/originals/pixel/opening-home.png`, `opening-bedroom.png`, `opening-grave.png`에 보관한다. `node tools/opening-art.cjs`로 `assets/story/opening-*.webp`를 재생성한다. 집 원화에서 순록의 중간 동작을 만들고, 침실 원화의 목재 문을 회전시킨다. 흑백 원화의 마지막 컷에는 죽은 산타의 힘 빠진 표정을 사용한다. 암전 효과음은 기존 오디오 시안에서 분리한 `assets/audio/opening-cut.mp3`를 사용한다.
+
+## 첫 등장 지면 에셋
+
+`assets/backgrounds/spawnsoil.webp`와 `spawncrack.webp`는 이전 등장 이미지 시안에서 흙 구멍과 균열을 잘라 투명 WebP로 최적화한 그림이다. 첫 등장에만 불러온다. 기존 산타 머리 스프라이트의 수염 변형을 착지에 사용한다.
+
 # 에셋 목록
 
 픽셀 원화는 art_source/originals/pixel, 신체 검수본은 art_source/pending에 있다. 일부 효과와 소품, 아이템, 사건 및 퍼즐 그림은 art_source/originals의 기존 원화를 픽셀 팔레트로 변환했다. 생성 지시와 제작 요약은 art_source/prompts/pixel에 있다. 셀 번호는 0부터 행 우선으로 읽는다. 신체 48종은 승인 대기 중이다.

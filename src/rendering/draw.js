@@ -54,6 +54,7 @@ function scenery() {
   groundMist()
   floorLights()
   drawStains()
+  if (B.emergence) drawEmergenceGround(B.emergence)
 }
 function followImpact(p) {
   const offset = pushWeight(p)
@@ -139,7 +140,7 @@ function hud(view = roomView()) {
     const line = B.route.exits[0].dir === 2 ? safe.top + 69 : 509 - safe.bottom
     bar(center - 184, line, 368, 13, boss.hp / boss.max)
     ink(bosses[R.boss], center, line - 19, 18)
-  } else if (!R.clear && [0, 1].includes(R.type))
+  } else if (B.wave && !R.clear && [0, 1].includes(R.type))
     ink(B.wave + ' / ' + R.waves, center, safe.top + 49, 15)
   miniMap(view)
   if (pointer) {
@@ -170,9 +171,22 @@ function drawBattle() {
   c.restore()
   darkenCorners()
   wind(view)
-  edgeHints(view)
-  hud(view)
-  if (B.titleIntro && mode === 'play') chapterTitle()
+  if (emerging()) {
+    c.save()
+    const age = B.emergence.age
+    if (!reducedMotion.matches && age < .19) {
+      c.globalAlpha = 1 - ease(age / .19)
+      c.fillStyle = '#090713'
+      c.fillRect(0, 0, screenWidth, 540)
+    }
+    c.globalAlpha = ease((age - emergenceTiming.impact) / .65)
+    if (c.globalAlpha > 0) hud(view)
+    c.restore()
+  } else {
+    edgeHints(view)
+    hud(view)
+  }
+  if (!emerging() && B.titleIntro && mode === 'play') chapterTitle()
 }
 function drawDrop(d) {
   let tint = d.kind === 'part' ? '#ebcd8f' : dyes[items[d.id].g]
@@ -192,6 +206,7 @@ function drawDrop(d) {
   }
 }
 function drawSanta() {
+  if (emerging()) return drawEmergingHead(B.emergence)
   const p = B.p
   const face = B.dead ? 7 : p.inv > .44 ? 6 : 0
   c.save()
@@ -292,6 +307,7 @@ function chapterTitle() {
   } else B.titleIntro = false
 }
 function drawStory() {
+  if (film.kind === 'opening') return drawOpening()
   let f = film,
     [name, i] = f.scenes[f.index],
     im = img(name)
@@ -317,7 +333,7 @@ function drawStory() {
   gradient.addColorStop(1, '#000')
   c.fillStyle = gradient
   c.fillRect(0, 0, screenWidth, 540)
-  if (name === 'graveyard' || (name === 'prologue' && i === 5)) {
+  if (name === 'graveyard') {
     snow(55, true)
     if (t < 0.12 && i === 5) {
       c.fillStyle = '#fffff570'

@@ -13,7 +13,7 @@ const noises =
   )
 function volume() {
   if (!ctx) return
-  bgmGain.gain.value = M.music * 0.62
+  bgmGain.gain.value = M.music * 0.62 * openingMusicLevel()
   sfxGain.gain.value = M.sfx * 0.61
 }
 function buffer(n) {
@@ -44,7 +44,8 @@ function enable() {
 }
 async function music(n) {
   want = n
-  if (!ctx || n === playing) return
+  if (!ctx) return
+  if (n === playing) return volume()
   playing = n
   let data = await buffer(n)
   if (!data) {
@@ -55,6 +56,7 @@ async function music(n) {
   if (source) source.stop()
   if (currentTrack && currentTrack !== n) delete buffers[currentTrack]
   currentTrack = n
+  volume()
   source = ctx.createBufferSource()
   source.buffer = data
   source.loop = true
@@ -67,16 +69,19 @@ async function sound(n) {
   let i = noises.indexOf(n),
     bank = i >= 0 ? 'foley' : n[0] === 'a' ? 'attacks' : 'react'
   if (i < 0) i = n === 'state' ? 0 : Number(n.slice(1)) + (bank === 'react' ? 1 : 0)
-  let data = await buffer(bank)
+  const cut = n === 'opening-cut'
+  const cutFilm = cut ? film : null
+  const data = await buffer(cut ? n : bank)
   if (!data || !Number.isInteger(i)) return
+  if (cut && (film !== cutFilm || film.scenes[film.index]?.id !== 'blackout')) return
   let src = ctx.createBufferSource(),
     gain = ctx.createGain(),
     now = ctx.currentTime
   src.buffer = data
   src.connect(gain)
   gain.connect(sfxGain)
-  let len = bank === 'foley' && [2, 3, 4, 18, 19, 20].includes(i) ? 1.4 : bank === 'react' ? 0.92 : 0.67
+  let len = cut ? data.duration : bank === 'foley' && [2, 3, 4, 18, 19, 20].includes(i) ? 1.4 : bank === 'react' ? 0.92 : 0.67
   gain.gain.value = bank === 'attacks' ? 0.45 : 0.8
   gain.gain.setTargetAtTime(0.0001, now + len * 0.72, len * 0.07)
-  src.start(now, i * 1.5, len)
+  src.start(now, cut ? 0 : i * 1.5, len)
 }

@@ -1,4 +1,4 @@
-function resetBoard() {
+function resetBoard(emergence = false) {
   let b = family(0),
     pets = [
       ...times((b === 10 ? 2 : 0) + count(56) + bolt(0, 74), () => 20),
@@ -15,6 +15,7 @@ function resetBoard() {
   const y = entry ? entryGate.y - entry.dy * 70 : R.clear || ![0, 1, 9].includes(R.type) ? 405 : 324
   B = {
     route,
+    emergence: emergence ? { x, y: y + 23, age: 0, duration: emergenceTiming.end } : null,
     focus: { x, y },
     time: 0,
     en: [],

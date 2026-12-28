@@ -10,7 +10,10 @@ function roomBackdrop() {
 function roomView() {
   const b = roomBounds()
   const ratio = screenWidth / 540
-  const w = Math.min(560 * ratio, b.right - b.left + 2 * verge.x)
+  const intro = B.emergence
+  const animated = emerging() && !reducedMotion.matches
+  const zoom = animated ? 1 + .17 * (1 - ease((intro.age - 1.14) / .68)) : 1
+  const w = Math.min(560 * ratio, b.right - b.left + 2 * verge.x) / zoom
   const h = w / (ratio * groundScale)
   const x = clamp(B.focus.x, B.p.x - 40, B.p.x + 40)
   const y = clamp(B.focus.y, B.p.y - 40, B.p.y + 40)
@@ -21,8 +24,9 @@ function roomView() {
   const age = strike?.heavy ? (B.time - strike.at) / .16 : 1
   const kick = age >= 1 || reducedMotion.matches ? 0 :
     3.5 * (1 - age) ** 2 * Math.cos(age * tau * 1.65)
-  const ox = x - w / 2 - (kick ? Math.cos(strike.a) * kick : 0)
-  const oy = y - h * .55 - (kick ? Math.sin(strike.a) * kick : 0)
+  const shake = animated ? emergenceShake(intro.age) : 0
+  const ox = x - w / 2 - (kick ? Math.cos(strike.a) * kick : 0) + shake
+  const oy = y - h * .55 - (kick ? Math.sin(strike.a) * kick : 0) + shake * .48
   return {
     x: clamp(Math.round(ox * sx) / sx, b.left - verge.x, b.right + verge.x - w),
     y: clamp(Math.round(oy * sy) / sy, b.top - verge.top, b.bottom + verge.bottom - h),

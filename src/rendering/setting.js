@@ -184,7 +184,7 @@ function floorLights() {
       ['skull', 'wing', 'float'].includes(monsterRig[e.art][0]) ? .48 : 0)
   }
   const bob = bouncePose(B.hop, B.landing).hop
-  castShadow('heads', 0, B.p.x, B.p.y + 23, headOnly() ? 102 : 87, lights, bob)
+  if (!emerging()) castShadow('heads', 0, B.p.x, B.p.y + 23, headOnly() ? 102 : 87, lights, bob)
 }
 
 // Low mist stays behind combat cues. Leaves and flakes occupy two depth
