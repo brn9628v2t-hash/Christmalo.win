@@ -26,15 +26,20 @@ const source = scripts.map((s) => read('src/' + s + '.js')).join('\n')
 const data = {},
   map = {},
   embed = {}
-for (let name of fs.readdirSync('art_source/metadata'))
-  if (name !== 'rig.json') data[name.split('.')[0]] = JSON.parse(read('art_source/metadata/' + name))
+const archived = new Set([
+  'opening-home', 'opening-bedroom', 'opening-deer', 'opening-grave', 'opening-blood',
+  'items0', 'items1', 'items2', 'items3', 'strikes', 'traces', 'fx', 'reactions', 'ui', 'runes',
+])
+for (const file of fs.readdirSync('art_source/metadata')) {
+  const name = file.split('.')[0]
+  if (name !== 'rig' && !archived.has(name)) data[name] = JSON.parse(read('art_source/metadata/' + file))
+}
 for (let dir of ['assets', 'art_source/pending']) {
   if (!fs.existsSync(dir)) continue
   for (let path of fs.readdirSync(dir, { recursive: true })) {
     let [n, ext] = path.split('/').pop().split('.')
     if (!['webp', 'mp3'].includes(ext)) continue
-    // Earlier pixel opening studies remain in source control for reference.
-    if (['opening-home', 'opening-bedroom', 'opening-deer', 'opening-grave', 'opening-blood'].includes(n)) continue
+    if (archived.has(n)) continue
     let file = dir + '/' + path
     map[n] = file
     embed[n] =

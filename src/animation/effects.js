@@ -16,7 +16,7 @@ function drawWarning(w) {
   const heat = ease(t), d = w.r * 2
   c.save()
   c.translate(w.x, w.y)
-  c.fillStyle = 'rgba(113, 21, 14,' + (.16 + heat * .25) + ')'
+  c.fillStyle = 'rgba(123, 50, 40,' + (.17 + heat * .23) + ')'
   c.beginPath()
   c.arc(0, 0, w.r, 0, tau)
   c.fill()
@@ -30,7 +30,7 @@ function drawWarning(w) {
   c.beginPath()
   c.arc(0, 0, w.r, start, end)
   c.lineWidth = 1.1 + heat * 1.35
-  c.strokeStyle = '#ffce91'
+  c.strokeStyle = '#e4bb8e'
   c.stroke()
   mark(marks.star, Math.cos(end) * w.r, Math.sin(end) * w.r, 13 + heat * 9, end)
   c.restore()
@@ -62,7 +62,7 @@ function drawProjectile(q, time) {
     c.rotate(q.a)
     c.globalAlpha *= q.enemy ? .89 : .66
     stamp(c, 'strikes', q.enemy ? marks.ray : marks.streak,
-      -.55 * length, 0, length, q.enemy ? 12 : q.f === 2 ? 5 : 9, 0, true)
+      -.55 * length, 0, length, q.enemy ? 9 : q.f === 2 ? 5 : 8, 0, true)
     c.restore()
   }
   if (q.enemy) {
@@ -146,7 +146,7 @@ function drawImpact(f, t) {
   } else {
     mark(marks.flash, 0, 0, s * (.65 + .44 * kick), f.a, 1 - ease(t / .63))
   }
-  scatter(f, t, marks.star, 4, s, 9, 3.4)
+  scatter(f, t, f.kind === 'lash' || hurt ? marks.spatter : marks.star, 4, s, 9, 3.4)
 }
 function drawSweep(f, t) {
   const reach = f.size

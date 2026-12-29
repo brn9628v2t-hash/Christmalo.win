@@ -9,19 +9,34 @@ const inkScenery = {
   props: ['ink-landmarks', { 11: 9, 12: 0, 13: 1, 14: 2, 15: 3 }],
   objects: ['ink-landmarks', { 2: 4, 3: 5, 9: 6, 10: 7, 16: 8 }],
 }
+const inkCombatSheets = new Set(['strikes', 'fx', 'reactions', 'ui', 'runes'])
+const inkRemains = [9, 12, 13, 14, 11, 15]
+const newInkFoes = [17, 23, 29, 33, 34, 46]
 function artCell(name, i, sack = false) {
   if (name === 'props' && i < 8) return ['ink-props', i]
-  if (name === 'winter' && i < 10)
-    return i < 8 ? ['ink-props', i + 8] : ['ink-landmarks', i + 2]
+  if (name === 'props' && i >= 8 && i <= 10) return ['ink-accent', i - 5]
+  if (name === 'winter') {
+    if (i < 8) return ['ink-props', i + 8]
+    if (i < 10) return ['ink-landmarks', i + 2]
+    return ['ink-accent', inkRemains[i - 10]]
+  }
+  if (name === 'traces' && i < 2) return ['ink-accent', i]
+  if (inkCombatSheets.has(name)) return ['ink-' + name, i]
   const scenery = inkScenery[name]
   if (scenery?.[1][i] != null) return [scenery[0], scenery[1][i]]
   const ink = name === 'foes' ? (sack && i === 15 ? 36 : inkFoes[i]) : name === 'heads' && i === 0 ? 0 : null
   if (ink != null) return ['actors-ink', ink]
+  if (name === 'foes') {
+    if (i === 35) return ['ink-stag', 0]
+    const newer = newInkFoes.indexOf(i)
+    if (newer >= 0) return ['ink-foes', newer]
+    if (i >= 36) return ['boss', i - 36]
+  }
   if (name === 'part' || name === 'item') {
     const count = name === 'part' ? 12 : 25
-    return [name + 's' + Math.floor(i / count), i % count]
+    const prefix = name === 'item' ? 'ink-items' : 'parts'
+    return [prefix + Math.floor(i / count), i % count]
   }
-  if (name === 'foes' && i >= 36) return ['boss', i - 36]
   return [name, i]
 }
 function tile(name, i, sack) {
@@ -48,8 +63,7 @@ function stamp(c, name, i, x, y, w, h = w, rot = 0, stretch = false) {
   c.save()
   c.translate(x, y)
   if (rot) c.rotate(rot)
-  if (a[0] === images['ink-props'] || a[0] === images['ink-landmarks'] || a[0] === images['ink-routes'])
-    c.imageSmoothingEnabled = true
+  if (artCell(name, i)[0].startsWith('ink-')) c.imageSmoothingEnabled = true
   c.drawImage(...a, -w / 2, -h / 2, w, h)
   c.restore()
 }
@@ -170,7 +184,7 @@ function inkSantaFace(ctx, [image, x, y, width, height], face, squash, time, swi
   const [noseX, noseY] = inkSantaLandmarks.nose
   const bottom = 42 - 21 * squash
   const yHat = -15, yEyeTop = -11, yEyeBottom = -2, yBeard = 10
-  const blink = face === 7 ? .82 : face === 6 ? .48 :
+  const blink = face === 7 ? .82 : face === 6 ? .48 : face === 5 ? .22 :
     face ? 0 : .75 * ease(1 - Math.abs(time % 3.85 - 2.64) / .116)
   const eyeBase = yEyeTop + (yEyeBottom - yEyeTop) * (1 - blink)
   const scale = 76 / height, left = 7.6 - (noseX - x) * scale
@@ -260,7 +274,6 @@ function puppet(
       if (id < 0) continue
       const duration = attacks['duration' + k] || .42
       const elapsed = (1 - (attacks[k] || 0)) * duration
-      const swing = ease(elapsed / .09) * ease((duration - elapsed) / (duration - .09))
       const aim = attacks['a' + k] ?? (side > 0 ? 0 : Math.PI)
       const target = Math.atan2(-Math.cos(aim), Math.sin(aim))
       const shoulderX = crawl ? (bare ? 11 : 13) : bare ? 12 : 13
@@ -285,14 +298,22 @@ function puppet(
         wrist = -.85 * (rest + elbow) + side * .21 * catching
       }
       rest += side * breakup * 4
+      const ready = .044
+      const drawBack = .24 * ease(elapsed / ready) * (1 - ease((elapsed - ready) / (armRelease - ready)))
+      const release = ease((elapsed - ready) / (armRelease - ready))
+      const settle = ease((duration - elapsed) / (duration - armRelease))
+      const swing = release * settle
+      const followThrough = ease((elapsed - armRelease) / .047) * settle * .24
+      const arc = Math.atan2(Math.sin(target - rest), Math.cos(target - rest))
+      const turn = rest + arc * swing + (Math.sign(arc) || side) * (followThrough - drawBack)
       c.save()
       c.translate(side * (shoulderX + breakup * 65) - (crawl ? .48 * sway : 0),
         shoulderY + breakup * 6 + (crawl ? .74 * bodyLift : 0))
       limb(
         c, id, side,
-        rest + (target - rest) * swing,
-        elbow * (1 - swing) + side * .39 * swing,
-        wrist * (1 - swing) - side * .25 * swing,
+        turn,
+        elbow * (1 - swing) + side * (.54 * drawBack + .24 * swing + .3 * followThrough),
+        wrist * (1 - swing) - side * (.34 * swing - followThrough),
       )
       c.restore()
     }

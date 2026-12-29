@@ -22,6 +22,8 @@ const memories = [
 const armInterval = (familyId) => Math.round(F[familyId][3] * 90) / 100
 const lashInterval = .64
 const beamInterval = 1.08
+const headStrike = { lash: .15, bite: .15, beam: .24, end: .4 }
+const armRelease = .075
 const parts = Array.from({ length: 48 }, (_, i) => {
   let f = i >> 2,
     k = i % 4,

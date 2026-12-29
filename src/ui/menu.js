@@ -47,16 +47,16 @@ function icon(n, i) {
   n = sheet
   i = cell
   return (
-    '<span class="ico' + (n === 'actors-ink' ? ' ink-ico' : '') + '" style="background-image:url(' +
+    '<span class="ico' + (n === 'actors-ink' || n.startsWith('ink-') ? ' ink-ico' : '') + '" style="background-image:url(' +
     url(n) +
     ');background-size:' +
     cols * 100 +
     '% ' +
     rows * 100 +
     '%;background-position:' +
-    ((i % cols) / (cols - 1)) * 100 +
+    ((i % cols) / Math.max(1, cols - 1)) * 100 +
     '% ' +
-    (((i / cols) | 0) / (rows - 1)) * 100 +
+    (((i / cols) | 0) / Math.max(1, rows - 1)) * 100 +
     '%"></span>'
   )
 }
@@ -84,7 +84,7 @@ function home() {
   load()
   music('theme')
   img('cover')
-  img('ui')
+  img('ink-ui')
   img('opening-ink')
   let fresh = btn('new', '새 게임'),
     resume = btn(R ? 'continue' : '', '이어하기')

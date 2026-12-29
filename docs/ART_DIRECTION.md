@@ -2,21 +2,21 @@
 
 ## 기본 화풍
 
-**저채도 크리스마스 잔혹동화 픽셀아트**
+**저채도 크리스마스 잔혹동화 잉크 삽화**
 
-두 번째 시안의 굵은 외곽선과 계단형 픽셀을 쓴다. 차가운 보랏빛 밤, 낡은 진홍색, 상아색 눈과 수염, 호박빛 등불이 중심 색이다.
+GitHub 산타와 몬스터 원화의 얇고 불규칙한 펜 선, 드문 교차 해칭과 넓은 무광 채색을 기준으로 삼는다. 탁한 진홍색, 상아색, 바랜 황동색, 이끼색과 차가운 밤의 색을 사용한다.
 
 ### 필수 표현
 
-- 산타는 장식 없는 빨간 모자와 둥근 코, 웃는 눈, 통통한 수염을 가진다. 착지할 때 수염이 눌렸다가 다시 펴진다.
-- 적은 속이 빈 눈구멍, 비틀린 사지와 과장된 실루엣으로 구별한다. 움직임에 따라 각 관절과 날개, 뿌리가 따로 반응한다.
+- 산타는 장식 없는 빨간 모자와 둥근 코, 긴 수염을 가진다. 착지할 때 수염이 눌렸다가 다시 펴진다. 표정은 장면과 동작에 맞춘다.
+- 적은 속이 빈 눈구멍, 비틀린 사지와 과장된 실루엣으로 구별한다. 발이나 몸 밑을 중심으로 자세가 바뀌고 이동과 공격 방향을 향한다.
 - 배경의 사선 길과 철책은 깊이를 드러낸다. 이동 공간은 넓게 비우고 바닥의 무늬와 명암 차이를 줄인다.
 - 외곽의 짙은 보라색 그림자와 따뜻한 가로등의 빛을 대비시킨다. 눈과 입, 손발, 위험 표식은 어둠 속에서도 구별되어야 한다.
-- 그림의 색을 밝기 기준으로 18% 낮은 채도로 조정한다. 최종 스프라이트의 투명도 경계는 선명하게 잘라내고 최근접 이웃 방식으로 확대한다.
+- 아이템은 작은 크기에서 윤곽으로 알아볼 수 있게 단순화한다. 효과의 잉크 자국은 산타와 적을 가리지 않으며 공격 범위의 경계를 읽을 수 있게 한다.
 
 ### 영문 공통 이미지 생성 프롬프트
 
-Chunky pixel art for an original dark Christmas fairy tale. Clear dark plum outlines, stepped edges, flat clusters of two or three values per hue. Quiet snowy ground, muted vermilion, winter violet, ivory and pools of warm amber light. Kind, round, smiling Santa with a plain red cap. Crooked, eerie creatures with distinct silhouettes. Oblique floor, upright characters.
+Hand-inked illustrations for an original dark Christmas fairy tale. Thin, uneven charcoal contours, sparse dry pen hatches, broad matte color shapes. Quiet snowy ground, faded oxblood and brass, moss, ivory and warm amber lantern light. A gentle Santa with a plain red cap and elongated beard. Crooked creatures with distinct silhouettes. Oblique floor, upright characters.
 
 ### 금지 사항
 

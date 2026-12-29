@@ -108,15 +108,15 @@ function bar(x, y, w, h, t) {
   const filled = Math.round(w * clamp(t, 0, 1))
   c.fillStyle = '#140b1e'
   c.fillRect(x - 2 * rim, y - 2 * rim, w + 4 * rim, h + 4 * rim)
-  c.fillStyle = '#e5b572'
+  c.fillStyle = '#be9b6b'
   c.fillRect(x - rim, y - rim, w + 2 * rim, h + 2 * rim)
   c.fillStyle = '#2a1726'
   c.fillRect(x, y, w, h)
-  c.fillStyle = '#943038'
+  c.fillStyle = '#733133'
   c.fillRect(x, y, filled, h)
-  c.fillStyle = '#c43b3a'
+  c.fillStyle = '#a84740'
   c.fillRect(x, y, filled, Math.ceil(h * .63))
-  c.fillStyle = '#f67856'
+  c.fillStyle = '#d78169'
   c.fillRect(x, y, filled, rim)
 }
 function hud(view = roomView()) {
@@ -192,9 +192,11 @@ function drawDrop(d) {
   let tint = d.kind === 'part' ? '#ebcd8f' : dyes[items[d.id].g]
   soft({ x: d.x, y: d.y + 23 }, 34)
   c.save()
-  c.shadowColor = tint
-  c.shadowBlur = B.near === d ? 24 : 11
-  stamp(c, d.kind, d.id, d.x, d.y - 5 + Math.sin(clock * 3) * 3, 58)
+  if (B.near === d) {
+    c.shadowColor = '#dfc29db8'
+    c.shadowBlur = 8
+  }
+  stamp(c, d.kind, d.id, d.x, d.y - 5 + Math.sin(clock * 2.6) * 2.5, 58)
   c.restore()
   if (d.kind === 'item') {
     for (let a = 0; a <= items[d.id].g; a++)
@@ -317,10 +319,11 @@ function drawStory() {
     t = clock - f.at,
     size = 515 + Math.min(t * 5, 20)
   c.globalAlpha = clamp(t * 3.5, 0, 1)
+  c.imageSmoothingEnabled = true
   c.drawImage(
     im,
     w * (i % 3) + 4,
-    h * (i >> 1) + 4,
+    h * Math.floor(i / 3) + 4,
     w - 8,
     h - 8,
     screenWidth / 2 - size / 2,
@@ -328,13 +331,9 @@ function drawStory() {
     size,
     size,
   )
-  let gradient = c.createRadialGradient(screenWidth / 2, 270, 180, screenWidth / 2, 270, 269)
-  gradient.addColorStop(0, '#0000')
-  gradient.addColorStop(1, '#000')
-  c.fillStyle = gradient
-  c.fillRect(0, 0, screenWidth, 540)
+  c.imageSmoothingEnabled = false
   if (name === 'graveyard') {
-    snow(55, true)
+    snow(55)
     if (t < 0.12 && i === 5) {
       c.fillStyle = '#fffff570'
       c.fillRect(0, 0, screenWidth, 540)

@@ -105,7 +105,7 @@ function attack(k, h) {
   for (let t = 0; t < repeats; t++)
     for (let u = 0; u < n; u++) {
       B.queue.push({
-        delay: 0.075 + t * 0.23 + u * 0.12,
+        delay: armRelease + t * 0.23 + u * 0.12,
         run() {
           let target = e.hp > 0 ? e : nearest(p, range)
           if (!target) return
@@ -296,7 +296,7 @@ function tongueAttack(h) {
     const range = type === 'beam' ? 510 : type === 'bite' ? 53 : 250
     Object.assign(move, vec(p, a, Math.min(range + target.r, reach)))
     move.y -= 18
-    if (move.t >= (type === 'beam' ? .24 : .15)) {
+    if (move.t >= headStrike[type]) {
       move.target = null
       const damage = power() * move.strength
       if (type === 'beam') {
@@ -322,5 +322,5 @@ function tongueAttack(h) {
       }
     }
   }
-  if (move.t >= .4) B.tongue = null
+  if (move.t >= headStrike.end) B.tongue = null
 }

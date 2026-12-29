@@ -67,7 +67,7 @@ const pw = require('playwright'),
   await page.waitForFunction(() => !emerging() && B.time > 0 && !!source)
   assert(await page.evaluate((x) => lastFX.rise && B.wave === 1 && B.emergence.x === x && B.p.x === x + 61, emergenceX))
   console.log('The revised opening leads to the first-room emergence, then the first wave starts')
-  assert(await Ev(() => headOnly() && images.traces.naturalWidth > 0 && R.coins === 0))
+  assert(await Ev(() => headOnly() && tile('traces', 0)[0] === images['ink-accent'] && R.coins === 0))
   assert.deepEqual(await Ev(() => [R.hp, stats().max]), [30, 30])
   const mapUi = await Ev(() => {
     const originalInk = ink, originalFill = c.fillRect
@@ -215,16 +215,16 @@ const pw = require('playwright'),
       const [sheet, cell] = artCell('foes', id)
       const sprite = tile('foes', id)
       if (!sprite || sprite[0] !== images[sheet]) throw Error('Wrong illustration for ' + id)
+      if (!icon('foes', id).includes(url(sheet))) throw Error('Bestiary differs for ' + id)
       if (sheet === 'actors-ink') {
         cells.add(cell)
-        if (!icon('foes', id).includes(url(sheet))) throw Error('Bestiary differs for ' + id)
-      }
+      } else if (sheet !== 'ink-foes' && sheet !== 'ink-stag') throw Error('Missing ink enemy ' + id)
     }
     return { cells: [...cells].sort((a, b) => a - b),
       box: artCell('foes', 15)[1], sack: artCell('foes', 15, true)[1] }
   })
   assert.deepEqual(inkArt, { cells: Array.from({ length: 37 }, (_, i) => i), box: 15, sack: 36 })
-  console.log('All 37 ink illustrations render from the expected cells, including the alternate gift sack')
+  console.log('All 37 original ink cells and seven new enemies render in battle and the bestiary')
   const inkWorld = await Ev(() => {
     for (const [name, cells] of [['ink-props', 16], ['ink-landmarks', 16], ['ink-routes', 8]]) {
       for (let i = 0; i < cells; i++) {
@@ -243,6 +243,20 @@ const pw = require('playwright'),
     return new Set(backdrops).size
   })
   assert.equal(inkWorld, 14)
+  const inkInventory = await Ev(() => {
+    const cells = new Set()
+    for (const { id } of items) {
+      const [sheet, cell] = artCell('item', id)
+      const [image, x, y, w, h] = tile('item', id)
+      if (image !== images[sheet] || !icon('item', id).includes(url(sheet)) ||
+          x + w > image.width || y + h > image.height || w < 8 || h < 8)
+        throw Error('Wrong ink item bounds or icon for ' + id)
+      cells.add(sheet + '/' + cell)
+    }
+    return cells.size
+  })
+  assert.equal(inkInventory, 100)
+  console.log('All 100 ink items use the same sprite in rooms, inventory and the bestiary')
   const changed = await Ev(() => {
     c.save()
     c.resetTransform()
@@ -273,7 +287,10 @@ const pw = require('playwright'),
       tile = (name, id) => {
         const sprite = atlasTile(name, id)
         if (!sprite) throw Error('Missing combat art ' + name + '/' + id)
-        if (name === 'strikes' || name === 'reactions') seen.add(name + '/' + id)
+        if (['strikes', 'reactions', 'fx'].includes(name)) {
+          if (sprite[0] !== images['ink-' + name]) throw Error('Wrong combat sheet ' + name)
+          if (name !== 'fx') seen.add(name + '/' + id)
+        }
         return sprite
       }
       c.arc = function(x, y, r, ...args) {
@@ -299,6 +316,26 @@ const pw = require('playwright'),
   })
   assert.deepEqual(combatArt, [24, true, true, true, true])
   console.log('24 combat sprites, fixed warning radius, seed and drawing state OK')
+  const cutRows = await Ev(() => {
+    const previous = film, draw = c.drawImage
+    const rows = []
+    c.save()
+    try {
+      c.drawImage = (image, sx, sy) => rows.push(Math.round((sy - 4) / (image.height / 2)))
+      for (const name of ['graveyard', 'finale']) {
+        for (let i = 0; i < 6; i++) {
+          film = { kind: name, index: 0, scenes: [[name, i]], at: clock }
+          drawStory()
+        }
+      }
+    } finally {
+      c.drawImage = draw
+      film = previous
+      c.restore()
+    }
+    return rows
+  })
+  assert.deepEqual(cutRows, [0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1])
   const scrolling = await Ev(() => {
     const results = []
     for (const { dx, dy } of cardinal) {

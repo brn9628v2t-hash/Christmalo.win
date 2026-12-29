@@ -5,23 +5,29 @@ function faceDirection(p) {
 function combatFace(face) {
   const m = B.tongue
   if (!m || B.dead) return face
-  if (m.type === 'beam') return m.t > .09 ? 5 : 0
-  if (m.type === 'bite') return m.t < .15 ? 4 : 0
-  return 3
+  if (m.type === 'beam') return m.t > .07 && m.t < .34 ? 5 : face
+  if (m.type === 'bite') return m.t < headStrike.bite ? 4 : face
+  return m.t < .3 ? 3 : face
 }
 function drawHead(p, face) {
   const { hop, squash } = bouncePose(B.hop, B.landing)
   const move = !B.dead && B.tongue
   const death = B.dead ? ease(1 - B.dead / 1.25) : 0
+  const dir = faceDirection(p)
+  const strike = move ? headStrike[move.type] : 0
+  const age = move?.t || 0
+  const brace = move ? Math.sin(Math.PI * clamp(age / strike, 0, 1)) : 0
+  const release = move ? ease((age - strike + .034) / .048) *
+    (1 - ease((age - strike - .014) / (headStrike.end - strike - .014))) : 0
   const tilt = (.031 * Math.sin(B.time * 4.2) + .12 * hop * p.lean) * (1 - squash) + death * .94
+    + dir * (.14 * release - .09 * brace)
   const pose = combatFace(face)
   const size = 109
   const scale = size / 76
   const floor = p.y + 23 - hop * 27
-  const bite = move?.type === 'bite' ? Math.sin(Math.PI * clamp(move.t / .3, 0, 1)) ** 2 : 0
-  const lunge = bite ? vec(p, angle(p, move), 16 * bite) : p
+  const reach = move?.type === 'bite' ? 15 : move?.type === 'lash' ? 7 : 4
+  const lunge = move ? vec(p, angle(p, move), reach * release - 4 * brace) : p
   const x = lunge.x + 2 * p.lean * hop, nose = floor - (42 - 21 * squash) * scale + lunge.y - p.y
-  const dir = faceDirection(p)
   soft({ x: p.x, y: p.y + 23 }, 42 - 15 * hop + 5 * squash)
   c.save()
   c.translate(x, nose)
@@ -47,7 +53,9 @@ function paintHeadAttack(m, x, y, size, tilt) {
   const ink = tile('actors-ink', 0)
   const facing = m.facing || 1
   if (m.type === 'lash') {
-    const sweep = m.t < .15 ? -.60 * (1 - ease(m.t / .15)) : .48 * ease((m.t - .18) / .2)
+    const hit = headStrike.lash
+    const sweep = m.t < hit ? -.53 * (1 - ease((m.t - .048) / (hit - .048))) :
+      .31 * ease((m.t - hit) / .14)
     const mouth = ink ? anchor((inkSantaLandmarks.mouth[0] - inkSantaLandmarks.nose[0]) / ink[4] * facing, .118)
       : anchor(0, .13)
     drawTongue(mouth,{...vec(mouth,angle(mouth,m)+sweep,dist(mouth,m)),t:m.t})
@@ -55,78 +63,71 @@ function paintHeadAttack(m, x, y, size, tilt) {
   }
   if (m.type === 'bite') {
     const jaws = tile('strikes', marks.teeth)
-    if (!jaws || m.t > .29) return
+    if (!jaws || m.t >= .32) return
     const [im, sx, sy, sw, sh] = jaws
-    const snap = ease(m.t / .15)
+    const snap = ease((m.t - .092) / (headStrike.bite - .092))
+    const hold = 1 - ease((m.t - headStrike.bite) / .17)
     c.save()
     c.translate(m.x, m.y)
-    c.globalAlpha *= ease(m.t / .09) * (1 - ease((m.t - .15) / .14))
+    c.globalAlpha *= ease((m.t - .042) / .06) * hold
+    c.imageSmoothingEnabled = true
     for (let i = 0; i < 2; i++) {
-      const y = (2 * i - 1) * (18 - 11 * snap)
-      c.drawImage(im, sx, sy + sh * .5 * i, sw, sh * .5, -21, y - 10, 42, 20)
+      const y = (2 * i - 1) * (15 - 9 * snap + 4 * (1 - hold))
+      const w = 37 + 6 * snap
+      const h = w * sh / (2 * sw)
+      c.drawImage(im, sx, sy + sh * .5 * i, sw, sh * .5, -w / 2, y - h / 2, w, h)
     }
     c.restore()
     return
   }
   // Both eyes charge before the piercing hit, even when running away.
-  const charge = ease(m.t / .24), fade = ease((.4 - m.t) / .11)
+  const hit = headStrike.beam
+  const charge = ease((m.t - .028) / (hit - .028)), fade = ease((headStrike.end - m.t) / .15)
   for (const side of [-1, 1]) {
     const [eyeX, eyeY] = inkSantaLandmarks.eyes[(side + 1) / 2]
     const eye = ink ? anchor((eyeX - inkSantaLandmarks.nose[0]) / ink[4] * facing,
       (-11 + (eyeY - 91) / 28 * 9) / 76) : anchor((side * .126 - .019) * facing, -.07)
-    const heat = charge * fade
-    if (heat > 0) {
-      c.save()
-      c.globalCompositeOperation = 'lighter'
-      const r = size * (.08 + .16 * heat)
-      const light = c.createRadialGradient(eye.x, eye.y, 0, eye.x, eye.y, r)
-      light.addColorStop(0, '#ffb45c')
-      light.addColorStop(.28, '#fb2a16cd')
-      light.addColorStop(1, '#d8171000')
-      c.globalAlpha *= heat
-      c.fillStyle = light
-      c.fillRect(eye.x - r, eye.y - r, r * 2, r * 2)
-      c.restore()
-    }
-    if (m.t >= .24) {
+    if (m.t >= hit) {
       const length = dist(eye, m)
       c.save()
       c.translate(eye.x, eye.y)
       c.rotate(angle(eye, m))
       c.globalAlpha *= fade
-      stamp(c, 'strikes', marks.ray, length / 2, 0, length, 5 + 8 * fade, 0, true)
+      stamp(c, 'strikes', marks.ray, length / 2, 0, length, 3.5 + 7.5 * fade, 0, true)
       c.restore()
     }
-    mark(marks.star, eye.x, eye.y, size * .21 * charge, side * charge * .6, fade)
+    mark(marks.star, eye.x, eye.y, size * (.06 + .085 * charge), side * charge * .52, charge * fade)
   }
-  if (m.t >= .24) mark(marks.flash, m.x, m.y, 23 * fade)
+  if (m.t >= hit) mark(marks.flash, m.x, m.y, 23 * fade, 0, fade)
 }
 function drawTongue(mouth, lash) {
   const t = lash.t
-  const extension = ease(t / .15) * ease((.4 - t) / .21)
+  const hit = headStrike.lash
+  const extension = ease((t - .046) / (hit - .046)) *
+    (1 - ease((t - hit - .023) / (headStrike.end - hit - .023)))
   const length = dist(mouth, lash) * extension
   const a = tile('traces', 0)
   if (!a || length < 2) return
   const [im, sx, sy, sw, sh] = a
-  const segments = Math.max(2, Math.ceil(length / 12))
+  const segments = Math.max(2, Math.ceil(length / 10))
   const bend = Math.min(length * .12, 14) * Math.cos(13 * t)
     + Math.max(0, -Math.sin(angle(mouth, lash) * 2)) * Math.min(18, length * .14)
   // A travelling kink runs back to the mouth once the tip makes contact.
-  const recoil = ease((t - .14) / .06) * ease((.36 - t) / .13)
+  const recoil = ease((t - hit) / .045) * ease((headStrike.end - t) / .18)
   function arc(u) {
     return Math.sin(Math.PI * u) * (bend + recoil * Math.min(18, .14 * length)
-      * Math.sin(tau * (u + (t - .15) * 4)))
+      * Math.sin(tau * (u + (t - hit) * 4)))
   }
   const thickness = 9 + 3 * extension + 2 * recoil
   c.save()
   c.translate(mouth.x, mouth.y)
   c.rotate(angle(mouth, lash))
+  c.imageSmoothingEnabled = true
   // Short dry brush accents at the whip tip follow the forward stroke.
   if (t < .21) {
     c.save()
     c.globalAlpha *= .67 * extension * ease((.21 - t) / .07)
-    stamp(c, 'strikes', marks.streak, length * .85, -12, length * .27, 8, .09, true)
-    stamp(c, 'strikes', marks.streak, length * .77, -17, length * .15, 4, .08, true)
+    stamp(c, 'ink-accent', 2, length * .83, -12, length * .35, 12, .09, true)
     c.restore()
   }
   // Arc endpoints remain pinned to the mouth and contact point.
@@ -232,14 +233,11 @@ function scatterEmergence(x, y, age, count, snow) {
     const a = i * 2.399963
     const reach = (13 + (i * 37 % 53)) * t
     const h = (snow ? 12 : 32 + i % 5 * 8) * 4 * t * (1 - t)
-    const px = Math.round(x + reach * Math.cos(a))
-    const py = Math.round(y + reach * Math.sin(a) * .38 - h)
-    const size = 2 + i % 4
+    const px = x + reach * Math.cos(a)
+    const py = y + reach * Math.sin(a) * .38 - h
+    const size = 4 + i % 4 * 1.5
     c.globalAlpha = 1 - ease((t - .68) / .32)
-    c.fillStyle = snow ? '#cdbec1' : '#362830'
-    c.fillRect(px, py + 1, size, size)
-    c.fillStyle = snow ? '#e4dbd1' : ['#785444', '#8c6554', '#a87356'][i % 3]
-    c.fillRect(px, py, size - 1, Math.max(1, size - 2))
+    stamp(c, 'ink-accent', snow ? 11 : 12, px, py, size, size, a + t * 3)
   }
   c.restore()
 }
