@@ -11,8 +11,9 @@ const monsterRig = [
   ['walk', .31, .64], ['march', .38, .72], ['beast', .5, .68], ['float', .31], ['walk', .29, .72],
 ]
 function animateMonster(e, width, ground) {
-  const a = tile('foes', e.art)
+  const a = tile('foes', e.art, e.sack)
   if (!a) return
+  if (a[0] === images['actors-ink']) return animateInkMonster(e, a, width, ground)
   // A profile briefly narrows and turns through both views. The frontal
   // illustrations keep their orientation when crossing the player's axis.
   const yaw = e.yaw ?? e.facing
@@ -132,5 +133,34 @@ function monsterPose(e, a, width, ground, yaw, facing, breadth, opacity) {
     const nod = .043 * Math.sin(beat - .55) + .036 * swing + .28 * lean
     piece(0, 0, 1, neck + .035, .5, neck, nod, rise)
   }
+  c.restore()
+}
+
+// These drawings are single pieces of ink art. Pivot the complete figure
+// so a stride never stretches an outline or tears it at the old pixel rig's joints.
+const leftFacingInk = new Set([4, 20, 22, 24, 34])
+function animateInkMonster(e, art, size, ground) {
+  const [, , , sw, sh] = art
+  const scale = size / Math.max(sw, sh)
+  const width = sw * scale, height = sh * scale
+  const style = monsterRig[e.art][0]
+  const floating = ['wing', 'skull', 'float'].includes(style)
+  const step = Math.sin(e.stride + e.seq) * e.pace
+  const beat = Math.sin(e.motionTime * (e.big ? 2.8 : 4.1) + e.seq)
+  const elapsed = .36 - e.swing
+  const prep = e.swing > 0 ? 1 - ease(elapsed / .105) : e.st[5] ? 0 : ease(1 - e.cd / .55)
+  const strike = ease(elapsed / .115) * ease(e.swing / .245)
+  const turn = e.facing > 0 ? -1 : 1
+  const native = leftFacingInk.has(artCell('foes', e.art, e.sack)[1]) ? -1 : 1
+  const fall = e.gone ? ease((B.time - e.fellAt) / .26) : 0
+  const lift = floating ? 11 + 4 * beat : height * (.009 * (1 + beat) + .052 * step ** 2)
+  c.save()
+  c.imageSmoothingEnabled = true
+  c.translate(e.x + turn * (strike * 5 - prep * 3), ground - lift * (1 - fall))
+  c.rotate(-turn * (.026 * beat + .065 * step + .08 * prep - .16 * strike +
+    .14 * (e.recoil || 0) - .13 * (e.rush || 0)) + fall * .58 * turn)
+  c.scale(turn * native, 1)
+  c.globalAlpha *= 1 - .20 * (e.recoil || 0)
+  c.drawImage(...art, -width / 2, -height, width, height)
   c.restore()
 }

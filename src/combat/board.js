@@ -82,6 +82,8 @@ function enemy(kind, boss = false, elite = false, point) {
     ...v,
     art,
     kind,
+    // The sack is another illustration of the same foe. Keep its ID and RNG.
+    sack: art === 15 && B.wave % 2 === 0,
     big: boss || elite,
     boss,
     hp,

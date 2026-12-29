@@ -131,7 +131,7 @@ function flicker(x) {
 // Cache a single ink silhouette per atlas cell. Projection changes with
 // the nearby lamps, so only the unprojected sprite is cached.
 const shadowTiles = new Map()
-function castShadow(name, id, x, y, size, lights, air = 0) {
+function castShadow(name, id, x, y, size, lights, air = 0, sack = false) {
   let dx = 0, dy = 0, total = 0
   for (const p of lights) {
     const u = x - p.light.x, v = y - p.y
@@ -143,9 +143,9 @@ function castShadow(name, id, x, y, size, lights, air = 0) {
     total += weight
   }
   if (total < .04) return
-  const key = name + id
+  const key = artCell(name, id, sack).join("/")
   if (!shadowTiles.has(key)) {
-    const art = tile(name, id)
+    const art = tile(name, id, sack)
     if (!art) return
     const buffer = document.createElement('canvas')
     buffer.width = art[3]
@@ -181,7 +181,7 @@ function floorLights() {
   }
   for (const e of B.en) if (e.wind <= .05) {
     castShadow('foes', e.art, e.x, e.y + e.r, enemySize(e), lights,
-      ['skull', 'wing', 'float'].includes(monsterRig[e.art][0]) ? .48 : 0)
+      ['skull', 'wing', 'float'].includes(monsterRig[e.art][0]) ? .48 : 0, e.sack)
   }
   const bob = bouncePose(B.hop, B.landing).hop
   if (!emerging()) castShadow('heads', 0, B.p.x, B.p.y + 23, headOnly() ? 102 : 87, lights, bob)

@@ -37,6 +37,9 @@ html {
 #view, #logo, .ico, .ill, #doll {
   image-rendering: pixelated;
 }
+.ink-ico {
+  image-rendering: auto;
+}
 #view {
   touch-action: none;
   position: absolute;

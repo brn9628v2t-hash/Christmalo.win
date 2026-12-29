@@ -42,18 +42,12 @@ function illustration(n, i, cols, rows) {
   )
 }
 function icon(n, i) {
-  if (n === 'part' || n === 'item') {
-    let m = n === 'item' ? 25 : 12
-    n += 's' + ((i / m) | 0)
-    i %= m
-  }
-  if (n === 'foes' && i >= 36) {
-    n = 'boss'
-    i -= 36
-  }
-  let { rows, cols } = atlas[n]
+  const [sheet, cell] = artCell(n, i)
+  const { rows, cols } = atlas[sheet]
+  n = sheet
+  i = cell
   return (
-    '<span class="ico" style="background-image:url(' +
+    '<span class="ico' + (n === 'actors-ink' ? ' ink-ico' : '') + '" style="background-image:url(' +
     url(n) +
     ');background-size:' +
     cols * 100 +
@@ -245,10 +239,12 @@ function book(tab = 0, active = -1) {
                       ? Math.min(6, 1 + ((i / 2) | 0) + Number(i === 9))
                       : Math.min(6, 1 + ((i / 6) | 0))) +
                     ' 장'
+      const extra = tab === 2 && id === 15 && active === i
+        ? icon('actors-ink', 36) + '살아 있는 선물 자루' : ''
       return btn(
         'entry-' + i,
         known
-          ? icon(n, j) + name + (active === i ? '<small>' + desc + '</small>' : '')
+          ? icon(n, j) + name + (active === i ? '<small>' + desc + '</small>' + extra : '')
           : icon('ui', 28) + '미확인',
         active === i && known ? 'active' : '',
       )

@@ -1,19 +1,28 @@
-function tile(name, i) {
+// These are illustration cells. Combat IDs and the bestiary retain their own order.
+const inkFoes = [
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 33,
+  12, 13, 14, 15, 16, null, 17, 18, 19, 20, 21, null,
+  22, 23, 24, 25, 26, null, 27, 28, 29, 6, null, null,
+  30, 31, 32, 7, 14, 16, 17, 18, 34, 35, null,
+]
+function artCell(name, i, sack = false) {
+  const ink = name === 'foes' ? (sack && i === 15 ? 36 : inkFoes[i]) : name === 'heads' && i === 0 ? 0 : null
+  if (ink != null) return ['actors-ink', ink]
   if (name === 'part' || name === 'item') {
-    let n = name === 'part' ? 12 : 25
-    name += 's' + Math.floor(i / n)
-    i %= n
+    const count = name === 'part' ? 12 : 25
+    return [name + 's' + Math.floor(i / count), i % count]
   }
-  if (name === 'foes' && i >= 36) {
-    name = 'boss'
-    i -= 36
-  }
-  const a = atlas[name],
-    img = images[name]
-  if (!a || !img?.naturalWidth) return
-  let s = a.size,
-    b = a.metadata[i]?.box
-  if (!b) return
+  if (name === 'foes' && i >= 36) return ['boss', i - 36]
+  return [name, i]
+}
+function tile(name, i, sack) {
+  const [sheet, cell] = artCell(name, i, sack)
+  const a = atlas[sheet], img = images[sheet]
+  const data = a?.metadata[cell]
+  if (!data || !img?.naturalWidth) return
+  if (data.rect) return [img, ...data.rect]
+  const s = a.size, b = data.box
+  i = cell
   const f = (s - 6) / Math.max(b.width, b.height)
   const w = Math.round(b.width * f), h = Math.round(b.height * f)
   return [img, (i % a.cols) * s + Math.floor((s - w) / 2),
@@ -87,6 +96,8 @@ const nosePins = [
   [.665, .5], [.66, .49], [.65, .495], [.655, .49],
 ]
 function santaFace(ctx, face, squash = 0, time = 0, swing = 0, lift = 0) {
+  const ink = tile('actors-ink', 0)
+  if (ink) return inkSantaFace(ctx, ink, face, squash, time, swing, lift)
   const bottom = 42 - 21 * squash
   const blink = face ? 0 : ease(1 - Math.abs(time % 3.85 - 2.64) / .116)
   const lag = Math.sin(time * 3.1 - .8)
@@ -138,6 +149,41 @@ function santaFace(ctx, face, squash = 0, time = 0, swing = 0, lift = 0) {
   ctx.globalAlpha = opacity * mix
   draw(frame + 1)
   ctx.globalAlpha = opacity
+}
+// Coordinates are registered on the original 320 px Santa cell. The
+// forehead and nose hold position while the cap tip and beard follow the hop.
+const inkSantaLandmarks = {
+  nose: [149, 132], mouth: [141, 163], eyes: [[122, 106], [160, 103]],
+}
+function inkSantaFace(ctx, [image, x, y, width, height], face, squash, time, swing, lift) {
+  const [noseX, noseY] = inkSantaLandmarks.nose
+  const bottom = 42 - 21 * squash
+  const yHat = -15, yEyeTop = -11, yEyeBottom = -2, yBeard = 10
+  const blink = face === 7 ? .82 : face === 6 ? .48 :
+    face ? 0 : .75 * ease(1 - Math.abs(time % 3.85 - 2.64) / .116)
+  const eyeBase = yEyeTop + (yEyeBottom - yEyeTop) * (1 - blink)
+  const scale = 76 / height, left = 7.6 - (noseX - x) * scale
+  const w = width * scale
+  const sway = (.028 * Math.sin(time * 3.1 - .8) + .064 * swing) * (1 - squash)
+  const cap = .045 * Math.sin(time * 4 - .6) + .11 * swing + .19 * lift
+  function band(from, to, at, end) {
+    ctx.drawImage(image, x, from, width, to - from, left, at, w, end - at)
+  }
+  ctx.save()
+  ctx.imageSmoothingEnabled = true
+  ctx.save()
+  ctx.transform(1, 0, cap, 1, -cap * yHat, 0)
+  band(y, 85, -34, yHat + .18)
+  ctx.restore()
+  band(85, 91, yHat, yEyeTop + .12)
+  band(91, 119, yEyeTop, eyeBase + .12)
+  band(119, noseY, eyeBase, .12)
+  band(noseY, 168, 0, yBeard + .14)
+  ctx.save()
+  ctx.transform(1, 0, sway, 1, -sway * yBeard, 0)
+  band(168, y + height, yBeard, bottom)
+  ctx.restore()
+  ctx.restore()
 }
 function puppet(
   c,

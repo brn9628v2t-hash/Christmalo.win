@@ -208,6 +208,22 @@ const pw = require('playwright'),
         .map((n) => img(n).decode()),
     )
   })
+  const inkArt = await Ev(() => {
+    const cells = new Set([artCell('heads', 0)[1], artCell('foes', 15, true)[1]])
+    for (let id = 0; id < foeNames.length; id++) {
+      const [sheet, cell] = artCell('foes', id)
+      const sprite = tile('foes', id)
+      if (!sprite || sprite[0] !== images[sheet]) throw Error('Wrong illustration for ' + id)
+      if (sheet === 'actors-ink') {
+        cells.add(cell)
+        if (!icon('foes', id).includes(url(sheet))) throw Error('Bestiary differs for ' + id)
+      }
+    }
+    return { cells: [...cells].sort((a, b) => a - b),
+      box: artCell('foes', 15)[1], sack: artCell('foes', 15, true)[1] }
+  })
+  assert.deepEqual(inkArt, { cells: Array.from({ length: 37 }, (_, i) => i), box: 15, sack: 36 })
+  console.log('All 37 ink illustrations render from the expected cells, including the alternate gift sack')
   const changed = await Ev(() => {
     c.save()
     c.resetTransform()

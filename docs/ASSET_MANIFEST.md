@@ -1,3 +1,7 @@
+## GitHub 손그림 캐릭터
+
+`assets/characters/actors-ink.webp`는 GitHub main 커밋 `410c58e`의 투명 원본과 바이트가 같은 캐릭터 시트다. 6열×7행의 320px 셀 중 0~36을 쓰고, `node tools/ink-atlas.cjs`로 투명 여백을 제외한 경계를 기록한다. 산타 머리, 몬스터, 보스, 3장 선물 자루를 포함한다.
+
 ## 수정 시안 오프닝 에셋
 
 원화는 `art_source/originals/pixel/opening-home.png`, `opening-bedroom.png`, `opening-grave.png`에 보관한다. `node tools/opening-art.cjs`로 `assets/story/opening-*.webp`를 재생성한다. 집 원화에서 순록의 중간 동작을 만들고, 침실 원화의 목재 문을 회전시킨다. 흑백 원화의 마지막 컷에는 죽은 산타의 힘 빠진 표정을 사용한다. 암전 효과음은 기존 오디오 시안에서 분리한 `assets/audio/opening-cut.mp3`를 사용한다.

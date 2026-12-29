@@ -52,6 +52,15 @@ require('./engine.cjs')(() => {
   assert.deepEqual(R.body, [-1, -1, -1, -1])
   assert.equal(events.length, 30)
   assert.equal(foeNames.length, 47)
+  direct(2, 0)
+  const fighters = [1, 2].map(waveNumber => {
+    B.wave = waveNumber
+    enemy(3, false, false, { x: 620, y: 300 })
+    return B.en.at(-1)
+  })
+  assert.deepEqual(fighters.map(foe => [foe.art, foe.sack]), [[15, false], [15, true]])
+  for (const key of ['max', 'hp', 'damage', 'speed', 'r'])
+    assert.equal(fighters[0][key], fighters[1][key])
   for (let i = 0; i < 100; i++) {
     init()
     startRun()

@@ -44,9 +44,12 @@ function paintHeadAttack(m, x, y, size, tilt) {
     x:x+size*(u*Math.cos(tilt)-v*Math.sin(tilt)),
     y:y+size*(u*Math.sin(tilt)+v*Math.cos(tilt))
   })
+  const ink = tile('actors-ink', 0)
+  const facing = m.facing || 1
   if (m.type === 'lash') {
     const sweep = m.t < .15 ? -.60 * (1 - ease(m.t / .15)) : .48 * ease((m.t - .18) / .2)
-    const mouth = anchor(0,.13)
+    const mouth = ink ? anchor((inkSantaLandmarks.mouth[0] - inkSantaLandmarks.nose[0]) / ink[4] * facing, .118)
+      : anchor(0, .13)
     drawTongue(mouth,{...vec(mouth,angle(mouth,m)+sweep,dist(mouth,m)),t:m.t})
     return
   }
@@ -68,7 +71,9 @@ function paintHeadAttack(m, x, y, size, tilt) {
   // Both eyes charge before the piercing hit, even when running away.
   const charge = ease(m.t / .24), fade = ease((.4 - m.t) / .11)
   for (const side of [-1, 1]) {
-    const eye = anchor((side * .126 - .019) * (m.facing || 1), -.07)
+    const [eyeX, eyeY] = inkSantaLandmarks.eyes[(side + 1) / 2]
+    const eye = ink ? anchor((eyeX - inkSantaLandmarks.nose[0]) / ink[4] * facing,
+      (-11 + (eyeY - 91) / 28 * 9) / 76) : anchor((side * .126 - .019) * facing, -.07)
     const heat = charge * fade
     if (heat > 0) {
       c.save()
