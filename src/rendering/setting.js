@@ -255,6 +255,7 @@ function drawSetting(prop, view) {
   c.translate(x, y)
   c.scale(flip, 1)
   if (prop.foreground) c.rotate(.018 * Math.sin(B.time * 1.6 + flip))
+  c.imageSmoothingEnabled = true
   c.drawImage(...a, -w / 2, -h, w, h)
   if (light) {
     const pulse = light.strength * flicker(x)

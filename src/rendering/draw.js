@@ -357,7 +357,10 @@ function render() {
     if (a.naturalWidth) {
       const scale = Math.max(screenWidth / a.width, 540 / a.height)
       const w = a.width * scale, h = a.height * scale
+      c.save()
+      c.imageSmoothingEnabled = true
       c.drawImage(a, (screenWidth - w) / 2, (540 - h) / 2, w, h)
+      c.restore()
     }
     snow(86)
   }

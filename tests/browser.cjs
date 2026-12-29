@@ -169,17 +169,18 @@ const pw = require('playwright'),
     advanceOpening(.02)
     const next = film.scenes[film.index].id
     render()
-    const gray = pixel()
-    return { fullRed, drained, gray, next, rain: !!lastFX.rain }
+    const grave = [...c.getImageData(cv.width / 2 - 90, cv.height / 2 - 30, 180, 60).data]
+    const graveHasColor = grave.some((value, i) => i % 4 === 0 && Math.abs(value - grave[i + 2]) > 9)
+    return { fullRed, drained, graveHasColor, next, rain: !!lastFX.rain }
   })
-  assert(cut.fullRed[0] > 55 && cut.fullRed[0] > cut.fullRed[1] * 2)
+  assert(cut.fullRed[0] > 25 && cut.fullRed[0] > cut.fullRed[1] * 2)
   assert.deepEqual(cut.drained, [0, 0, 0])
   assert.equal(cut.next, 'grave')
-  assert(Math.max(...cut.gray) - Math.min(...cut.gray) <= 3)
+  assert(cut.graveHasColor)
   assert(!cut.rain)
   for (let i = 6; i < opening.length; i++) await page.touchscreen.tap(380, 150)
   assert.deepEqual(await Ev(() => [mode, snapshot, !!lastFX.rise]), ['home', saved, false])
-  console.log('The opening advances on its own, drains to black before the grayscale grave, and replays without changing the save')
+  console.log('The opening advances on its own, cuts to black before the muted-color grave, and replays without changing the save')
   await tap('continue')
   assert.equal(await Ev(() => mode), 'play')
   assert.deepEqual(await Ev(() => [R.hp, stats().max, ...R.body]), [30, 30, -1, -1, -1, -1])
@@ -191,7 +192,7 @@ const pw = require('playwright'),
   await tap('begin')
   assert.deepEqual(await Ev(() => [mode, film.kind, film.watch, film.index, film.scenes.map(shot => shot.id)]),
     ['story', 'opening', false, 0, opening])
-  await page.waitForFunction(() => images['opening-home'].naturalWidth && film.elapsed > .3)
+  await page.waitForFunction(() => images['opening-ink'].naturalWidth && film.elapsed > .3)
   assert(await Ev(() => {
     const pixels = c.getImageData(cv.width / 2 - 40, cv.height / 2 - 40, 80, 80).data
     return pixels.some((value, i) => i % 4 === 0 && value > 80)
@@ -224,6 +225,24 @@ const pw = require('playwright'),
   })
   assert.deepEqual(inkArt, { cells: Array.from({ length: 37 }, (_, i) => i), box: 15, sack: 36 })
   console.log('All 37 ink illustrations render from the expected cells, including the alternate gift sack')
+  const inkWorld = await Ev(() => {
+    for (const [name, cells] of [['ink-props', 16], ['ink-landmarks', 16], ['ink-routes', 8]]) {
+      for (let i = 0; i < cells; i++) {
+        const [, x, y, w, h] = tile(name, i)
+        if (x + w > images[name].width || y + h > images[name].height || w < 6 || h < 6)
+          throw Error('Bad map asset bounds: ' + name + '/' + i)
+      }
+    }
+    const oldStage = R.s, oldType = R.type, backdrops = []
+    for (const type of [0, 9, 2, 3, 4, 5]) {
+      R.type = type
+      for (R.s = 0; R.s < chapters.length; R.s++) backdrops.push(roomBackdrop())
+    }
+    R.type = oldType
+    R.s = oldStage
+    return new Set(backdrops).size
+  })
+  assert.equal(inkWorld, 14)
   const changed = await Ev(() => {
     c.save()
     c.resetTransform()
@@ -330,7 +349,7 @@ const pw = require('playwright'),
       const stone = roomSetting().find(o => o.obstacle)
       B.en = []
       c.drawImage = function (image, ...args) {
-        if (image === images[stone.sheet]) alphas.push(c.globalAlpha)
+        if (image === tile(stone.sheet, stone.id)[0]) alphas.push(c.globalAlpha)
         return draw.call(c, image, ...args)
       }
       B.p.x = stone.x
@@ -425,7 +444,8 @@ const pw = require('playwright'),
     try {
       stamp = (ctx, sheet, id, x, y, size, ...args) => {
         if (sheet === 'ui' && [28, 29, 32, 33].includes(id)) throw Error('old door/lock graphics')
-        if (sheet === 'ui' && size >= 60) markers.push(id)
+        if (size >= 60 && ['ink-props', 'ink-landmarks', 'foes'].includes(sheet))
+          markers.push(sheet + '/' + id)
         return originalStamp(ctx, sheet, id, x, y, size, ...args)
       }
       ink = (label, ...args) => {
@@ -450,7 +470,10 @@ const pw = require('playwright'),
       ink = originalInk
     }
   })
-  assert.deepEqual(signs, [[], [7,8,9,10,11,12,13,14,15,16]])
+  assert.deepEqual(signs[0], [])
+  assert.equal(signs[1].length, 10)
+  assert.equal(new Set(signs[1]).size, 10)
+  assert.match(signs[1][9], /^foes\/(36|37)$/)
   console.log('All ten destinations are image-only, without door or lock sprites')
   for (const [dir, key] of ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].entries()) {
     await page.evaluate((dir) => {

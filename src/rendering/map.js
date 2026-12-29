@@ -46,9 +46,10 @@ function drawGround(a, special, variant) {
   c.save()
   c.translate(variant === 1 && !special ? right : left, top)
   if (variant === 1 && !special) c.scale(-1, 1)
-  // Continuous diagonals are important on the cobbles. Keep the central
-  // junction at world centre, and crop along the short axis in long rooms.
-  const aspect = clamp(width / height, 1.16, 1.56)
+  // Cover the room in projected space, cropping the illustration at the
+  // edges without distorting the boards or stonework in long rooms.
+  c.imageSmoothingEnabled = true
+  const aspect = sw / sh * groundScale
   const w = Math.max(width, height * aspect)
   const h = w / aspect
   c.drawImage(a, sx, sy, sw, sh, Math.floor((width - w) / 2), Math.floor((height - h) / 2), w, h)
@@ -72,6 +73,14 @@ function drawGround(a, special, variant) {
 
 // Use the same destination artwork as the actual opening. The indicator
 // disappears as soon as that opening comes into view.
+const destinationArt = [
+  ['ink-props', 1], ['ink-props', 5], ['ink-landmarks', 15], ['ink-landmarks', 6],
+  ['ink-props', 11], ['ink-landmarks', 8], ['ink-landmarks', 5], ['ink-landmarks', 1],
+  ['ink-landmarks', 3],
+]
+function destinationMarker(gate) {
+  return R.step === 7 || gate.type === 9 ? ['foes', 36 + R.boss] : destinationArt[gate.type]
+}
 function edgeHints(view) {
   const shown = []
   function hint(target, name, id, size, opacity) {
@@ -108,7 +117,7 @@ function edgeHints(view) {
     if (reward) hint(reward, reward.kind, reward.id, 38, 1)
     const open = ease((passageProgress() - .42) / .58)
     if (open) for (const g of B.route.exits)
-      hint(g, 'ui', R.step === 7 ? 35 : 7 + g.type, 36, open)
+      hint(g, ...destinationMarker(g), 36, open)
   } else {
     for (const e of B.en) {
       if (e.wind <= 0 && (e.boss || e.cd < .55 || e.dash > 0)) hint(e, null, 0, 19, .94)
@@ -124,12 +133,12 @@ function passageTexture(dir) {
   const theme = [0, 1, 2, 0, 2, 1][R.s]
   const id = dir === 0 ? [0, 3, 2][theme] : dir === 2 ? 7 : 4 + theme
   if (passageTextures.has(id)) return passageTextures.get(id)
-  const a = id < 4 ? tile('passages', id) : tile('cuts', id - 4)
+  const a = tile('ink-routes', id)
   if (!a) return
   const surface = document.createElement('canvas')
   surface.width = surface.height = 384
   const pen = surface.getContext('2d')
-  pen.imageSmoothingEnabled = false
+  pen.imageSmoothingEnabled = true
   pen.save()
   pen.translate(192, 192)
   if (id >= 4) pen.rotate(id === 7 ? Math.PI : Math.PI / 2)
@@ -161,10 +170,11 @@ function drawExits() {
     c.rotate(Math.PI * .5 * g.dir)
     if (g.dir === 1) c.scale(-1, 1)
     const width = g.dir === 2 ? 176 : 208
+    c.imageSmoothingEnabled = true
     if (g.dir === 0 && (R.s === 0 || R.s === 4)) {
       // Snow-capped stone stairs are part of the north bank. Thorns
       // slide aside to reveal the steps as the actual exit opens.
-      stamp(c, 'winter', 1, 0, -63, 163, 146)
+      stamp(c, 'ink-routes', R.s === 4 ? 2 : 0, 0, -63, 163, 146)
     } else c.drawImage(terrain, -width / 2, -depth - 10, width, depth + 56)
     // Two interlocked tangles pull back into the banks, with a little recoil.
     const gap = (passageRadius + 7) * open
@@ -173,7 +183,7 @@ function drawExits() {
       c.scale(side, 1)
       c.translate(18 + gap, -7 + side * 4)
       c.rotate(.09 * side + .13 * Math.sin(Math.PI * open))
-      stamp(c, 'props', 6, 0, 0, 80 - 40 * open, 57 - 19 * open, 0, true)
+      stamp(c, 'ink-routes', 1, 0, 0, 80 - 40 * open, 57 - 19 * open, 0, true)
       c.restore()
     }
     if (open > 0) {
@@ -199,8 +209,7 @@ function drawExits() {
     c.shadowColor = '#120903'
     c.shadowBlur = 8
     const size = (63 + 2 * pulse) * (.83 + .17 * reveal)
-    upright(g.y, () => stamp(c, 'ui', R.step === 7 ? 35 : 7 + g.type,
-      g.x, g.y - pulse * 3, size))
+    upright(g.y, () => stamp(c, ...destinationMarker(g), g.x, g.y - pulse * 3, size))
     c.restore()
   }
 }

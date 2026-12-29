@@ -1,3 +1,7 @@
+## 손그림 공간과 오프닝 에셋
+
+`art_source/originals/ink-world/`의 PNG에서 `node tools/ink-world.cjs`로 표지, 맵 배경 14개, 지면 균열과 구멍, 오프닝 3종 WebP, 투명 소품·통로 40컷을 생성한다. 원화는 배포 폴더에 포함하지 않는다. 방과 전투의 식별자는 기존 순서를 따른다. 픽셀 오프닝 시안은 원본 자료로 유지하며 게임 파일 목록에서 제외한다.
+
 ## GitHub 손그림 캐릭터
 
 `assets/characters/actors-ink.webp`는 GitHub main 커밋 `410c58e`의 투명 원본과 바이트가 같은 캐릭터 시트다. 6열×7행의 320px 셀 중 0~36을 쓰고, `node tools/ink-atlas.cjs`로 투명 여백을 제외한 경계를 기록한다. 산타 머리, 몬스터, 보스, 3장 선물 자루를 포함한다.

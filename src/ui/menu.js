@@ -85,7 +85,7 @@ function home() {
   music('theme')
   img('cover')
   img('ui')
-  img('opening-home')
+  img('opening-ink')
   let fresh = btn('new', '새 게임'),
     resume = btn(R ? 'continue' : '', '이어하기')
   screen(

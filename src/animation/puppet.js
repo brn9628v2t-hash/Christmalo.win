@@ -5,7 +5,16 @@ const inkFoes = [
   22, 23, 24, 25, 26, null, 27, 28, 29, 6, null, null,
   30, 31, 32, 7, 14, 16, 17, 18, 34, 35, null,
 ]
+const inkScenery = {
+  props: ['ink-landmarks', { 11: 9, 12: 0, 13: 1, 14: 2, 15: 3 }],
+  objects: ['ink-landmarks', { 2: 4, 3: 5, 9: 6, 10: 7, 16: 8 }],
+}
 function artCell(name, i, sack = false) {
+  if (name === 'props' && i < 8) return ['ink-props', i]
+  if (name === 'winter' && i < 10)
+    return i < 8 ? ['ink-props', i + 8] : ['ink-landmarks', i + 2]
+  const scenery = inkScenery[name]
+  if (scenery?.[1][i] != null) return [scenery[0], scenery[1][i]]
   const ink = name === 'foes' ? (sack && i === 15 ? 36 : inkFoes[i]) : name === 'heads' && i === 0 ? 0 : null
   if (ink != null) return ['actors-ink', ink]
   if (name === 'part' || name === 'item') {
@@ -39,6 +48,8 @@ function stamp(c, name, i, x, y, w, h = w, rot = 0, stretch = false) {
   c.save()
   c.translate(x, y)
   if (rot) c.rotate(rot)
+  if (a[0] === images['ink-props'] || a[0] === images['ink-landmarks'] || a[0] === images['ink-routes'])
+    c.imageSmoothingEnabled = true
   c.drawImage(...a, -w / 2, -h / 2, w, h)
   c.restore()
 }

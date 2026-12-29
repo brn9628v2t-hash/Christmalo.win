@@ -33,6 +33,8 @@ for (let dir of ['assets', 'art_source/pending']) {
   for (let path of fs.readdirSync(dir, { recursive: true })) {
     let [n, ext] = path.split('/').pop().split('.')
     if (!['webp', 'mp3'].includes(ext)) continue
+    // Earlier pixel opening studies remain in source control for reference.
+    if (['opening-home', 'opening-bedroom', 'opening-deer', 'opening-grave', 'opening-blood'].includes(n)) continue
     let file = dir + '/' + path
     map[n] = file
     embed[n] =
